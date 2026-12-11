@@ -10249,13 +10249,13 @@ const LAP1_ORDER = ['1 Timothy', '2 Timothy', 'Titus', 'Hebrews', 'James', '1 Pe
 // Titus." Laps after the first run in canon order STARTING AT HEBREWS and wrapping round.
 const CIRCUIT_FROM = 'Hebrews';
 // ⚑⚑ THE TIME RULE (27 Nov), standing — for the catch-up and for every Maintaining lap after it:
-// "if they're four chapters or less, so like Hebrews 1 through 4 or the book of Titus … under 45 minutes,
-// and if they're five chapters or more … under an hour." And on the circuit: "say 1 Timothy in February
-// takes me an hour and five minutes, I have to repeat it, so it doesn't just go to the next book … it
-// should stay that way until I get under an hour." A chunk's size is its whole range (Hebrews 5–9 is five
-// chapters even while 9 is still maturing). Before `start` the circuit moved on without times, as it did.
-const TIME_RULE = { start: '2026-11-27', shortChs: 4, shortSecs: 45 * 60, longSecs: 60 * 60 };
-const limitFor = size => (size <= TIME_RULE.shortChs ? TIME_RULE.shortSecs : TIME_RULE.longSecs);
+// 10 minutes per chapter, cumulative: a chunk's limit is 10 min × its chapter count. So Hebrews 1–4 → 40 min,
+// Hebrews 5–9 → 50 min, 1 Timothy (6 chs) → 60 min, 1 Peter (5 chs) → 50 min, etc. On the circuit a
+// stop that comes in over its limit repeats — "it should stay that way until I get under" — before the
+// circuit advances. A chunk's size is its whole range (Hebrews 5–9 is five chapters even while 9 is still
+// maturing). Before `start` the circuit moved on without times, as it did.
+const TIME_RULE = { start: '2026-11-27', secsPerCh: 10 * 60 };
+const limitFor = size => size * TIME_RULE.secsPerCh;
 const SEED_DAY = '2026-11-03';
 // His starting state, 3 Nov 2026. `n` = clean touches already earned (1 Corinthians 1 had three).
 const SEED_ROTATION_BOOKS = ['Ephesians', '1 Timothy', '2 Timothy', 'Titus', 'James', '1 Peter'];
@@ -10902,7 +10902,7 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
 // later book keeps the last day it had.
 const CATCHUP = {
   start: '2026-11-27',
-  keepUpDays: 7,          // (the flat hour became the time rule's 45 / 60 on 27 Nov: limitFor)
+  keepUpDays: 7,          // limit per block: 10 min × chapter count (limitFor)
   blocks: [
     // ⚑ 27 Nov, 10:14: the order is the circuit's own, from Hebrews round (see CIRCUIT_FROM). Each block
     // kept the days it had. 10:32: "Give 1 of 1 Timothy's extra days to Hebrews 1-4, 1 to Hebrews 5-9, and 2
@@ -12144,7 +12144,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261127-1033'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261127-1033';
+const BUILD_ID = '20261209-0934'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261209-0934';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -27236,7 +27236,7 @@ function upNextCard() {
 }
 
 // ⚑⚑ THE TIMES SHEET (27 Nov). For a chunk (Hebrews 1–4) or a whole book: the times through it against
-// its limit (45 for four chapters or fewer, 60 for five or more), the graph of them, and every chapter's
+// its limit (10 min per chapter, cumulative), the graph of them, and every chapter's
 // latest, fastest and number of timed runs. A chapter opens its own graph; "Whole book" widens the view.
 function roadTimesSheet(book, from, to) {
   const b = roadBook(book);
@@ -28103,7 +28103,7 @@ function circuitBody() {
 
   // ⚑ 27 Nov: every stop with its latest total against its limit; a tap opens the Times sheet
   if (stops.length) {
-    const tsec = h(`<div class="road-camps"><div class="road-sec"><h3>Times</h3><span class="muted">45 for 4 chapters or fewer · 60 for 5+</span></div></div>`).firstElementChild;
+    const tsec = h(`<div class="road-camps"><div class="road-sec"><h3>Times</h3><span class="muted">10 min per chapter (cumulative)</span></div></div>`).firstElementChild;
     stops.forEach(st => {
       const [a, z] = st.range || RO.chunkOf(st.book, st.chs[0]);
       const t = RO.chunkTimes(st.book, a, z);
