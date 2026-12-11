@@ -10949,12 +10949,15 @@ function blockMeasure(b, asOfTs, chs) {
 }
 const paceText = left => left >= 1 ? left + (left === 1 ? ' day left' : ' days left') : (1 - left) + (1 - left === 1 ? ' day behind' : ' days behind');
 // The plan as of a moment: null before 1 Dec. Each block: its chapters, times, finished day, last day.
+// ⚑ 10 Dec — days moved between blocks from Claude (inbox kind 'catchup_days', after his yes) override
+// the block's own count; everything else about the plan stays fixed in CATCHUP.
+function catchupDaysFor(b) { const o = (roadStore().catchupDays || {})[b.id]; return Number.isInteger(o) && o > 0 ? o : b.days; }
 function catchup(asOfTs = Date.now()) {
   const today = keyForTs(asOfTs);
   if (today < CATCHUP.start) return null;
   let cum = 0, current = null;
   const blocks = CATCHUP.blocks.map(b => {
-    cum += b.days;
+    cum += catchupDaysFor(b);
     const lastDay = addDaysKey(CATCHUP.start, cum - 1);
     // finished: the first day, from the start, that ended with the block under the line (sticky)
     const chs = blockChapters(b, asOfTs);
@@ -11199,7 +11202,7 @@ function mergeRoadEvidence(into, from) {
 }
 
 
-const RO = {ACTIVE_TOUCHES,CATCHUP,CHUNKS,CIRCUIT_FROM,CLIMB_STAGES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,activeItemChapters,allChapters,bookHeld,byCanon,catchup,catchupChapterSecs,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
+const RO = {ACTIVE_TOUCHES,CATCHUP,CHUNKS,CIRCUIT_FROM,CLIMB_STAGES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,activeItemChapters,allChapters,bookHeld,byCanon,catchup,catchupChapterSecs,catchupDaysFor,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
 // Strive — Up next and Todoist (4 Nov 2026).
 //
 // ⚑ WHAT IT DOES. Each of today's Up next items becomes a Todoist task (due today, label "strive").
@@ -11557,6 +11560,11 @@ let onChange = null;       // UI callback (status updates)
 let onPulledCb = null;     // UI callback (remote state was applied — rerender!)
 function onStatusChange(fn) { onChange = fn; }
 function onPulled(fn) { onPulledCb = fn; }
+// ⚑ 10 Dec — after every sync cycle that reached the cloud, the inbox (js/inbox.js) looks for what
+// Claude has sent in. Called after the cycle has finished, so it never runs inside a sync.
+const syncedCbs = [];
+function onSynced(fn) { if (typeof fn === 'function') syncedCbs.push(fn); }
+function afterSync(r) { setTimeout(() => syncedCbs.forEach(f => { try { f(r); } catch (e) {} }), 0); }
 function changed() { if (onChange) { try { onChange(status()); } catch (e) {} } }
 
 async function req(path, { method = 'GET', body = null, auth = true, timeout = 12000, prefer = null } = {}) {
@@ -11586,6 +11594,9 @@ async function req(path, { method = 'GET', body = null, auth = true, timeout = 1
   const text = await res.text();
   return text ? JSON.parse(text) : null;
 }
+
+// the signed-in request, for the inbox (js/inbox.js) — the same headers, token refresh and errors as sync
+function authedReq(path, opts = {}) { return req(path, opts); }
 
 // ---- auth (Supabase GoTrue, email + password) ----
 function sessionFromResponse(j) {
@@ -11828,7 +11839,7 @@ async function syncNow({ confirmFn = (m) => confirm(m), interactive = false, bac
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       const r = await syncOnce({ confirmFn, background });
-      if (r !== RETRY) return r;
+      if (r !== RETRY) { afterSync(r); return r; }
     }
     throw new Error('The cloud copy kept changing during sync — try Sync now again');
   } catch (e) {
@@ -11941,7 +11952,227 @@ function init() {
   if (isConfigured() && isSignedIn()) syncNow();
 }
 
-const SY = {_resetOpenForTests,deviceId,getConfig,getSession,init,isConfigured,isSignedIn,looksEmpty,mergeReviewEvidence,onPulled,onStatusChange,schedulePush,setConfig,signIn,signOut,signUp,status,syncNow,syncOnHide};
+const SY = {_resetOpenForTests,authedReq,deviceId,getConfig,getSession,init,isConfigured,isSignedIn,looksEmpty,mergeReviewEvidence,onPulled,onStatusChange,onSynced,schedulePush,setConfig,signIn,signOut,signUp,status,syncNow,syncOnHide};
+// Strive — what Claude sends in: the inbox (10 Dec 2026).
+//
+// ⚑ WHAT THIS IS. The Strive connector for Claude never writes his state. When he confirms something in
+// a chat — "Log Hebrews 2 as clean, 6:40?" "Yes." — the connector adds a row to the Supabase table
+// `strive_inbox`. This module picks those rows up after a sync and applies each one HERE, through the
+// app's own code paths (recordTouch, logReviewTime, setPlan, setZone), so every road rule — the ten
+// runs, Send back, the time rule, the circuit — is decided in one place, the same as a tap on a row.
+//
+// ⚑⚑ HIS RULINGS (10 Dec): a spoken recitation counts as a clean run; strictness is his, case by case
+// (only the words HE ruled as misses arrive here); Claude asks before it logs (the row exists only
+// after his yes); write-back covers both recitations and plan changes.
+//
+// ⚑ ONE DEVICE APPLIES EACH ROW. A row is CLAIMED with a compare-and-swap (PATCH … WHERE status =
+// 'pending'), so a phone and an iPad that open together cannot both apply it. The id is also kept in
+// state.inbox.applied, so a row whose "applied" mark failed to reach the cloud is not applied twice by
+// the same device, and a recitation's touch carries sid 'inbox:<id>' so recordTouch folds a repeat.
+// A claim older than 30 minutes that never became "applied" (the app was closed mid-way) is taken again.
+//
+// ⚑ STRIVE NEVER NEEDS CLAUDE. Signed out, offline, no table yet: nothing happens and nothing breaks.
+
+
+
+
+
+
+const INBOX_TABLE = '/rest/v1/strive_inbox';
+const IB_MIN_GAP_MS = 60 * 1000;
+const IB_STALE_CLAIM_MS = 30 * 60 * 1000;
+const IB_KEEP_IDS = 500, IB_KEEP_LOG = 40;
+const INBOX_MEM_MAX = 5;          // the same ladder typing mode uses (app.js TYPER_MEM_MAX / typerMemNext; renamed here because the flattened build shares one scope)
+let ibBusy = false, ibLastRun = 0;
+let ibMarkVerses = null;            // app.js roadMarkVerses, registered at boot
+function setMarkVersesHandler(fn) { ibMarkVerses = typeof fn === 'function' ? fn : null; }
+
+function ibStore() {
+  if (!state.inbox || typeof state.inbox !== 'object') state.inbox = {};
+  if (!Array.isArray(state.inbox.applied)) state.inbox.applied = [];
+  if (!Array.isArray(state.inbox.log)) state.inbox.log = [];
+  return state.inbox;
+}
+function inboxLog() { return ibStore().log.slice(); }
+const ibBookOf = name => allBooks.find(b => b.name === name) || null;
+const ibChOk = (b, ch) => b && Number.isInteger(ch) && ch >= 1 && ch <= b.chapters;
+const ibFmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+
+// ---------------------------------------------------------------- applying one row
+// Returns { ok, msg }. Never throws: a row it cannot make sense of is REJECTED with the reason, and the
+// reason is written back to the row so the connector can tell him.
+function applyEntry(e) {
+  try {
+    const p = e && e.payload && typeof e.payload === 'object' ? e.payload : null;
+    if (!p) return { ok: false, msg: 'no payload' };
+    if (e.kind === 'recitation') return ibApplyRecitation(e, p);
+    if (e.kind === 'plan') return ibApplyPlan(p);
+    if (e.kind === 'stage') return ibApplyStage(p);
+    if (e.kind === 'catchup_days') return ibApplyCatchupDays(p);
+    return { ok: false, msg: 'unknown kind: ' + e.kind };
+  } catch (err) {
+    return { ok: false, msg: 'failed: ' + ((err && err.message) || err) };
+  }
+}
+
+function ibApplyRecitation(e, p) {
+  const b = ibBookOf(p.book), ch = Number(p.ch);
+  if (!ibChOk(b, ch)) return { ok: false, msg: 'no such chapter: ' + p.book + ' ' + p.ch };
+  const ts = Number(p.endTs) || Number(e.ts) || Date.now();
+  const sid = 'inbox:' + e.id;
+  const parts = [];
+  // 1 · the run itself — clean, or a Send back (his ruling: a spoken recitation is a run like typing)
+  if (!RO.touchForSitting(p.book, ch, sid)) RO.recordTouch(p.book, ch, !!p.clean, 'claude', { ts, sid });
+  parts.push(p.clean ? 'clean run' : 'sent back');
+  // 2 · its time, through the one writer every review time goes through
+  const secs = Math.round(Number(p.secs) || 0);
+  if (secs > 0 && secs < 6 * 3600) {
+    const startTs = Number(p.startTs) || (ts - secs * 1000);
+    SC.logReviewTime(p.book, secs, { ts: startTs, scope: { kind: 'chapter', ch } });
+    parts.push(ibFmt(secs));
+  }
+  // 3 · the words HE ruled as misses go into the typing memory, exactly as a completed typed verse
+  //     would move it: a miss one shade darker, a word he got right one shade lighter
+  const misses = p.misses && typeof p.misses === 'object' ? p.misses : {};
+  const verses = Array.isArray(p.verses) ? p.verses.map(Number).filter(v => v >= 1) : Object.keys(misses).map(Number);
+  if (!state.typerMemory || typeof state.typerMemory !== 'object') state.typerMemory = {};
+  let missN = 0;
+  verses.forEach(v => {
+    const key = 'bible:' + p.book + ':' + ch + '#' + v;
+    const prior = state.typerMemory[key] || {};
+    const missed = new Set((misses[v] || misses[String(v)] || []).map(Number).filter(i => Number.isInteger(i) && i >= 0));
+    missN += missed.size;
+    const next = {};
+    new Set([...Object.keys(prior).map(Number), ...missed]).forEach(i => {
+      const was = Number(prior[i]) || 0;
+      const lv = missed.has(i) ? Math.min(INBOX_MEM_MAX, was + 1) : Math.max(0, was - 1);
+      if (lv > 0) next[i] = lv;
+    });
+    if (Object.keys(next).length) state.typerMemory[key] = next; else delete state.typerMemory[key];
+  });
+  if (missN) parts.push(missN + ' missed word' + (missN === 1 ? '' : 's'));
+  // 4 · new verses he recited clean and confirmed as memorized
+  const mem = Array.isArray(p.markMemorized) ? p.markMemorized.map(Number).filter(v => v >= 1 && v <= (b.verses[ch - 1] || 0)) : [];
+  if (mem.length) {
+    if (!ibMarkVerses) return { ok: false, msg: 'cannot ibMark verses here' };
+    ibMarkVerses(p.book, mem.map(v => 'bible:' + p.book + ':' + ch + '#' + v), true);
+    parts.push(mem.length + ' verse' + (mem.length === 1 ? '' : 's') + ' memorized');
+  }
+  save();
+  return { ok: true, msg: p.book + ' ' + ch + ' — ' + parts.join(' · ') };
+}
+
+const IB_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function ibApplyPlan(p) {
+  const days = {}, starts = {};
+  for (const [d, x] of Object.entries(p.days || {})) {
+    const di = Number(d);
+    if (!(di >= 0 && di <= 6) || !x) continue;
+    if (!ibBookOf(x.book)) return { ok: false, msg: 'no such book: ' + x.book };
+    if (!(Number(x.n) > 0 && Number(x.n) <= 200)) return { ok: false, msg: 'bad verse count for ' + IB_DAY_NAMES[di] };
+    days[di] = { book: x.book, n: Math.round(Number(x.n)) };
+  }
+  for (const [bk, s] of Object.entries(p.starts || {})) {
+    const b = ibBookOf(bk);
+    if (!b) return { ok: false, msg: 'no such book: ' + bk };
+    if (!ibChOk(b, Number(s.ch))) return { ok: false, msg: 'no such chapter: ' + bk + ' ' + s.ch };
+    starts[bk] = { ch: Number(s.ch), v: Math.max(1, Number(s.v) || 1) };
+  }
+  RO.setPlan(days, starts);
+  const summary = Object.keys(days).sort().map(d => IB_DAY_NAMES[d] + ' ' + days[d].n).join(', ');
+  return { ok: true, msg: 'plan set — ' + (summary || 'no days') };
+}
+
+// the stage sheet's own moves (app.js roadStageSheet), by name
+const IB_STAGES = {
+  memorizing: (bk, ch, n) => RO.setZone(bk, ch, 'memorizing', Date.now(), { manual: true, n: 0 }),
+  ten_runs: (bk, ch, n) => RO.setZone(bk, ch, 'active', Date.now(), { manual: true, n }),
+  sent_back: (bk, ch, n) => RO.setZone(bk, ch, 'sentback', Date.now(), { manual: true, n }),
+  twice_a_week: (bk, ch, n) => RO.setZone(bk, ch, 'maturing', Date.now(), { manual: true, stage: 0, stageCount: n }),
+  once_a_week: (bk, ch, n) => RO.setZone(bk, ch, 'maturing', Date.now(), { manual: true, stage: 1, stageCount: n }),
+  maintaining: (bk, ch) => RO.setZone(bk, ch, 'rotation', Date.now(), { manual: true })
+};
+const IB_STAGE_LABEL = { memorizing: 'Memorizing', ten_runs: '10 runs', sent_back: 'sent back', twice_a_week: 'twice a week', once_a_week: 'once a week', maintaining: 'Maintaining' };
+function ibApplyStage(p) {
+  const b = ibBookOf(p.book), ch = Number(p.ch);
+  if (!ibChOk(b, ch)) return { ok: false, msg: 'no such chapter: ' + p.book + ' ' + p.ch };
+  const fn = IB_STAGES[p.stage];
+  if (!fn) return { ok: false, msg: 'unknown stage: ' + p.stage };
+  const n = Math.max(0, Math.min(20, Math.round(Number(p.count) || 0)));
+  fn(p.book, ch, n);
+  return { ok: true, msg: p.book + ' ' + ch + ' → ' + IB_STAGE_LABEL[p.stage] + (n ? ' (' + n + ')' : '') };
+}
+
+function ibApplyCatchupDays(p) {
+  const ids = new Set(RO.CATCHUP.blocks.map(x => x.id));
+  const want = p.days && typeof p.days === 'object' ? p.days : {};
+  const keys = Object.keys(want);
+  if (!keys.length) return { ok: false, msg: 'no blocks given' };
+  for (const id of keys) {
+    if (!ids.has(id)) return { ok: false, msg: 'no such catch-up block: ' + id };
+    const n = Number(want[id]);
+    if (!(Number.isInteger(n) && n >= 1 && n <= 60)) return { ok: false, msg: 'bad day count for ' + id };
+  }
+  const r = RO.roadStore();
+  r.catchupDays = { ...(r.catchupDays || {}) };
+  keys.forEach(id => { r.catchupDays[id] = Number(want[id]); });
+  save();
+  return { ok: true, msg: 'catch-up days — ' + keys.map(id => id + ' ' + want[id]).join(', ') };
+}
+
+// ---------------------------------------------------------------- fetching, claiming, marking
+// fetchImpl stands in for sync.js's signed-in request in tests: req(path, {method, body, prefer}).
+async function pullInbox({ force = false, req = null, now = Date.now(), device = null } = {}) {
+  const call = req || ((path, o) => SY.authedReq(path, o));
+  if (!req && !(SY.isConfigured() && SY.isSignedIn())) return { applied: [], skipped: true };
+  if (ibBusy || (!force && now - ibLastRun < IB_MIN_GAP_MS)) return { applied: [], skipped: true };
+  ibBusy = true; ibLastRun = now;
+  const done = [];
+  try {
+    const staleIso = new Date(now - IB_STALE_CLAIM_MS).toISOString();
+    let rows;
+    try {
+      rows = await call(INBOX_TABLE + '?select=id,ts,kind,payload,status,claimed_at&or=' + encodeURIComponent('(status.eq.pending,and(status.eq.claimed,claimed_at.lt."' + staleIso + '"))') + '&order=ts.asc&limit=50');
+    } catch (err) {
+      return { applied: [], error: String((err && err.message) || err) };   // no table yet, offline, signed out
+    }
+    const ib = ibStore();
+    for (const row of rows || []) {
+      if (!row || !row.id) continue;
+      if (ib.applied.includes(row.id)) {                     // applied here already; only the ibMark was lost
+        await ibMark(call, row.id, 'applied', 'already applied on this device', now).catch(() => {});
+        continue;
+      }
+      // claim it: only the device whose PATCH finds it still unclaimed (or stale) goes on
+      const claimFilter = row.status === 'pending' ? 'status=eq.pending' : 'status=eq.claimed&claimed_at=eq.' + encodeURIComponent(row.claimed_at);
+      let got;
+      try {
+        got = await call(INBOX_TABLE + '?id=eq.' + row.id + '&' + claimFilter, {
+          method: 'PATCH', body: { status: 'claimed', claimed_at: new Date(now).toISOString(), claimed_by: device || SY.deviceId() },
+          prefer: 'return=representation'
+        });
+      } catch (err) { continue; }
+      if (!Array.isArray(got) || !got.length) continue;    // another device has it
+      const res = applyEntry(row);
+      ib.applied.push(row.id);
+      if (ib.applied.length > IB_KEEP_IDS) ib.applied.splice(0, ib.applied.length - IB_KEEP_IDS);
+      ib.log.push({ id: row.id, kind: row.kind, ok: res.ok, msg: res.msg, at: now });
+      if (ib.log.length > IB_KEEP_LOG) ib.log.splice(0, ib.log.length - IB_KEEP_LOG);
+      save();
+      done.push({ id: row.id, kind: row.kind, ...res });
+      await ibMark(call, row.id, res.ok ? 'applied' : 'rejected', res.msg, now).catch(() => {});
+    }
+    return { applied: done };
+  } finally {
+    ibBusy = false;
+  }
+}
+function ibMark(call, id, status, msg, now) {
+  return call(INBOX_TABLE + '?id=eq.' + id, { method: 'PATCH', body: { status, result: String(msg || '').slice(0, 300), applied_at: new Date(now).toISOString() }, prefer: 'return=minimal' });
+}
+function _resetForTests() { ibBusy = false; ibLastRun = 0; }
+
+const IB = {_resetForTests,applyEntry,inboxLog,pullInbox,setMarkVersesHandler};
 // Strive — Phase 6.1: vision-model table-of-contents extraction.
 //
 // Why this exists: R3's Tesseract path reads the characters roughly correctly and then
@@ -12141,6 +12372,7 @@ const VIS = {setVisionKey,visionKey,visionReady,visionScanToc};
 
 
 
+
 load();
 SC.ensureKeys();
 
@@ -12148,7 +12380,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261210-2212'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261210-2212';
+const BUILD_ID = '20261210-2225'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261210-2225';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -27561,6 +27793,20 @@ function roadCompleteItem(item, src = 'manual') {
   RO.markDone(item.key);
 }
 TD.setTickHandler((item, src) => roadCompleteItem(item, src));
+IB.setMarkVersesHandler((book, keys, on) => roadMarkVerses(book, keys, on));
+// ⚑ 10 Dec — WHAT CLAUDE SENT IN, applied after a sync (js/inbox.js). He has already said yes in the chat;
+// this only says what landed, and redraws Up next and tells Todoist the way a tap on a row would.
+function inboxAfterSync(r) {
+  if (r === 'error' || r === 'skipped' || r === 'deferred') return;
+  IB.pullInbox().then(res => {
+    const got = (res && res.applied) || [];
+    if (!got.length) return;
+    const good = got.filter(x => x.ok), bad = got.filter(x => !x.ok);
+    if (good.length) toast('From Claude: ' + good.map(x => x.msg).join(' · '));
+    if (bad.length) toast('From Claude, not applied: ' + bad.map(x => x.msg).join(' · '));
+    roadAfterChange();
+  }).catch(() => {});
+}
 
 // Mark (or un-mark) verses memorized. Marking also logs them as recorded (which puts a new chapter on
 // the road as Active). Returns the keys it actually changed, so an undo touches only those.
@@ -28229,6 +28475,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toast('Synced from cloud');
     rerender();
   });
+  SY.onSynced(inboxAfterSync);
   try { SY.init(); } catch (e) { console.error('sync failed to start', e); }
   // ⚑ H1 — the day's automatic copy: now, when he comes back to the app, and hourly while it stays open.
   BK.maybeDaily();
