@@ -10235,7 +10235,8 @@ const maxKey = (a, b) => (a > b ? a : b);
 // Big books are sat in chunks; their chapters are still tracked one by one.
 const CHUNKS = {
   '1 Corinthians': [[1, 4], [5, 8], [9, 12], [13, 16]],
-  'Hebrews': [[1, 4], [5, 9], [10, 13]]
+  // ⚑ 10 Dec: "I want Hebrews chunks to be Hebrews 1-4; 5-8; 9-13." (was 1–4, 5–9, 10–13)
+  'Hebrews': [[1, 4], [5, 8], [9, 13]]
 };
 const NT_ORDER = ['Matthew', 'Mark', 'Luke', 'John', 'Acts', 'Romans', '1 Corinthians', '2 Corinthians',
   'Galatians', 'Ephesians', 'Philippians', 'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy',
@@ -10250,10 +10251,10 @@ const LAP1_ORDER = ['1 Timothy', '2 Timothy', 'Titus', 'Hebrews', 'James', '1 Pe
 const CIRCUIT_FROM = 'Hebrews';
 // ⚑⚑ THE TIME RULE (27 Nov), standing — for the catch-up and for every Maintaining lap after it:
 // 10 minutes per chapter, cumulative: a chunk's limit is 10 min × its chapter count. So Hebrews 1–4 → 40 min,
-// Hebrews 5–9 → 50 min, 1 Timothy (6 chs) → 60 min, 1 Peter (5 chs) → 50 min, etc. On the circuit a
+// Hebrews 5–8 → 40 min, 1 Timothy (6 chs) → 60 min, 1 Peter (5 chs) → 50 min, etc. On the circuit a
 // stop that comes in over its limit repeats — "it should stay that way until I get under" — before the
-// circuit advances. A chunk's size is its whole range (Hebrews 5–9 is five chapters even while 9 is still
-// maturing). Before `start` the circuit moved on without times, as it did.
+// circuit advances. A chunk's size is its whole range (Hebrews 9–13 is five chapters even while 12 is still
+// being learned). Before `start` the circuit moved on without times, as it did.
 const TIME_RULE = { start: '2026-11-27', secsPerCh: 10 * 60 };
 const limitFor = size => size * TIME_RULE.secsPerCh;
 const SEED_DAY = '2026-11-03';
@@ -10825,7 +10826,7 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
       sub: 'week ' + week + (c.climb ? ' of ' + c.weeks + ' · after a send back' : ''), mins: estimateMins(c.book, [c.ch]),
       done: doneMarked(key, today) || touchedOn(c.book, c.ch, today) });
   });
-  // CATCH-UP · December (26 Nov): the book he is on, chapter by chapter; finished books weekly
+  // CATCH-UP · December (26 Nov): the book he is on, chapter by chapter (finished books: no keep-up, 10 Dec)
   const cu = catchup(nowTs);
   if (cu && !cu.allDone) {
     const b = cu.current;
@@ -10842,7 +10843,7 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
       sub: cuNote, note: cuNote, pace: b.pace, left: b.left,
       mins: estimateMins(b.book, b.chs.filter(ch => !doneChs.includes(ch)).length ? b.chs.filter(ch => !doneChs.includes(ch)) : b.chs),
       done: doneMarked('c:' + b.id, today) || (b.chs.length > 0 && doneChs.length === b.chs.length) });
-    cu.blocks.filter(x => x.finishedDay).forEach(x => {
+    if (CATCHUP.keepUpDays) cu.blocks.filter(x => x.finishedDay).forEach(x => {
       const lastClean = ch => { let best = null; roadStore().touches.forEach(t => { if (t.book === x.book && t.ch === ch && t.clean && !t.undone && t.day < today && (!best || t.day > best)) best = t.day; }); return best; };
       const due = x.chs.filter(ch => { const l = lastClean(ch); return !l || diffDaysKeys(l, today) >= CATCHUP.keepUpDays; });
       if (!due.length) return;
@@ -10894,21 +10895,24 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
 //     under an hour. That moment sticks.
 //   · PACE: the days he gave each (26 Nov: "That day count looks good"), laid end to end from 1 Dec. A
 //     book that finishes early hands its days on; past a book's last day the count reads "behind".
-//   · While the plan is running, finished books get a WEEKLY keep-up (their chapters, once a week) in
-//     place of the circuit; the circuit carries on from where it was once every book is finished.
+//   · While the plan is running, finished books are NOT brought back (10 Dec; the weekly keep-up is off)
+//     and the circuit waits; it carries on from where it was once every book is finished.
 // Fixed, like his other rules: constants, not settings.
 // ⚑ 26 Nov, evening: "Make the December review start tomorrow. Just add more days to 1 Timothy and then
 // if I get ahead it will only help." So it starts Fri 27 Nov and 1 Timothy has 9 days (to 5 Dec); every
 // later book keeps the last day it had.
 const CATCHUP = {
   start: '2026-11-27',
-  keepUpDays: 7,          // limit per block: 10 min × chapter count (limitFor)
+  // ⚑ 10 Dec: "I don't want them to come up after a week." No keep-up of finished blocks while the plan
+  // runs: they wait for the circuit, which carries on once every block is finished. (Was 7.)
+  keepUpDays: null,       // limit per block: 10 min × chapter count (limitFor)
   blocks: [
     // ⚑ 27 Nov, 10:14: the order is the circuit's own, from Hebrews round (see CIRCUIT_FROM). Each block
     // kept the days it had. 10:32: "Give 1 of 1 Timothy's extra days to Hebrews 1-4, 1 to Hebrews 5-9, and 2
     // to first Peter." Still 33 days, 27 Nov – 29 Dec.
     { id: 'Hebrews 1–4', book: 'Hebrews', from: 1, to: 4, days: 4 },
-    { id: 'Hebrews 5–9', book: 'Hebrews', from: 5, to: 9, days: 5 },
+    // ⚑ 10 Dec: the second Hebrews block is 5–8 (his new chunks); 9 stays on its ten runs. Same 5 days.
+    { id: 'Hebrews 5–8', book: 'Hebrews', from: 5, to: 8, days: 5 },
     { id: 'James', book: 'James', from: 1, to: 5, days: 2 },
     { id: '1 Peter', book: '1 Peter', from: 1, to: 5, days: 7 },
     { id: 'Ephesians', book: 'Ephesians', from: 1, to: 6, days: 3 },
@@ -12144,7 +12148,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261209-0934'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261209-0934';
+const BUILD_ID = '20261210-2212'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261210-2212';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
