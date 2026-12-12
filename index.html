@@ -836,6 +836,16 @@ header.topbar .h-plus span { font-size: 19px; line-height: 1; margin-top: -1px; 
 .lv-v.on { background: var(--gold); color: var(--on-accent, #fff); }
 .lv-v.changed { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--gold); }
 
+/* R8 (11 Dec review) — an empty Study card collapses to one line: its name, a way in, a chevron. */
+.card.d-slim { padding-top: 12px; padding-bottom: 12px; }
+.d-slim-row { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.d-slim-row h3 { margin: 0; flex: 1 1 auto; min-width: 0; }
+.d-slim-row .muted { font-size: 14px; }
+.d-read-more { font-size: 13px; text-align: right; margin: 2px 0 8px; }
+
+/* P6 — "Recite to Claude" is a link styled as a pill */
+a.pill { text-decoration: none; display: inline-flex; align-items: center; }
+
 </style>
 </head>
 <body>
@@ -855,9 +865,9 @@ header.topbar .h-plus span { font-size: 19px; line-height: 1; margin-top: -1px; 
   <main id="main"></main>
 </div>
 <nav class="tabbar" data-mode="study">
+  <button data-tab="plan" aria-label="Plan" data-ico="plan"><span class="ico"></span>Plan</button>
   <button data-tab="home" aria-label="Study" data-ico="bible"><span class="ico"></span>Study</button>
   <button data-tab="level" aria-label="Fitness" data-ico="level"><span class="ico"></span>Fitness</button>
-  <button data-tab="plan" aria-label="Plan" data-ico="plan"><span class="ico"></span>Plan</button>
   <button class="tab-plus" data-tab="plus" aria-label="Quick add"><span class="ico"><svg class="plus-ico" viewBox="-14 -14 28 28" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M0 -9 V9 M-9 0 H9"/></svg></span></button>
   <button data-tab="road" aria-label="Road" data-ico="road"><span class="ico"></span>Road</button>
   <button data-tab="fitness" aria-label="Training" data-ico="training"><span class="ico"></span>Training</button>
@@ -12566,7 +12576,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261211-1326'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261211-1326';
+const BUILD_ID = '20261211-2336'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261211-2336';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -12920,7 +12930,9 @@ function headerBack() { if (typeof backTarget === 'function') navToParent(backTa
 const MODE_KEY = 'strive-mode';
 const MODE_OF_TAB = { home: 'study', road: 'study', level: 'fitness', fitness: 'fitness' };
 const MODE_TITLE = { study: 'Strive', fitness: 'Strive Fitness' };
-const MODE_FIRST_TAB = { study: 'home', fitness: 'level' };
+// ⚑ D1 (11 Dec review, his ruling: "Plan can be the first screen") — Study mode opens on Plan, where
+// Up next lives. Up next is the day's real to-do; Study is the long stats page and is one tap away.
+const MODE_FIRST_TAB = { study: 'plan', fitness: 'level' };
 function appMode() { try { return localStorage.getItem(MODE_KEY) === 'fitness' ? 'fitness' : 'study'; } catch (e) { return 'study'; } }
 function setAppMode(mode) {
   try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* a preference, never load-bearing */ }
@@ -13121,7 +13133,8 @@ function dailyVerseCard() {
   return el;
 }
 
-// ---- Check-in strip (Phase 5 · F3, revised Phase 6) — five stat chips, D = today, W = this week ----
+// ---- Check-in strip (Phase 5 · F3, revised Phase 6) — stat chips: today on top, this week under it ----
+// ⚑ R5 (11 Dec review) — the chips read "D 0 W 0"; the letters are spelled out now.
 function checkinStrip() {
   const today = todayKey(), wk = weekStartKey();
   const dayTs = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
@@ -13135,10 +13148,8 @@ function checkinStrip() {
     ${chips.map(([k, label, d, w]) => `
       <div class="chk-chip" data-k="${k}" style="flex:1;min-width:0;cursor:pointer;text-align:center;padding:8px 2px 7px;border:1px solid ${d > 0 ? 'var(--gold)' : 'var(--line)'};border-radius:var(--radius);background:var(--card)">
         <div style="font-family:var(--serif-display);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${label}</div>
-        <div style="font-size:13px;margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap">
-          <span class="muted" style="font-size:11px">D</span> <b>${d}</b>
-          <span class="muted" style="font-size:11px;margin-left:3px">W</span> <b>${w}</b>
-        </div>
+        <div style="font-size:13px;margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap"><b>${d}</b> <span class="muted">today</span></div>
+        <div class="muted" style="font-size:11px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap">${w} this week</div>
       </div>`).join('')}
   </div>`).firstElementChild;
   el.querySelectorAll('.chk-chip').forEach(c => c.onclick = () => {
@@ -13360,8 +13371,8 @@ function dashboard() {
       <div id="d-shelf-slot"></div>
       ${openPassesSection()}
     </div>
-    <div class="card" id="d-plans" style="cursor:pointer">
-      <h3>Scripture Reading</h3>
+    <div class="card${RP.plans().length ? '' : ' d-slim'}" id="d-plans" style="cursor:pointer">
+      ${RP.plans().length ? '<h3>Scripture Reading</h3>' : ''}
       ${RP.plans().length ? RP.plans().slice(0, 3).map(p => {
         const pst = RP.planStats(p);
         const pdone = RP.isDoneToday(p);
@@ -13373,7 +13384,9 @@ function dashboard() {
         </div>
         <div class="progressbar" style="margin-bottom:8px"><div style="width:${pst.pct}%"></div></div>`;
       }).join('') + '<div class="row"><span class="chev" style="margin-left:auto">›</span></div>'
-      : '<div class="row"><div class="grow muted">No reading plans yet — whole Bible, a testament, or any set of books.</div><span class="chev">›</span></div>'}
+      // ⚑ R8 (11 Dec review) — EMPTY IS ONE LINE. The empty card used to print a full paragraph on every
+      // visit; now it is the card's name and a way in, nothing else. Same id, same tap target.
+      : '<div class="d-slim-row"><h3>Scripture Reading</h3><span class="muted">Start a plan</span><span class="chev">›</span></div>'}
     </div>`));
   main().append(h(`
     <div class="card" id="d-creeds" style="cursor:pointer">
@@ -13429,15 +13442,20 @@ function dashboard() {
             <span class="pc">${RD.pct(b)}%</span>
           </div>
           <div class="progressbar"><div style="width:${RD.pct(b)}%"></div></div>
-        </div>`).join('') : '<div class="muted" style="margin-bottom:8px">No pages logged yet.</div>'}
+        </div>`).join('') + (() => {
+          // ⚑ D2 (11 Dec review) — the card shows the 3 most recently logged books, and now SAYS so:
+          // with 8 marked Reading, three rows alone read as "you're reading three books".
+          const nReading = RD.books().filter(b => b.status === 'reading').length;
+          return nReading > rdRecent.length ? `<div class="d-read-more muted">Most recent ${rdRecent.length} of ${nReading} you're reading ›</div>` : '';
+        })() : '<div class="muted" style="margin-bottom:8px">No pages logged yet.</div>'}
       <div class="d-totals stack" style="margin:8px 0 0;border-bottom:none">
         <div class="d-tot"><span class="v">${lib.level}</span><span class="l">library level</span></div>
         <div class="d-tot"><span class="v">${life.booksFinished}</span><span class="l">books finished</span></div>
         <div class="d-tot"><span class="v">${life.pagesRead.toLocaleString()}</span><span class="l">pages read</span></div>
       </div>
     </div>
-    <div class="card" id="d-pathways" style="cursor:pointer">
-      <h3>Pathways</h3>
+    <div class="card${activePaths.length ? '' : ' d-slim'}" id="d-pathways" style="cursor:pointer">
+      ${activePaths.length ? '<h3>Pathways</h3>' : ''}
       ${activePaths.length ? activePaths.slice(0, 3).map(p => {
         const pst = PW.stats(p);
         const nx = PW.nextStep(p);
@@ -13448,7 +13466,7 @@ function dashboard() {
         </div>
         <div class="progressbar" style="margin-bottom:8px"><div style="width:${pst.pct}%"></div></div>`;
       }).join('') + '<div class="row"><span class="chev" style="margin-left:auto">›</span></div>'
-      : '<div class="row"><div class="grow muted">No active pathways — create one to always know your next stone.</div><span class="chev">›</span></div>'}
+      : '<div class="d-slim-row"><h3>Pathways</h3><span class="muted">Start a pathway</span><span class="chev">›</span></div>'}
     </div>
   `));
   const on = (sel, fn) => { const el = main().querySelector(sel); if (el) el.onclick = e => { if (e && e.stopPropagation) e.stopPropagation(); fn(); }; };
@@ -14043,7 +14061,10 @@ function renderDayChecklist(container, dk, { showPathways = false, hasUpNext = f
     return el;
   };
   const itemTitle = e => e.title || e.label || e.scopeLabel || e.domainLabel || 'Item';
-  const items = PL.itemsForDate(dk).filter(e => !hidden(e.kind, e.id, itemTitle(e), entryIconKey(e)));
+  // ⚑ R7 (11 Dec) — a book with a finish-by date is shown in Up next on today's Plan now, so its pace
+  // row is left out of the checklist underneath it; one book, one row.
+  const items = PL.itemsForDate(dk).filter(e => !hidden(e.kind, e.id, itemTitle(e), entryIconKey(e)))
+    .filter(e => !(hasUpNext && e.kind === 'pace' && String(e.id).startsWith('pace-rd-')));
 
   // reviews due (Phase 11 cadence layer) — a module/book whose cycle is due; tap to review it
   // ⚑⚑ `r.id`, NOT `r.key` — AND THE FIRST DRAFT USED `r.key`, WHICH IS undefined ON MOST OF THESE
@@ -27655,7 +27676,23 @@ function upNextCard() {
   const left = items.filter(i => !i.done);
   roadHookVisibility();
   const missed = missedDeckByBook();
-  if (!left.length && !missed.length) return null;
+  // ⚑ R7 (11 Dec review) — READING JOINS UP NEXT. Memorization was planned for him and pages were
+  // not: logging meant ＋ → Reading → a long library list → the book.
+  // ⚑⚑ HIS RULING (11 Dec, 11:35 pm): "just a generic 'Reading' that when clicked I can choose what
+  // book I read. That way I can read whatever I want. If a specific book is assigned, it can come up
+  // as well." So: ONE generic Reading row, no book named; tapping it asks which book. A book that
+  // IS assigned — one with a finish-by date, which the pace engine already plans pages for — gets its
+  // own row with today's pages.
+  // ⚑ GONE WHEN DONE, like every other Up next row: the generic row leaves once any page is logged
+  // today; an assigned book's row leaves once today's pages for it are in. No circles, and none of it
+  // adds to "about N min".
+  const rdLast = b => (b.logs || []).reduce((m, l) => Math.max(m, l.ts || 0), 0);
+  const t0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+  const rdReading = RD.books().filter(b => b.status === 'reading').sort((x, y) => rdLast(y) - rdLast(x));
+  const rdToday = RD.books().some(b => rdLast(b) >= t0);
+  const rdAssigned = rdReading.filter(b => b.due).map(b => ({ b, info: TG.readPaceInfo(b) })).filter(x => x.info && !x.info.done);
+  const rdGeneric = !rdToday && rdReading.length > 0;
+  if (!left.length && !missed.length && !rdGeneric && !rdAssigned.length) return null;
   const missedN = missed.reduce((a, g) => a + g.keys.length, 0);
   const claudeToday = IB.inboxLog().filter(x => x.ok && !x.undone && keyForTs(x.at) === todayKey()).length;
   const mins = left.reduce((a, i) => a + i.mins, 0) + missedN;
@@ -27699,10 +27736,20 @@ function upNextCard() {
       <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
       <button class="ru-main" data-a="missgo"><span class="ru-title">${esc(g.book)}</span><span class="ru-sub">${g.keys.length} missed verse${g.keys.length === 1 ? '' : 's'} · ch ${esc(g.chs.join(', '))}</span></button>
     </div>`).join('');
+  const readRow = (key, title, sub) => `<div class="ru-row ru-read" data-rk="${key}">
+      <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
+      <button class="ru-main" data-a="readgo"><span class="ru-title">${esc(title)}</span><span class="ru-sub">${esc(sub)}</span></button>
+    </div>`;
+  const readRows = !rdGeneric && !rdAssigned.length ? '' : `<div class="ru-group">Reading</div>`
+    + rdAssigned.map(({ b, info }) => readRow(b.id, b.title, info.overdue
+      ? `${info.left} pages · past its finish-by date`
+      : `${info.left} pages today · finish by ${shortDate(b.due)}`)).join('')
+    + (rdGeneric ? readRow('any', 'Reading', 'any book · log pages') : '');
   const card = h(`<div class="card road-upnext" id="d-upnext">
-      <div class="ru-head"><span class="ru-label">Up next</span><span class="ru-time">about ${roadFmtMins(mins)}</span></div>
+      <div class="ru-head"><span class="ru-label">Up next</span>${mins ? `<span class="ru-time">about ${roadFmtMins(mins)}</span>` : ''}</div>
       ${groups}
       ${missedRows}
+      ${readRows}
       ${claudeToday ? `<button class="ru-claude" id="ru-claude">From Claude today · ${claudeToday} ›</button>` : ''}
       <div class="ru-actions"><button class="btn secondary" id="ru-log">Log verses</button><button class="ru-road" id="ru-road">The Road ›</button></div>
     </div>`).firstElementChild;
@@ -27747,10 +27794,57 @@ function upNextCard() {
     const g = missed[Number(r.dataset.mi)];
     if (g) r.querySelector('[data-a=missgo]').onclick = e => missedDeckBegin(g, e.currentTarget);
   });
+  card.querySelectorAll('.ru-read').forEach(r => {
+    const k = r.dataset.rk;
+    const b = k === 'any' ? null : rdReading.find(x => x.id === k);
+    r.querySelector('[data-a=readgo]').onclick = () => upNextPagesSheet(b, rdReading);
+  });
   card.querySelector('#ru-log').onclick = () => roadLogSheet();
   { const cl = card.querySelector('#ru-claude'); if (cl) cl.onclick = () => claudeLogSheet(); }
   card.querySelector('#ru-road').onclick = () => switchTab('road');
   return card;
+}
+
+// R7 — log pages straight from Up next. Same write as ＋ → Pages (RD.logPage).
+// `b0` null = the generic Reading row: he picks the book first (any book marked Reading, most recently
+// logged first). An assigned book's row opens with that book already chosen.
+function upNextPagesSheet(b0, reading) {
+  let b = b0;
+  openSheet(b0 ? 'Log pages' : 'What did you read?', (body, close) => {
+    const chips = h(`<div class="pillrow" style="margin:0 0 10px">${reading.map((x, i) => `<button class="plus-chip${x === b ? ' on' : ''}" data-i="${i}">${esc(x.title)}</button>`).join('')}</div>`).firstElementChild;
+    body.append(chips);
+    const where = h(`<div class="muted" style="margin:0 2px 10px"></div>`).firstElementChild;
+    body.append(where);
+    const row = h(`<div class="row"><input data-f="pg" inputmode="numeric" placeholder="Page you're on now" style="flex:1"><button class="pill on" data-a="log" style="padding:11px 16px">Log</button></div>`).firstElementChild;
+    body.append(row);
+    const other = h(`<button class="plus-linkback" style="margin-top:12px">A book that isn't here ›</button>`).firstElementChild;
+    other.onclick = () => { close(); render(readingHome); };
+    body.append(other);
+    const inp = row.querySelector('[data-f=pg]');
+    const say = () => {
+      where.textContent = b ? `${b.title} · on page ${b.currentPage || 0} of ${b.pages || '?'} · ${RD.pct(b)}%` : 'Pick the book, then the page you\'re on.';
+      row.style.display = b ? '' : 'none';
+    };
+    chips.querySelectorAll('[data-i]').forEach(c => c.onclick = () => {
+      b = reading[Number(c.dataset.i)];
+      chips.querySelectorAll('.plus-chip').forEach(x => x.classList.toggle('on', x === c));
+      say();
+      setTimeout(() => inp.focus(), 50);
+    });
+    say();
+    const go = () => {
+      if (!b) { toast('Pick the book first'); return; }
+      const pg = Number(inp.value);
+      if (!inp.value || !(pg >= 0)) { toast('Enter the page'); return; }
+      RD.logPage(b, pg);
+      close();
+      toast(b.title + ' — ' + RD.pct(b) + '%');
+      rerender();
+    };
+    row.querySelector('[data-a=log]').onclick = go;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    if (b) setTimeout(() => inp.focus(), 50);
+  });
 }
 
 // ⚑⚑ THE TIMES SHEET (27 Nov). For a chunk (Hebrews 1–4) or a whole book: the times through it against
@@ -27859,6 +27953,15 @@ function roadStartSheet(item) {
     const typ = h(`<div class="rs-row"><span class="rs-l">Typing</span><button class="pill" data-m="typer">Type it</button></div>`).firstElementChild;
     typ.querySelector('[data-m]').onclick = () => { close(); roadBegin(item, null, 'typer', 'inorder'); };
     body.append(typ);
+    // ⚑ P6 (11 Dec review) — RECITE TO CLAUDE, ONE TAP FROM THE PLAN. He already recites to Claude
+    // through the Strive connector; this opens a new Claude chat with the request typed in (he reviews
+    // and sends it). Claude starts the clock with start_recitation, checks him against get_passage,
+    // and logs nothing without his yes — the result reaches Strive through the connector's inbox.
+    const recite = h(`<div class="rs-row"><span class="rs-l">Aloud</span><a class="pill" data-m="claude" target="_blank" rel="noopener">Recite to Claude</a></div>`).firstElementChild;
+    const a = recite.querySelector('[data-m]');
+    a.href = 'https://claude.ai/new?q=' + encodeURIComponent(`I'm ready to recite ${item.title} (ESV) from memory for Strive. Start the timer.`);
+    a.onclick = () => close();
+    body.append(recite);
   });
 }
 
@@ -28266,9 +28369,14 @@ function typerRoadAsk(d, results) {
 // ---------- the weekly goal ----------
 // "of 24 · 4 behind", "of 17 · 3 ahead", or just "of 20" in the first week (from Sunday 1 Nov).
 function roadGoal() { return RO.goalStatus((a, z) => SC.versesMemorizedIn(a, z)); }
+// ⚑ R5 (11 Dec review) — IN WORDS, NOT ARITHMETIC. "0 memorized this week · of 0 · 47 ahead" made
+// him do the sum: a target of 0 meant his carry already covered the week. Now it says what is LEFT
+// this week, and where he stands against the plan overall.
 function roadGoalNote(g = roadGoal()) {
-  const side = !g.started || g.carry === 0 ? '' : g.carry < 0 ? ` · ${-g.carry} behind` : ` · ${g.carry} ahead`;
-  return `of ${g.target}${side}`;
+  const left = Math.max(0, g.target - g.week);
+  const head = left > 0 ? `${left} to go this week` : `this week's goal met`;
+  const side = !g.started || g.carry === 0 ? '' : g.carry < 0 ? `${-g.carry} behind plan` : `${g.carry} ahead of plan`;
+  return [head, side].filter(Boolean).join(' · ');
 }
 
 // ---------- Record verses ----------
@@ -28355,7 +28463,7 @@ function roadScreen() {
   const curName = RO.currentBookName();
   wrap.append(h(`<div class="road-top">
       <div><div class="road-eyebrow">New Testament</div>
-        <div class="road-week">${g.week} ${roadGoalNote(g)} this week</div>
+        <div class="road-week">${g.week} memorized · ${roadGoalNote(g)}</div>
         <div class="road-meter"><div style="width:${Math.min(100, g.target ? g.week / g.target * 100 : 100)}%"></div></div></div>
       <div class="road-nt"><div class="road-meter small"><div style="width:${(nt.pct * 100).toFixed(1)}%"></div></div>
         <div class="muted">${Math.round(nt.pct * 100)}% of the road</div></div>
