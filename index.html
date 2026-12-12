@@ -679,7 +679,7 @@ header.topbar .avatar {
 .d-shelf-books { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 2px; justify-items: center; }
 .d-shelf-part { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
 .d-shelf-books + .d-shelf-part { margin-top: 10px; }
-.d-shelf-name { flex: 0 0 64px; min-width: 0; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: var(--text);
+.d-shelf-name { flex: 0 0 104px; min-width: 0; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: var(--text);
   font-family: var(--serif-display); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-shelf-chs { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, 34px); justify-content: start; gap: 4px 2px; }
 .d-read-row { margin-bottom: 9px; cursor: pointer; }
@@ -737,6 +737,7 @@ body.immersive .save-alarm { bottom: calc(12px + env(safe-area-inset-bottom, 0px
 .road-upnext .ru-actions .btn { margin-top: 0; flex: 1; white-space: nowrap; }
 .road-upnext .ru-actions .btn:first-child { flex: 1.4; }
 .road-upnext .ru-road { display: block; margin: 10px 0 0 auto; border: 0; background: none; color: var(--gold); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.road-upnext .ru-claude { display: block; margin: 10px 0 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 0; text-align: left; }
 
 .road-ask .ra-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; padding: 8px 0; border-top: 1px solid var(--line); }
 .road-ask .ra-ch { flex: 1; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -811,6 +812,11 @@ header.topbar .h-plus span { font-size: 19px; line-height: 1; margin-top: -1px; 
 .road-upnext .ru-group { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-2); padding: 12px 0 2px; border-bottom: 1px solid var(--line); }
 .road-upnext .ru-step { font-size: 11px; color: var(--text-3); padding: 8px 0 0 2px; white-space: nowrap; }
 .road-upnext .ru-gstop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; }
+/* V4 (11 Dec review) — on a phone the catch-up note ran into the title and was cut ("6 days behin…").
+   Under 480px the note drops to its own line under the title: two single-line rows, nothing truncated. */
+@media (max-width: 480px) {
+  .road-upnext .ru-gstop { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
 .road-upnext .ru-gnote { letter-spacing: 0; text-transform: none; font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
 .road-upnext .ru-dots { flex: none; width: 36px; height: 40px; margin-right: -8px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
 .road-upnext .ru-actions { align-items: center; }
@@ -849,12 +855,12 @@ header.topbar .h-plus span { font-size: 19px; line-height: 1; margin-top: -1px; 
   <main id="main"></main>
 </div>
 <nav class="tabbar" data-mode="study">
-  <button data-tab="home" data-ico="bible"><span class="ico"></span>Study</button>
-  <button data-tab="level" data-ico="level"><span class="ico"></span>Fitness</button>
-  <button data-tab="plan" data-ico="plan"><span class="ico"></span>Plan</button>
-  <button class="tab-plus" data-tab="plus" aria-label="Quick add"><span class="ico">＋</span></button>
-  <button data-tab="road" data-ico="road"><span class="ico"></span>Road</button>
-  <button data-tab="fitness" data-ico="training"><span class="ico"></span>Training</button>
+  <button data-tab="home" aria-label="Study" data-ico="bible"><span class="ico"></span>Study</button>
+  <button data-tab="level" aria-label="Fitness" data-ico="level"><span class="ico"></span>Fitness</button>
+  <button data-tab="plan" aria-label="Plan" data-ico="plan"><span class="ico"></span>Plan</button>
+  <button class="tab-plus" data-tab="plus" aria-label="Quick add"><span class="ico"><svg class="plus-ico" viewBox="-14 -14 28 28" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M0 -9 V9 M-9 0 H9"/></svg></span></button>
+  <button data-tab="road" aria-label="Road" data-ico="road"><span class="ico"></span>Road</button>
+  <button data-tab="fitness" aria-label="Training" data-ico="training"><span class="ico"></span>Training</button>
 </nav>
 <div id="toast"></div>
 <script>
@@ -11994,6 +12000,47 @@ function ibStore() {
   return state.inbox;
 }
 function inboxLog() { return ibStore().log.slice(); }
+// ⚑ 11 Dec — recitations whose misses have been offered to the missed-verses deck, so the one-time
+// backfill below never re-adds a verse he has since rated 5.
+function ibDeckFed(id) {
+  if (!id) return;
+  const ib = ibStore();
+  if (!Array.isArray(ib.deckFed)) ib.deckFed = [];
+  if (!ib.deckFed.includes(id)) ib.deckFed.push(id);
+  if (ib.deckFed.length > IB_KEEP_IDS) ib.deckFed.splice(0, ib.deckFed.length - IB_KEEP_IDS);
+}
+// ⚑⚑ ONE-TIME BACKFILL (11 Dec, his yes): recitations applied BEFORE the deck existed (the two of the
+// 11 Dec morning) put their misses in the typing memory only. Their rows are still in strive_inbox with
+// the ruled misses, so read the applied ones once and add those verses. Marked done only when the read
+// succeeds; a recitation already fed (ibDeckFed) is skipped, and a verse already in the deck is left as is.
+async function backfillMissedDeck(call, now = Date.now()) {
+  const ib = ibStore();
+  if (ib.deckBackfilled) return 0;
+  const rows = await call(INBOX_TABLE + '?select=id,ts,payload&kind=eq.recitation&status=eq.applied&order=ts.asc&limit=500');
+  if (!Array.isArray(rows)) return 0;
+  const fed = new Set(Array.isArray(ib.deckFed) ? ib.deckFed : []);
+  if (!state.missedDeck || typeof state.missedDeck !== 'object') state.missedDeck = {};
+  let added = 0;
+  rows.forEach(row => {
+    if (!row || !row.id || fed.has(row.id)) return;
+    const p = row.payload || {};
+    const b = ibBookOf(p.book), ch = Number(p.ch);
+    if (!ibChOk(b, ch) || !p.misses || typeof p.misses !== 'object') return;
+    Object.keys(p.misses).forEach(v => {
+      const vn = Number(v);
+      const idx = Array.isArray(p.misses[v]) ? p.misses[v].map(Number).filter(i => Number.isInteger(i) && i >= 0) : [];
+      if (!Number.isInteger(vn) || vn < 1 || vn > (b.verses[ch - 1] || 0) || !idx.length) return;
+      const key = 'bible:' + p.book + ':' + ch + '#' + vn;
+      if (state.missedDeck[key]) return;
+      state.missedDeck[key] = { added: Number(p.endTs) || Number(row.ts) || now, from: 'claude' };
+      added++;
+    });
+    ibDeckFed(row.id);
+  });
+  ib.deckBackfilled = now;
+  save();
+  return added;
+}
 const ibBookOf = name => allBooks.find(b => b.name === name) || null;
 const ibChOk = (b, ch) => b && Number.isInteger(ch) && ch >= 1 && ch <= b.chapters;
 const ibFmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -12006,9 +12053,10 @@ function applyEntry(e) {
     const p = e && e.payload && typeof e.payload === 'object' ? e.payload : null;
     if (!p) return { ok: false, msg: 'no payload' };
     if (e.kind === 'recitation') return ibApplyRecitation(e, p);
-    if (e.kind === 'plan') return ibApplyPlan(p);
-    if (e.kind === 'stage') return ibApplyStage(p);
-    if (e.kind === 'catchup_days') return ibApplyCatchupDays(p);
+    if (e.kind === 'plan') return ibApplyPlan(e, p);
+    if (e.kind === 'stage') return ibApplyStage(e, p);
+    if (e.kind === 'catchup_days') return ibApplyCatchupDays(e, p);
+    if (e.kind === 'missed_review') return ibApplyMissedReview(e, p);
     return { ok: false, msg: 'unknown kind: ' + e.kind };
   } catch (err) {
     return { ok: false, msg: 'failed: ' + ((err && err.message) || err) };
@@ -12021,6 +12069,7 @@ function ibApplyRecitation(e, p) {
   const ts = Number(p.endTs) || Number(e.ts) || Date.now();
   const sid = 'inbox:' + e.id;
   const parts = [];
+  const undo = { kind: 'recitation', book: p.book, ch, sid, time: null, mem: {}, deck: {}, marked: [] };
   // 1 · the run itself — clean, or a Send back (his ruling: a spoken recitation is a run like typing)
   if (!RO.touchForSitting(p.book, ch, sid)) RO.recordTouch(p.book, ch, !!p.clean, 'claude', { ts, sid });
   parts.push(p.clean ? 'clean run' : 'sent back');
@@ -12029,6 +12078,7 @@ function ibApplyRecitation(e, p) {
   if (secs > 0 && secs < 6 * 3600) {
     const startTs = Number(p.startTs) || (ts - secs * 1000);
     SC.logReviewTime(p.book, secs, { ts: startTs, scope: { kind: 'chapter', ch } });
+    undo.time = { ts: startTs, secs };
     parts.push(ibFmt(secs));
   }
   // 3 · the words HE ruled as misses go into the typing memory, exactly as a completed typed verse
@@ -12036,9 +12086,11 @@ function ibApplyRecitation(e, p) {
   const misses = p.misses && typeof p.misses === 'object' ? p.misses : {};
   const verses = Array.isArray(p.verses) ? p.verses.map(Number).filter(v => v >= 1) : Object.keys(misses).map(Number);
   if (!state.typerMemory || typeof state.typerMemory !== 'object') state.typerMemory = {};
-  let missN = 0;
+  let missN = 0, missedVerses = 0;
   verses.forEach(v => {
     const key = 'bible:' + p.book + ':' + ch + '#' + v;
+    if (!(key in undo.mem)) undo.mem[key] = ibCopy(state.typerMemory[key]);
+    if (!(key in undo.deck)) undo.deck[key] = ibCopy((state.missedDeck || {})[key]);
     const prior = state.typerMemory[key] || {};
     const missed = new Set((misses[v] || misses[String(v)] || []).map(Number).filter(i => Number.isInteger(i) && i >= 0));
     missN += missed.size;
@@ -12049,21 +12101,31 @@ function ibApplyRecitation(e, p) {
       if (lv > 0) next[i] = lv;
     });
     if (Object.keys(next).length) state.typerMemory[key] = next; else delete state.typerMemory[key];
+    // ⚑ 11 Dec — THE MISSED-VERSES DECK (his rulings: every miss counts; a verse leaves once it is rated 5;
+    // one rolling deck). Any verse with a ruled miss joins it, for review before bed (app.js missedDeck…).
+    if (missed.size) {
+      if (!state.missedDeck || typeof state.missedDeck !== 'object') state.missedDeck = {};
+      state.missedDeck[key] = { added: ts, from: 'claude' };
+      missedVerses++;
+    }
   });
-  if (missN) parts.push(missN + ' missed word' + (missN === 1 ? '' : 's'));
+  ibDeckFed(e.id);
+  if (missN) parts.push(missN + ' missed word' + (missN === 1 ? '' : 's') + ' (' + missedVerses + ' verse' + (missedVerses === 1 ? '' : 's') + ' to the bedtime deck)');
   // 4 · new verses he recited clean and confirmed as memorized
   const mem = Array.isArray(p.markMemorized) ? p.markMemorized.map(Number).filter(v => v >= 1 && v <= (b.verses[ch - 1] || 0)) : [];
   if (mem.length) {
     if (!ibMarkVerses) return { ok: false, msg: 'cannot ibMark verses here' };
-    ibMarkVerses(p.book, mem.map(v => 'bible:' + p.book + ':' + ch + '#' + v), true);
+    const changed = ibMarkVerses(p.book, mem.map(v => 'bible:' + p.book + ':' + ch + '#' + v), true);
+    undo.marked = Array.isArray(changed) ? changed : [];
     parts.push(mem.length + ' verse' + (mem.length === 1 ? '' : 's') + ' memorized');
   }
+  ibKeepUndo(e.id, undo);
   save();
   return { ok: true, msg: p.book + ' ' + ch + ' — ' + parts.join(' · ') };
 }
 
 const IB_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function ibApplyPlan(p) {
+function ibApplyPlan(e, p) {
   const days = {}, starts = {};
   for (const [d, x] of Object.entries(p.days || {})) {
     const di = Number(d);
@@ -12078,6 +12140,7 @@ function ibApplyPlan(p) {
     if (!ibChOk(b, Number(s.ch))) return { ok: false, msg: 'no such chapter: ' + bk + ' ' + s.ch };
     starts[bk] = { ch: Number(s.ch), v: Math.max(1, Number(s.v) || 1) };
   }
+  { const r = RO.roadStore(); ibKeepUndo(e && e.id, { kind: 'plan', plan: ibCopy(r.plan), planDay: ibCopy(r.planDay) }); }
   RO.setPlan(days, starts);
   const summary = Object.keys(days).sort().map(d => IB_DAY_NAMES[d] + ' ' + days[d].n).join(', ');
   return { ok: true, msg: 'plan set — ' + (summary || 'no days') };
@@ -12093,17 +12156,18 @@ const IB_STAGES = {
   maintaining: (bk, ch) => RO.setZone(bk, ch, 'rotation', Date.now(), { manual: true })
 };
 const IB_STAGE_LABEL = { memorizing: 'Memorizing', ten_runs: '10 runs', sent_back: 'sent back', twice_a_week: 'twice a week', once_a_week: 'once a week', maintaining: 'Maintaining' };
-function ibApplyStage(p) {
+function ibApplyStage(e, p) {
   const b = ibBookOf(p.book), ch = Number(p.ch);
   if (!ibChOk(b, ch)) return { ok: false, msg: 'no such chapter: ' + p.book + ' ' + p.ch };
   const fn = IB_STAGES[p.stage];
   if (!fn) return { ok: false, msg: 'unknown stage: ' + p.stage };
   const n = Math.max(0, Math.min(20, Math.round(Number(p.count) || 0)));
-  fn(p.book, ch, n);
+  const o = fn(p.book, ch, n);
+  if (o && o.id) ibKeepUndo(e && e.id, { kind: 'stage', overrideId: o.id });
   return { ok: true, msg: p.book + ' ' + ch + ' → ' + IB_STAGE_LABEL[p.stage] + (n ? ' (' + n + ')' : '') };
 }
 
-function ibApplyCatchupDays(p) {
+function ibApplyCatchupDays(e, p) {
   const ids = new Set(RO.CATCHUP.blocks.map(x => x.id));
   const want = p.days && typeof p.days === 'object' ? p.days : {};
   const keys = Object.keys(want);
@@ -12114,10 +12178,130 @@ function ibApplyCatchupDays(p) {
     if (!(Number.isInteger(n) && n >= 1 && n <= 60)) return { ok: false, msg: 'bad day count for ' + id };
   }
   const r = RO.roadStore();
+  ibKeepUndo(e && e.id, { kind: 'catchup_days', before: ibCopy(r.catchupDays) });
   r.catchupDays = { ...(r.catchupDays || {}) };
   keys.forEach(id => { r.catchupDays[id] = Number(want[id]); });
   save();
   return { ok: true, msg: 'catch-up days — ' + keys.map(id => id + ' ' + want[id]).join(', ') };
+}
+
+// ---------------------------------------------------------------- the bedtime deck, by voice (11 Dec)
+// ⚑ HIS RULINGS: a verse leaves the missed-verses deck once it is a 5. Recited aloud through Claude, a
+// verse he says with NO ruled miss is that 5; a verse with a ruled miss stays, its date refreshed, and
+// its words move in the typing memory exactly as a recitation's would. A verse missed AFTER this review
+// (a newer `added`) is not taken off by it. The time is kept in state.missedDeckLog (his rule: every
+// recitation is timed) but not as a chapter time — a handful of verses is not a run of the chapter.
+function ibApplyMissedReview(e, p) {
+  const items = Array.isArray(p.items) ? p.items : [];
+  if (!items.length) return { ok: false, msg: 'no verses given' };
+  const ts = Number(p.endTs) || Number(e.ts) || Date.now();
+  const rows = [];
+  for (const it of items) {
+    const b = ibBookOf(it && it.book), ch = Number(it && it.ch), v = Number(it && it.v);
+    if (!ibChOk(b, ch) || !(Number.isInteger(v) && v >= 1 && v <= (b.verses[ch - 1] || 0))) return { ok: false, msg: 'no such verse: ' + (it && it.book) + ' ' + (it && it.ch) + ':' + (it && it.v) };
+    const misses = (Array.isArray(it.misses) ? it.misses : []).map(Number).filter(i => Number.isInteger(i) && i >= 0);
+    rows.push({ key: 'bible:' + it.book + ':' + ch + '#' + v, misses, clean: !misses.length && it.clean !== false });
+  }
+  if (!state.typerMemory || typeof state.typerMemory !== 'object') state.typerMemory = {};
+  if (!state.missedDeck || typeof state.missedDeck !== 'object') state.missedDeck = {};
+  const undo = { kind: 'missed_review', mem: {}, deck: {}, logTs: ts };
+  let off = 0, stays = 0;
+  rows.forEach(({ key, misses, clean }) => {
+    if (!(key in undo.mem)) undo.mem[key] = ibCopy(state.typerMemory[key]);
+    if (!(key in undo.deck)) undo.deck[key] = ibCopy(state.missedDeck[key]);
+    ibLadder(key, new Set(misses));
+    const cur = state.missedDeck[key];
+    if (clean) {
+      if (cur && !(Number(cur.added) > ts)) { delete state.missedDeck[key]; off++; }
+    } else {
+      state.missedDeck[key] = { added: Math.max(ts, Number(cur && cur.added) || 0), from: 'claude' };
+      stays++;
+    }
+  });
+  const secs = Math.round(Number(p.secs) || 0);
+  if (!Array.isArray(state.missedDeckLog)) state.missedDeckLog = [];
+  state.missedDeckLog.push({ ts, secs: secs > 0 && secs < 6 * 3600 ? secs : null, n: rows.length, off, id: e.id || null });
+  if (state.missedDeckLog.length > 60) state.missedDeckLog.splice(0, state.missedDeckLog.length - 60);
+  ibKeepUndo(e.id, undo);
+  save();
+  const parts = [rows.length + ' verse' + (rows.length === 1 ? '' : 's')];
+  if (off) parts.push(off + ' off the deck');
+  if (stays) parts.push(stays + ' still to learn');
+  if (secs > 0 && secs < 6 * 3600) parts.push(ibFmt(secs));
+  return { ok: true, msg: 'Bedtime deck — ' + parts.join(' · ') };
+}
+// the typing-memory ladder for one verse: a ruled miss one shade darker, every other remembered word one lighter
+function ibLadder(key, missed) {
+  const prior = state.typerMemory[key] || {};
+  const next = {};
+  new Set([...Object.keys(prior).map(Number), ...missed]).forEach(i => {
+    const was = Number(prior[i]) || 0;
+    const lv = missed.has(i) ? Math.min(INBOX_MEM_MAX, was + 1) : Math.max(0, was - 1);
+    if (lv > 0) next[i] = lv;
+  });
+  if (Object.keys(next).length) state.typerMemory[key] = next; else delete state.typerMemory[key];
+}
+
+// ---------------------------------------------------------------- undo (11 Dec, his yes)
+// ⚑ EVERY ROW CLAUDE SENT CAN BE TAKEN BACK, ONCE, from "From Claude" in Strive. What each apply
+// changed is kept beside the log (state.inbox.undo[id]) and put back exactly:
+//   recitation — the run is marked undone (the record stays, counting nothing — the same as tapping Clean
+//                off), its time is removed, the typing memory and missed-deck entries it touched are
+//                restored, and verses it marked memorized are unmarked;
+//   plan       — the plan before it; stage — that stage change removed; catch-up days — the days before;
+//   missed_review — the typing memory and deck entries before it, and its line in the bedtime log.
+// The row in strive_inbox stays "applied"; the undo lives in his state, which is what syncs.
+const ibCopy = x => x == null ? null : JSON.parse(JSON.stringify(x));
+function ibKeepUndo(id, rec) {
+  if (!id) return;
+  const ib = ibStore();
+  if (!ib.undo || typeof ib.undo !== 'object') ib.undo = {};
+  ib.undo[id] = { ...rec, at: Date.now() };
+  const ids = Object.keys(ib.undo);
+  if (ids.length > IB_KEEP_LOG) ids.sort((a, b) => ib.undo[a].at - ib.undo[b].at).slice(0, ids.length - IB_KEEP_LOG).forEach(k => delete ib.undo[k]);
+}
+function canUndo(id) {
+  const ib = ibStore();
+  return !!(ib.undo && ib.undo[id]) && !ib.log.some(x => x.id === id && x.undone);
+}
+const ibRestore = (obj, key, val) => { if (val == null) delete obj[key]; else obj[key] = val; };
+function undoEntry(id, now = Date.now()) {
+  const ib = ibStore();
+  const u = ib.undo && ib.undo[id];
+  if (!u || !canUndo(id)) return { ok: false, msg: 'nothing to undo' };
+  try {
+    const r = RO.roadStore();
+    if (u.kind === 'recitation') {
+      const t = RO.touchForSitting(u.book, u.ch, u.sid);
+      if (t) RO.recordTouch(u.book, u.ch, t.clean, t.src || 'claude', { ts: t.ts, sid: u.sid, undone: true });
+      if (u.time) SC.removeReviewTime(u.book, { ts: u.time.ts, secs: u.time.secs, scope: { kind: 'chapter', ch: u.ch } });
+      if (!state.typerMemory) state.typerMemory = {};
+      if (!state.missedDeck) state.missedDeck = {};
+      Object.keys(u.mem || {}).forEach(k => ibRestore(state.typerMemory, k, u.mem[k]));
+      Object.keys(u.deck || {}).forEach(k => ibRestore(state.missedDeck, k, u.deck[k]));
+      if (u.marked && u.marked.length && ibMarkVerses) ibMarkVerses(u.book, u.marked, false);
+    } else if (u.kind === 'plan') {
+      r.plan = u.plan || { days: {}, starts: {} };
+      r.planDay = u.planDay || {};
+    } else if (u.kind === 'stage') {
+      r.overrides = r.overrides.filter(o => o.id !== u.overrideId);
+    } else if (u.kind === 'catchup_days') {
+      if (u.before) r.catchupDays = u.before; else delete r.catchupDays;
+    } else if (u.kind === 'missed_review') {
+      if (!state.typerMemory) state.typerMemory = {};
+      if (!state.missedDeck) state.missedDeck = {};
+      Object.keys(u.mem || {}).forEach(k => ibRestore(state.typerMemory, k, u.mem[k]));
+      Object.keys(u.deck || {}).forEach(k => ibRestore(state.missedDeck, k, u.deck[k]));
+      if (Array.isArray(state.missedDeckLog)) state.missedDeckLog = state.missedDeckLog.filter(x => x.id !== id);
+    } else return { ok: false, msg: 'cannot undo ' + u.kind };
+  } catch (err) {
+    return { ok: false, msg: 'undo failed: ' + ((err && err.message) || err) };
+  }
+  const entry = ib.log.find(x => x.id === id);
+  if (entry) entry.undone = now;
+  delete ib.undo[id];
+  save();
+  return { ok: true, msg: 'Undone — ' + (entry ? entry.msg : u.kind) };
 }
 
 // ---------------------------------------------------------------- fetching, claiming, marking
@@ -12162,7 +12346,9 @@ async function pullInbox({ force = false, req = null, now = Date.now(), device =
       done.push({ id: row.id, kind: row.kind, ...res });
       await ibMark(call, row.id, res.ok ? 'applied' : 'rejected', res.msg, now).catch(() => {});
     }
-    return { applied: done };
+    let backfilled = 0;
+    try { backfilled = await backfillMissedDeck(call, now); } catch (err) { /* tried again next sync */ }
+    return { applied: done, backfilled };
   } finally {
     ibBusy = false;
   }
@@ -12172,7 +12358,7 @@ function ibMark(call, id, status, msg, now) {
 }
 function _resetForTests() { ibBusy = false; ibLastRun = 0; }
 
-const IB = {_resetForTests,applyEntry,inboxLog,pullInbox,setMarkVersesHandler};
+const IB = {_resetForTests,applyEntry,backfillMissedDeck,canUndo,inboxLog,pullInbox,setMarkVersesHandler,undoEntry};
 // Strive — Phase 6.1: vision-model table-of-contents extraction.
 //
 // Why this exists: R3's Tesseract path reads the characters roughly correctly and then
@@ -12380,7 +12566,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261210-2225'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261210-2225';
+const BUILD_ID = '20261211-1326'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261211-1326';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -13156,7 +13342,7 @@ function dashboard() {
   main().append(h(`
     <div class="card" id="d-scripture">
       <div class="d-head"><h3><span id="d-sc-title" style="cursor:pointer">Scripture</span></h3>
-        <button class="d-ico" id="d-sc-practice" title="Practice" aria-label="Practice">◎</button>${statsIcon('d-sc-stats')}</div>
+        <button class="d-ico" id="d-sc-practice" title="Practice" aria-label="Practice">${plusIconSvg('practice', 17)}</button>${statsIcon('d-sc-stats')}</div>
       <div class="d-week">
         <div class="big">${wkNew.toLocaleString()}</div>
         <div class="muted">memorized this week</div>
@@ -13191,8 +13377,8 @@ function dashboard() {
     </div>`));
   main().append(h(`
     <div class="card" id="d-creeds" style="cursor:pointer">
-      <div class="d-head"><h3><span id="d-cr-title" style="cursor:pointer">Creeds, Catechisms &amp; Confessions</span></h3>
-        <button class="d-ico" id="d-cr-practice" title="Practice" aria-label="Practice">◎</button>${statsIcon('d-cr-stats')}</div>
+      <div class="d-head"><h3><span id="d-cr-title" style="cursor:pointer">Creeds &amp; Catechisms</span></h3>
+        <button class="d-ico" id="d-cr-practice" title="Practice" aria-label="Practice">${plusIconSvg('practice', 17)}</button>${statsIcon('d-cr-stats')}</div>
       ${(() => {
         const docs = CR.currentDocs();
         if (!docs.length) return '<div class="muted">Choose a document to read or memorize.</div>';
@@ -13794,7 +13980,7 @@ function initDayDnD(list, dk) {
   });
 }
 
-function renderDayChecklist(container, dk, { showPathways = false } = {}) {
+function renderDayChecklist(container, dk, { showPathways = false, hasUpNext = false } = {}) {
   const wrap = document.createElement('div');
   syncReviewCycles();
   syncPathwayRefSteps();   // D-AG: assignment-steps auto-complete in Today from the engine
@@ -14057,7 +14243,9 @@ function renderDayChecklist(container, dk, { showPathways = false } = {}) {
   ordered.forEach(r => dayList.append(r.el));
   wrap.append(dayList);
   initDayDnD(dayList, dk);
-  if (!ordered.length) wrap.append(h(`<div class="empty">Nothing planned for this day yet.</div>`));
+  // ⚑ R9 (11 Dec review) — the empty line read "Nothing planned" directly under a full Up next card.
+  // With Up next on screen, the empty checklist just says there is nothing ELSE.
+  if (!ordered.length) wrap.append(h(`<div class="empty">${hasUpNext ? 'Nothing else planned for today.' : 'Nothing planned for this day yet.'}</div>`));
 
   if (showPathways) {
     // next steps only for pathways whose next step ISN'T scheduled (scheduled ones show on their day / overdue)
@@ -14178,8 +14366,9 @@ function planDay(body) {
     () => { planCursor = PL.addDays(planCursor, 1); rerender(); },
     () => { planCursor = todayKey(); rerender(); }));
   // ⚑ UP NEXT LIVES HERE (4 Nov): today's Road items, above the day's checklist; gone when done.
-  if (planCursor === todayKey()) { const un = upNextCard(); if (un) body.append(un); roadKickTodoist(); }
-  renderDayChecklist(body, planCursor, { showPathways: planCursor === todayKey() });
+  let un = null;
+  if (planCursor === todayKey()) { un = upNextCard(); if (un) body.append(un); roadKickTodoist(); }
+  renderDayChecklist(body, planCursor, { showPathways: planCursor === todayKey(), hasUpNext: !!un });
 }
 
 function planWeek(body) {
@@ -17942,7 +18131,7 @@ function catChipEditor(initial, opts = {}) {
 
   function draw() {
     chipZone.innerHTML = '';
-    if (!values.length) chipZone.append(h(`<span class="muted" style="font-size:11px">No categories yet.</span>`));
+    if (!values.length) chipZone.append(h(`<span class="muted" style="font-size:11px">No categories on this book yet.</span>`));
     values.forEach(v => {
       const chip = h(`<button class="pill on" style="padding:6px 10px;font-size:13px">${esc(v)} <span style="opacity:.6;margin-left:2px">✕</span></button>`).firstChild;
       chip.onclick = () => remove(v);
@@ -19385,6 +19574,10 @@ const avgOf = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / ar
 
 const prDocId = (d, x) => x.docId || d.id;
 const prN = x => x.vn != null ? x.vn : x.n;
+// ⚑ R11 (11 Dec review) — A SUMMARY LINE NAMES WHAT WAS PRACTICED IN ITS OWN TERMS. Creed items
+// are questions ("Q12"); Scripture items are verses and carry their own label ("Hebrews 12:1").
+// Summaries used 'Q' + n for both, so a Hebrews typing session read "Q1 — 92%".
+const practiceLabel = r => (r && r.vn == null) ? 'Q' + r.n : (r.q || 'v' + r.vn);
 
 // Rating-5 terminal action for the rank 1–5 flashcards, by intent (chunk-1 flashcard cleanup):
 //   ⚑ TRAIN → marks coverage always, and marks MEMORIZED at the threshold (a rank-5, or a
@@ -19813,16 +20006,16 @@ function typerScreen(d, queue, qi0, results, intent = 'practice', opts = {}) {
   };
   const showSummary = () => {
     if (fade) {
-      practiceSummary(d, 'Fade', results.map(r => `Q${r.n} — ${r.peeks} peek${r.peeks === 1 ? '' : 's'}`), queue.length, {
+      practiceSummary(d, 'Fade', results.map(r => `${practiceLabel(r)} — ${r.peeks} peek${r.peeks === 1 ? '' : 's'}`), queue.length, {
         carrier: results, mode: 'fade', intent, score: null,   // fade yields no accuracy signal (D-AE) — peeks only
-        items: results.map(r => ({ n: r.n, label: 'Q' + r.n, val: r.peeks, tag: 'peeks' }))
+        items: results.map(r => ({ n: r.n, label: practiceLabel(r), val: r.peeks, tag: 'peeks' }))
       });
       return;
     }
-    practiceSummary(d, 'First-Letter', results.map(r => `Q${r.n} — ${r.acc}% (${r.missed.length ? 'missed: ' + r.missed.join(', ') : 'perfect'})`), queue.length, {
+    practiceSummary(d, 'First-Letter', results.map(r => `${practiceLabel(r)} — ${r.acc}% (${r.missed.length ? 'missed: ' + r.missed.join(', ') : 'perfect'})`), queue.length, {
       carrier: results, mode: 'typer', intent,
       score: avgOf(results.map(r => r.acc)),
-      items: results.map(r => ({ n: r.n, label: 'Q' + r.n, val: r.acc, tag: '%' }))
+      items: results.map(r => ({ n: r.n, label: practiceLabel(r), val: r.acc, tag: '%' }))
     }, { roadAsk: isCreed ? null : typerRoadAsk(d, results) });
   };
   if (!queue[qi0]) { finishSession(); return; }
@@ -20089,7 +20282,7 @@ function typerScreen(d, queue, qi0, results, intent = 'practice', opts = {}) {
       for (let i = 0; i < total; i++) next[i] = typerMemNext(prior[i], missIdx.includes(i));
       typerMemSet(key, next);
     }
-    results.push({ n: item.n, acc: fade ? null : acc, peeks, missed: missedWords, secs, key, qi, miss: missIdx.slice(), prior: { ...prior }, lv: { ...shownLv } });
+    results.push({ n: item.n, vn: item.vn, q: item.q, acc: fade ? null : acc, peeks, missed: missedWords, secs, key, qi, miss: missIdx.slice(), prior: { ...prior }, lv: { ...shownLv } });
     // ⚑⚑ FADE FILES NOTHING — no mastery, no coverage, no memorized offer. See FADE_STAGES.
     if (!fade) {
       CR.logPractice(prDocId(d, item), prN(item), 'typer', acc);
@@ -20314,14 +20507,14 @@ function scrambleScreen(d, queue, qi, results) {
   const item = queue[qi];
   statsStamp(results, 'scramble', d.id);
   if (!item) {
-    practiceSummary(d, 'Scramble', results.map(r => `Q${r.n} — ${r.acc}%${r.hints ? ' (' + r.hints + ' hint' + (r.hints === 1 ? '' : 's') + ')' : ''}`), queue.length, {
+    practiceSummary(d, 'Scramble', results.map(r => `${practiceLabel(r)} — ${r.acc}%${r.hints ? ' (' + r.hints + ' hint' + (r.hints === 1 ? '' : 's') + ')' : ''}`), queue.length, {
       carrier: results, mode: 'scramble',
       score: avgOf(results.map(r => r.acc)),
-      items: results.map(r => ({ n: r.n, label: 'Q' + r.n, val: r.acc, tag: '%' }))
+      items: results.map(r => ({ n: r.n, label: practiceLabel(r), val: r.acc, tag: '%' }))
     });
     return;
   }
-  setHeader(`Scramble · Q${item.n}`, { back: true });
+  setHeader(`Scramble · ${practiceLabel(item)}`, { back: true });
 
   const flat = tokenize(item.a).flat().filter(w => w.raw && w.raw.trim());
   const per = flat.length > 60 ? 4 : flat.length > 28 ? 2 : 1;   // long texts scramble in phrases
@@ -20391,9 +20584,9 @@ function scrambleScreen(d, queue, qi, results) {
   }
   function finish() {
     const acc = chips.length ? Math.round(100 * firstTry / chips.length) : 100;
-    results.push({ n: item.n, acc, hints });
+    results.push({ n: item.n, vn: item.vn, q: item.q, acc, hints });
     CR.logPractice(prDocId(d, item), prN(item), 'scramble', acc);
-    toast(`Q${item.n}: ${acc}%`);
+    toast(`${practiceLabel(item)}: ${acc}%`);
     render(() => scrambleScreen(d, queue, qi + 1, results), false);
   }
   immersiveSession(wrap, queue.length ? qi / queue.length : 0, () => render(() => scrambleScreen(d, queue, queue.length, results), false));
@@ -20979,6 +21172,7 @@ function deckRate(d, session, r) {
   // and still fire in `flashEnd` on his FINAL answer — those are claims about knowing a verse;
   // this is a claim about having worked it.
   flashCover(d, session, item);   // B1 — rating still covers; it is simply no longer the only way
+  missedDeckRated(d, session, item, r);   // 11 Dec — a 5 takes the verse off the missed-verses deck
   if (!session.plain) {
     if (r >= FLASH_MEMORIZED_MIN) {
       session.active = session.active.filter(c => c.n !== item.n);   // a 5 retires it from rotation
@@ -21094,7 +21288,8 @@ function flashEnd(d, session) {
   // `now - start`, and a resumed deck keeps its first night's start, so Ephesians 09-13 logged
   // 135,812 s (37 h 43 m) for a sitting whose clock — gaps over 90 min discounted — said otherwise.
   // Logged here, after the clock is banked, so the number is the one on his summary.
-  logStatsSession(session, d, {
+  // ⚑ R1 (11 Dec review) — a deck closed before a single card was seen or rated is not a session.
+  if (touched.length || flashDone(session)) logStatsSession(session, d, {
     mode: 'flash', intent: session.intent, total: session.reps, done: touched.length,
     score: avgOf(touched.map(n => session.exit[n] * 20)),
     items: touched.map(n => ({ n: Number(n), label: (session.byN[n] && session.byN[n].q) || ('Q' + n), val: session.exit[n], tag: 'rating' })),
@@ -21572,7 +21767,16 @@ function markMemorized(d, item) {
 // page. `lines` stays the human-readable display; the two are deliberately separate so the summary's
 // wording can change without disturbing what's logged.
 function practiceSummary(d, mode, lines, count, stats = null, opts = {}) {
-  if (stats && stats.carrier) {
+  // ⚑ R1 (11 Dec review) — CLOSING EARLY IS NOT FINISHING. Typer, Fade and Scramble route their ✕
+  // through here with `count` = the whole queue, so closing at verse 1 read "17 questions practiced"
+  // and wrote an empty session into stats (the A8 repair had already swept 55 of them). When the
+  // caller hands structured stats, the number practiced is the number of items it carries; a
+  // session with none is not logged at all.
+  const practiced = stats ? (stats.items || []).length : count;
+  const early = !!stats && !opts.paused && practiced < count;
+  const verses = !!(d && d.bible);
+  const unit = n => (verses ? 'verse' : 'question') + (n === 1 ? '' : 's');
+  if (stats && stats.carrier && practiced > 0) {
     logStatsSession(stats.carrier, d, {
       mode: stats.mode, intent: stats.intent || 'practice',
       total: count, done: (stats.items || []).length, score: stats.score == null ? null : stats.score,
@@ -21588,8 +21792,10 @@ function practiceSummary(d, mode, lines, count, stats = null, opts = {}) {
     </div>`));
   else wrap.append(h(`
     <div class="card" style="text-align:center;padding:26px 16px">
-      <div style="font-weight:700;font-size:17px">${mode} session complete</div>
-      <div class="muted" style="margin-top:4px">${count} question${count === 1 ? '' : 's'} practiced</div>
+      <div style="font-weight:700;font-size:17px">${mode} ${early ? 'stopped early' : 'session complete'}</div>
+      <div class="muted" style="margin-top:4px">${early
+        ? (practiced ? `${practiced} of ${count} ${unit(count)} practiced` : 'Nothing practiced — nothing was logged')
+        : `${count} ${unit(count)} practiced`}</div>
     </div>`));
   if (lines.length) {
     const card = document.createElement('div');
@@ -26528,6 +26734,7 @@ function youProfile() {
   };
   wrap.append(esvC);
   wrap.append(todoistSettingsCard());
+  wrap.append(claudeSettingsCard());
 
   // Phase 6.1 — vision key for TOC scanning
   const visC = h(`<div class="card"><h3>Table-of-contents scanning</h3>
@@ -27381,14 +27588,77 @@ function roadFmtMins(m) {
   return hrs + ' h' + (rest ? ' ' + rest + ' min' : '');
 }
 function roadBook(name) { return allBooks.find(b => b.name === name) || null; }
+// ⚑ 11 Dec — THE "Log a time" BOX SAYS mm:ss, so read it that way. "545" was saved as 545 minutes
+// (SC.parseDuration reads a bare number as minutes); here 3–4 bare digits are minutes and seconds
+// (545 → 5:45, 1234 → 12:34). One or two digits stay minutes ("12" → 12:00). Anything else as before.
+function roadParseChTime(str) {
+  const s = String(str || '').trim();
+  const m = /^(\d{1,2})(\d{2})$/.exec(s);
+  if (m && s.length >= 3) { const sec = Number(m[2]); return sec < 60 ? Number(m[1]) * 60 + sec : null; }
+  return SC.parseDuration(s);
+}
+
+// ⚑⚑ THE MISSED-VERSES DECK (11 Dec 2026). His words: the verses he got wrong when Claude checked a recitation
+// "flagged and … compiled into a review before bed … deck of flashcards". HIS RULINGS (11 Dec, 12:02):
+//   · EVERY MISS COUNTS — any verse with a word he ruled as missed joins (js/inbox.js adds it);
+//   · A VERSE LEAVES ONCE IT IS RATED 5 — in any flashcard sitting (decided without asking: a 5 on that verse
+//     anywhere is the same claim); a lower rating later in the SAME sitting puts it back, latest wins;
+//   · ONE ROLLING DECK — nothing expires; it shows under Up next as "Before bed", one row per book.
+function missedDeckStore() {
+  if (!state.missedDeck || typeof state.missedDeck !== 'object') state.missedDeck = {};
+  return state.missedDeck;
+}
+function missedDeckByBook() {
+  const by = {};
+  Object.keys(missedDeckStore()).forEach(k => {
+    const m = /^bible:(.+):(\d+)#(\d+)$/.exec(k);
+    if (!m || !roadBook(m[1])) return;
+    (by[m[1]] = by[m[1]] || []).push({ k, ch: Number(m[2]), v: Number(m[3]) });
+  });
+  return Object.keys(by).sort((a, b) => bookIndex[a] - bookIndex[b]).map(book => {
+    const vs = by[book].sort((x, y) => x.ch - y.ch || x.v - y.v);
+    const chs = [...new Set(vs.map(x => x.ch))];
+    return { book, keys: vs.map(x => x.k), chs, label: book + ' ' + chs.join(', ') };
+  });
+}
+function missedDeckRated(d, session, item, r) {
+  if (!item) return;
+  const k = flashCardKey(d, item);
+  const store = missedDeckStore();
+  if (!session.missedOff) session.missedOff = {};
+  if (r >= FLASH_MEMORIZED_MIN) {
+    if (store[k]) { session.missedOff[k] = store[k]; delete store[k]; save(); }
+  } else if (session.missedOff[k]) {
+    store[k] = session.missedOff[k]; delete session.missedOff[k]; save();
+  }
+}
+async function missedDeckBegin(grp, btn) {
+  const b = roadBook(grp.book);
+  if (!b || !grp.keys.length) return;
+  roadPendingNew = null;
+  // ⚑ STRAIGHT TO THE DECK, NOT THROUGH launchScopeMode: that remembers its mode/scope/order as his
+  // one-tap default for the Plan, and asks a deck size — a rolling deck is always all of it.
+  // Adaptive, so a card he does not rate 5 keeps coming back in the sitting.
+  if (btn) btn.disabled = true;
+  let doc;
+  try { doc = await fetchScopeDoc(b, grp.keys); }
+  catch (e) { if (btn) { btn.disabled = false; } esvErrToast(e); return; }
+  if (btn) btn.disabled = false;
+  if (!doc) { toast('Could not load verses'); return; }
+  const queue = doc.sections.map(x => ({ n: x.n, q: x.label, a: x.text, docId: x.docId, vn: x.vn, ci: x.ci }));
+  render(() => flashSession(doc, queue, Math.max(prSetup.budget || 0, queue.length * 3), 'adaptive', RV.TRAIN, null, { noRelated: true }));
+}
 
 function upNextCard() {
   let items;
   try { items = RO.upNextItems(); } catch (e) { console.warn('up next failed', e); return null; }
   const left = items.filter(i => !i.done);
   roadHookVisibility();
-  if (!left.length) return null;
-  const mins = left.reduce((a, i) => a + i.mins, 0);
+  const missed = missedDeckByBook();
+  if (!left.length && !missed.length) return null;
+  const missedN = missed.reduce((a, g) => a + g.keys.length, 0);
+  const claudeToday = IB.inboxLog().filter(x => x.ok && !x.undone && keyForTs(x.at) === todayKey()).length;
+  const mins = left.reduce((a, i) => a + i.mins, 0) + missedN;
   // ⚑ HIS THREE HEADERS (8 Nov): Memorizing · Maturing · Maintaining. A header with nothing left is not drawn.
   const row = i => `<div class="ru-row" data-k="${esc(i.key)}">
       <button class="ru-check" data-a="done" aria-label="Mark ${esc(i.title)} done"><span></span></button>
@@ -27424,9 +27694,16 @@ function upNextCard() {
     if (g === 'maintaining') return rows.map(it => chapterBlock(it, label, it.kind === 'keepup' ? it.note + ' · about ' + roadFmtMins(it.mins) : it.note || it.book + ' · about ' + roadFmtMins(it.mins))).join('');
     return `<div class="ru-group">${label}</div>${rows.map(row).join('')}`;
   }).join('');
+  // ⚑ 11 Dec — BEFORE BED: the missed-verses deck, one row per book, no circle (it empties itself on 5s)
+  const missedRows = !missed.length ? '' : `<div class="ru-group">Before bed</div>` + missed.map((g, i) => `<div class="ru-row ru-missed" data-mi="${i}">
+      <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
+      <button class="ru-main" data-a="missgo"><span class="ru-title">${esc(g.book)}</span><span class="ru-sub">${g.keys.length} missed verse${g.keys.length === 1 ? '' : 's'} · ch ${esc(g.chs.join(', '))}</span></button>
+    </div>`).join('');
   const card = h(`<div class="card road-upnext" id="d-upnext">
       <div class="ru-head"><span class="ru-label">Up next</span><span class="ru-time">about ${roadFmtMins(mins)}</span></div>
       ${groups}
+      ${missedRows}
+      ${claudeToday ? `<button class="ru-claude" id="ru-claude">From Claude today · ${claudeToday} ›</button>` : ''}
       <div class="ru-actions"><button class="btn secondary" id="ru-log">Log verses</button><button class="ru-road" id="ru-road">The Road ›</button></div>
     </div>`).firstElementChild;
   card.querySelectorAll('.ru-row:not(.ru-ch)').forEach(r => {
@@ -27466,7 +27743,12 @@ function upNextCard() {
     const [a, z] = it.range || RO.chunkOf(it.book, it.chs[0]);
     hd.onclick = () => roadTimesSheet(it.book, a, z);
   });
+  card.querySelectorAll('.ru-missed').forEach(r => {
+    const g = missed[Number(r.dataset.mi)];
+    if (g) r.querySelector('[data-a=missgo]').onclick = e => missedDeckBegin(g, e.currentTarget);
+  });
   card.querySelector('#ru-log').onclick = () => roadLogSheet();
+  { const cl = card.querySelector('#ru-claude'); if (cl) cl.onclick = () => claudeLogSheet(); }
   card.querySelector('#ru-road').onclick = () => switchTab('road');
   return card;
 }
@@ -27633,8 +27915,10 @@ function roadStageSheet(c0) {
             <input data-a="dur" placeholder="mm:ss" inputmode="numeric" aria-label="Time for ${esc(book + ' ' + ch)}" style="width:76px;padding:8px;border-radius:3px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;text-align:center">
             <button class="pill" data-a="logt">Log</button></div>`).firstElementChild;
         lt.querySelector('[data-a=logt]').onclick = () => {
-          const secs = SC.parseDuration(lt.querySelector('[data-a=dur]').value);
+          const secs = roadParseChTime(lt.querySelector('[data-a=dur]').value);
           if (secs == null) { toast('Enter a time like 12:34'); return; }
+          // ⚑ 11 Dec — a chapter over an hour is almost always a typo (545:00 on 1 Corinthians 1)
+          if (secs > 3600 && !confirm(`Log ${SC.fmtSecs(secs)} for ${book} ${ch}? That's over an hour for one chapter.`)) return;
           SC.logReviewTime(book, secs, { scope: { kind: 'chapter', ch } });
           toast(book + ' ' + ch + ' — ' + SC.fmtSecs(secs) + ' logged');
           dirty(); draw();
@@ -27800,7 +28084,8 @@ function inboxAfterSync(r) {
   if (r === 'error' || r === 'skipped' || r === 'deferred') return;
   IB.pullInbox().then(res => {
     const got = (res && res.applied) || [];
-    if (!got.length) return;
+    if (res && res.backfilled) toast(`Bedtime deck: ${res.backfilled} missed verse${res.backfilled === 1 ? '' : 's'} from earlier recitations`);
+    if (!got.length) { if (res && res.backfilled) roadAfterChange(); return; }
     const good = got.filter(x => x.ok), bad = got.filter(x => !x.ok);
     if (good.length) toast('From Claude: ' + good.map(x => x.msg).join(' · '));
     if (bad.length) toast('From Claude, not applied: ' + bad.map(x => x.msg).join(' · '));
@@ -28391,6 +28676,55 @@ function circuitBody() {
 
 // Manual promote/demote — the one override he asked to keep.
 function roadZoneSheet(c) { roadStageSheet(c); }
+// ---------- From Claude (11 Dec 2026) ----------
+// ⚑ HIS YES (11 Dec): a list in Strive of what Claude sent, each with an Undo. The newest first; a line
+// that was not applied says why; Undo asks once, puts back exactly what that one change did (js/inbox.js
+// undoEntry), and is then gone for that line. Opened from Settings, and from Up next on a day Claude sent
+// something.
+function claudeLogFmt(at) {
+  const d = new Date(at);
+  const t = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return keyForTs(at) === todayKey() ? 'today ' + t : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + t;
+}
+function claudeLogSheet() {
+  openSheet('From Claude', (body, close) => {
+    const draw = () => {
+      body.innerHTML = '';
+      const log = IB.inboxLog().slice().reverse();
+      if (!log.length) { body.append(h(`<div class="muted" style="font-size:13px;margin:0 2px 10px">Nothing from Claude yet. When you recite or change your plan in a chat with Claude, each change shows here once Strive has applied it.</div>`)); return; }
+      body.append(h(`<div class="muted" style="font-size:11px;margin:0 2px 8px">Newest first. Undo puts back exactly what that one change did.</div>`));
+      log.forEach(x => {
+        const state_ = x.undone ? 'undone' : x.ok ? '' : 'not applied';
+        const row = h(`<div class="row cl-row" data-id="${esc(x.id)}" style="padding:10px 2px;border-top:1px solid var(--line);align-items:center;gap:10px">
+            <div class="grow" style="min-width:0">
+              <div style="font-size:13px;${x.undone ? 'text-decoration:line-through;color:var(--text-2)' : ''}">${esc(x.msg || x.kind)}</div>
+              <div class="muted" style="font-size:11px;margin-top:2px">${esc(claudeLogFmt(x.at))}${state_ ? ' · ' + state_ : ''}</div>
+            </div>
+            ${x.ok && IB.canUndo(x.id) ? '<button class="pill" data-a="undo" style="flex-shrink:0">Undo</button>' : ''}
+          </div>`).firstElementChild;
+        const u = row.querySelector('[data-a=undo]');
+        if (u) u.onclick = () => {
+          if (!confirm(`Undo this? ${x.msg}`)) return;
+          const res = IB.undoEntry(x.id);
+          toast(res.msg);
+          roadAfterChange();
+          draw();
+        };
+        body.append(row);
+      });
+    };
+    draw();
+  });
+}
+function claudeSettingsCard() {
+  const n = IB.inboxLog().length;
+  const card = h(`<div class="card"><h3>Claude</h3>
+    <div class="muted" style="font-size:11px;margin-bottom:8px">Recitations and plan changes you confirm in a chat with Claude arrive here through the Strive connector. Each one can be undone.</div>
+    <button class="btn secondary" id="s-claude-log">From Claude${n ? ' · ' + n : ''}</button>
+  </div>`).firstElementChild;
+  card.querySelector('#s-claude-log').onclick = () => claudeLogSheet();
+  return card;
+}
 // ---------- Settings: Todoist ----------
 function todoistSettingsCard() {
   const st = TD.todoistStatus();
@@ -28496,7 +28830,8 @@ document.addEventListener('DOMContentLoaded', () => {
     hp.onclick = () => switchTab('plan');
   }
   const hx = document.getElementById('h-plus');
-  if (hx) hx.innerHTML = '<span aria-hidden="true">＋</span>';
+  // ⚑ V10 (11 Dec review) — ＋ was a text glyph, so it fell back to Arial; drawn like every other mark now.
+  if (hx) hx.innerHTML = '<svg class="plus-ico" viewBox="-14 -14 28 28" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M0 -9 V9 M-9 0 H9"/></svg>';
   document.querySelectorAll('nav.tabbar button[data-ico]').forEach(b => {
     const ic = b.querySelector('.ico');
     if (ic) ic.innerHTML = plusIconSvg(b.dataset.ico, 21);
