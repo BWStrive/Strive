@@ -885,6 +885,40 @@ header.topbar .avatar { font-size: var(--fs-body); }
 .road-upnext .ru-gnote { color: var(--text-2); }
 .road-upnext .ru-row:last-of-type { border-bottom: 0; }
 .road-upnext .ru-actions .btn { min-height: 46px; }
+/* ⚑⚑ L1 (21 Dec 2026, his ruling) — UP NEXT, SMALLER AND TIGHTER THAN BEFORE PHASE 3. "It's not that things
+   aren't fitting … they look large and they don't look nice." The Phase 3 look stays; the scale drops.
+   These sizes are literal on purpose: the shared --fs scale is what blew the page up. Drawn small,
+   tapped large — the circle, the row and the ⋯ keep a 40px target. */
+.seg { margin-bottom: 8px; gap: 6px; }
+.seg-track { padding: 2px; }
+.seg-track button { height: 32px; font-size: 14.5px; }
+.seg-more { width: 38px; height: 38px; font-size: 16px; }
+.navbar { margin: 0 0 8px !important; }
+.navbar .grow { font-size: 15.5px !important; }
+.navbar .nav-arrow { width: 36px; height: 36px; min-height: 36px; font-size: 16px; }
+.navbar .nav-today { height: 36px; min-height: 36px; padding: 0 13px; font-size: 14px; }
+.road-upnext { padding: 11px 14px 9px; }
+.road-upnext .ru-head { font-size: 10.5px; margin-bottom: 0; }
+.road-upnext .ru-row { min-height: 40px; gap: 4px; }
+.road-upnext .ru-check { width: 40px; height: 40px; margin-left: -11px; }
+.road-upnext .ru-check span { width: 17px; height: 17px; border-width: 1.5px; }
+.road-upnext .ru-main { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; min-height: 40px; padding: 10px 0 8px; }
+.road-upnext .ru-title { font-size: 15.5px; font-weight: 700; flex-shrink: 0; }
+.road-upnext .ru-sub { font-size: 13px; }
+.road-upnext .ru-dots { width: 40px; height: 40px; margin-right: -12px; font-size: 15px; }
+.road-upnext .ru-group { font-size: 10px; padding: 10px 0 0; }
+.road-upnext .ru-step { font-size: 12.5px; padding: 1px 0 0; }
+.road-upnext .ru-gstop { gap: 0; }
+.road-upnext .ru-gnote { font-size: 12.5px; }
+.road-upnext .ru-actions { margin-top: 8px; }
+.road-upnext .ru-actions .btn { min-height: 40px; padding: 8px 14px; font-size: 10.5px; }
+.road-upnext .ru-road, .road-upnext .ru-claude { font-size: 13.5px; min-height: 40px; margin-top: 0; }
+/* N2 — Practice: one pill per book on one sliding row; the dot is the deck's worst card */
+.ru-pills { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 5px 14px 4px; scrollbar-width: none; }
+.ru-pills::-webkit-scrollbar { display: none; }
+.ru-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; background: none; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ru-pill i { width: 7px; height: 7px; border-radius: 50%; }
+.ru-pill span { color: var(--text-3); font-weight: 500; font-size: 13px; }
 /* ===== PHASE 3 (12 Dec 2026) — Study, from the approved mockup ===== */
 .card { border-radius: var(--radius); }
 .card h3, .d-sec > h3 { font-family: var(--serif-display); font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; }
@@ -1022,8 +1056,8 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
   <main id="main"></main>
 </div>
 <nav class="tabbar" data-mode="study">
-  <button data-tab="plan" aria-label="Plan" data-ico="plan"><span class="ico"></span>Plan</button>
   <button data-tab="home" aria-label="Study" data-ico="bible"><span class="ico"></span>Study</button>
+  <button data-tab="plan" aria-label="Plan" data-ico="plan"><span class="ico"></span>Plan</button>
   <button data-tab="level" aria-label="Fitness" data-ico="level"><span class="ico"></span>Fitness</button>
   <button class="tab-plus" data-tab="plus" aria-label="Quick add"><span class="ico"><svg class="plus-ico" viewBox="-14 -14 28 28" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M0 -9 V9 M-9 0 H9"/></svg></span></button>
   <button data-tab="road" aria-label="Road" data-ico="road"><span class="ico"></span>Road</button>
@@ -10044,7 +10078,8 @@ function daysUntil(dueKey, fromKey) { return Math.round(keyToDays(dueKey) - keyT
 // and `progress` (work already done — only meaningful for today) are supplied by the
 // caller. Returns null when there's no due date, nothing left, or `dk` is outside the
 // today→due window. `today` is injectable for testing.
-//   • today: perDay = ceil(remaining / daysInWindow); done once progress ≥ perDay.
+//   • today: perDay = ceil(what was left this morning / daysInWindow); done once progress ≥ perDay.
+//     ⚑ 21 Dec: `remaining` already excludes today's work, so the target used to shrink as he did it.
 //   • future day in-window: the same steady amount (last day may be a smaller remainder).
 //   • past the due date: OVERDUE on today only — the whole remainder is due now.
 function dayPlan(remaining, dueKey, dk, { progress = 0, today = todayKey() } = {}) {
@@ -10052,13 +10087,13 @@ function dayPlan(remaining, dueKey, dk, { progress = 0, today = todayKey() } = {
   if (!dueKey || remaining === 0 || dk < today) return null;
   if (dueKey < today) {   // overdue → surfaces on today only
     if (dk !== today) return null;
-    return { overdue: true, perDay: remaining, remaining, progress, done: progress >= remaining, left: Math.max(0, remaining - progress), future: false };
+    return { overdue: true, perDay: remaining + progress, remaining, progress, done: false, left: remaining, future: false };
   }
   if (dk > dueKey) return null;
   const windowDays = daysUntil(dueKey, today) + 1;         // today counts
   const steady = Math.ceil(remaining / windowDays);
   const i = daysUntil(dk, today);                          // 0 = today
-  const amount = Math.max(0, Math.min(steady, remaining - steady * i));
+  const amount = i === 0 ? Math.ceil((remaining + progress) / windowDays) : Math.max(0, Math.min(steady, remaining - steady * i));
   if (amount === 0) return null;                           // already covered by earlier days
   const isToday = dk === today;
   const prog = isToday ? progress : 0;
@@ -10477,6 +10512,7 @@ function roadStore() {
   if (!r.planDay || typeof r.planDay !== 'object') r.planDay = {};
   backfillMemLog(r);
   voidFalseTouches(r);
+  redateTouches(r);
   return r;
 }
 // ⚑⚑ RUNS HE NEVER RAN (12 Dec 2026). His Mac, a day behind, deleted the Hebrews 5, 6 and 7 subtasks in
@@ -10495,6 +10531,29 @@ function voidFalseTouches(r) {
     t.clean = false; t.undone = true; t.voided = 'todoist delete read as a tick (12 Dec)';
   });
   voidSeen = r.touches; voidLen = r.touches.length;
+}
+// ⚑⚑ RUNS LOGGED ON THE WRONG DAY (21 Dec 2026). A Todoist tick was logged when the app next synced,
+// not when he ticked it (fixed in todoist.js). Hebrews 12: ticked 9:42pm Sun 20 Dec, logged after
+// midnight as 21 Dec, so Monday's row was hidden. Each entry moves that run back to the moment Todoist
+// says he ticked it and lifts the wrong day's done mark. Matched on book, chapter, the wrong day and
+// src, so it touches nothing else; checked on every read like FALSE_TOUCHES, so an older copy coming
+// back in from another device is put right again. Idempotent: once moved, the wrong day no longer matches.
+const REDATED_TOUCHES = [
+  { book: 'Hebrews', ch: 12, wrongDay: '2026-12-21', src: 'todoist', ts: Date.parse('2026-12-21T03:42:01.286Z') },
+];
+let redateSeen = null, redateLen = -1;
+function redateTouches(r) {
+  if (redateSeen === r.touches && redateLen === r.touches.length) return;
+  REDATED_TOUCHES.forEach(f => {
+    const day = keyForTs(f.ts);
+    if (day === f.wrongDay) return;   // a device whose clock puts the tick on the same day: nothing to move
+    const t = r.touches.find(t => t.book === f.book && t.ch === f.ch && t.day === f.wrongDay && t.src === f.src && t.ts > f.ts);
+    if (!t) return;
+    t.ts = f.ts; t.day = day; t.redated = 'todoist tick logged at sync time (21 Dec)';
+    const d = r.done && r.done[f.wrongDay];
+    if (d) ['a:', 'b:', 'm:'].forEach(p => { delete d[p + chKey(f.book, f.ch)]; });
+  });
+  redateSeen = r.touches; redateLen = r.touches.length;
 }
 // ⚑ ONE-TIME (8 Nov): verses he RECORDED before scripture.js kept memLog get their record's moment, so
 // last week's records land in last week and a chapter finished by a record knows when it was finished.
@@ -10974,6 +11033,7 @@ const UP_NEXT_GROUPS = [['memorizing', 'Memorizing'], ['maturing', 'Maturing'], 
 // row) is daily work, so it sits with the ten runs.
 const MATURING_STEPS = [['runs', '10 runs'], ['twice', 'Twice a week'], ['once', 'Once a week']];
 const touchedAny = (book, ch, day) => roadStore().touches.some(t => t.book === book && t.ch === ch && t.day === day && !t.undone);
+const flashedOn = (book, ch, day) => roadStore().touches.some(t => t.book === book && t.ch === ch && t.day === day && t.clean && !t.undone && t.src === 'flash');
 function upNextItems(today = todayKey(), nowTs = Date.now()) {
   const items = [];
   const chapters = allChapters(nowTs);
@@ -11057,7 +11117,10 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
     const doneChs = live && now.lapIndex === atDawn.lapIndex ? live.doneChs.length : stop.chs.length;
     const remaining = stop.chs.filter(ch => !(live && live.doneChs.includes(ch)));
     // ⚑ EACH CHAPTER OF THE STOP CAN BE LOGGED ON ITS OWN (4 Nov): which are clean on this lap
-    const doneList = now.lapIndex !== atDawn.lapIndex ? stop.chs.slice() : (live ? live.doneChs.slice() : []);
+    // ⚑ N1 (21 Dec): finished on flashcards today but no time logged → off TODAY's list (a hand tick still stays and asks). The time rule is unchanged: the
+    // lap still wants its time, so it is back tomorrow with "ran clean · ⋯ to log its time".
+    const doneList = now.lapIndex !== atDawn.lapIndex ? stop.chs.slice()
+      : stop.chs.filter(ch => (live && live.doneChs.includes(ch)) || (live && live.untimed.includes(ch) && flashedOn(stop.book, ch, today)));
     // ⚑ 27 Nov: over the limit → the stop again, and the header says so with the last total
     const j = live && now.lapIndex === atDawn.lapIndex ? live : null;
     const lastTry = j && j.tries.length ? j.tries[j.tries.length - 1] : null;
@@ -11069,7 +11132,7 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
       note: stop.label + ' · ' + (lastTry ? 'again · last ' + fmtMin(lastTry.total) : 'about ' + fmtMin(rMins * 60)) + ' · limit ' + Math.round(stop.limit / 60),
       sub: 'on the circuit · ' + doneChs + ' of ' + stop.chs.length + ' chapter' + (stop.chs.length === 1 ? '' : 's') + (lastTry ? ' · again' : ''),
       mins: rMins,
-      done: doneMarked(key, today) || now.lapIndex !== atDawn.lapIndex || !!(live && live.done) });
+      done: doneMarked(key, today) || now.lapIndex !== atDawn.lapIndex || !!(live && live.done) || doneList.length === stop.chs.length });
   }
   return items;
 }
@@ -11393,7 +11456,7 @@ function mergeRoadEvidence(into, from) {
 }
 
 
-const RO = {ACTIVE_TOUCHES,CATCHUP,CHUNKS,CIRCUIT_FROM,CLIMB_STAGES,FALSE_TOUCHES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,activeItemChapters,allChapters,bookHeld,byCanon,catchup,catchupChapterSecs,catchupDaysFor,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
+const RO = {ACTIVE_TOUCHES,CATCHUP,CHUNKS,CIRCUIT_FROM,CLIMB_STAGES,FALSE_TOUCHES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,REDATED_TOUCHES,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,activeItemChapters,allChapters,bookHeld,byCanon,catchup,catchupChapterSecs,catchupDaysFor,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
 // Strive — Up next and Todoist (4 Nov 2026).
 //
 // ⚑ WHAT IT DOES. Each of today's Up next items becomes a Todoist task (due today, label "strive").
@@ -11457,8 +11520,14 @@ async function openTaskIds(fetchImpl) {
 // Todoist lists it among the tasks completed this past week. If that list cannot be had, nothing is
 // logged this pass (the sync stops and Settings says why) — never a guess.
 const COMPLETED_WINDOW_MS = 7 * 24 * 3600 * 1000;
+// ⚑⚑ 21 Dec 2026 — A TICK HAPPENED WHEN HE TICKED IT, NOT WHEN STRIVE NOTICED. He ticked Hebrews 12 in
+// Todoist at 9:42pm on 20 Dec; the app next synced after midnight and logged the run at the sync's
+// moment, so it landed on 21 Dec and hid that day's row. The completed list carries each task's
+// completed_at, so this returns id -> the moment it was ticked (NaN when Todoist gives none), and the
+// run is logged at that moment, on that day.
 async function completedTaskIds(fetchImpl, now = Date.now()) {
-  const ids = new Set();
+  const ids = new Map();
+  const when = t => { const v = Date.parse(t && (t.completed_at || t.completedAt) || ''); return isFinite(v) ? v : NaN; };
   const since = new Date(now - COMPLETED_WINDOW_MS).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const until = new Date(now + 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   let cursor = null;
@@ -11467,7 +11536,7 @@ async function completedTaskIds(fetchImpl, now = Date.now()) {
       '&limit=200' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
     const r = await tdFetch(q, {}, fetchImpl);
     const list = Array.isArray(r) ? r : (r && (r.items || r.results)) || [];
-    list.forEach(t => { if (t && t.id != null) ids.add(String(t.id)); if (t && t.task_id != null) ids.add(String(t.task_id)); });
+    list.forEach(t => { if (t && t.id != null) ids.set(String(t.id), when(t)); if (t && t.task_id != null) ids.set(String(t.task_id), when(t)); });
     cursor = r && r.next_cursor;
     if (!cursor) break;
   }
@@ -11524,7 +11593,7 @@ async function syncTodoist({ force = false, today = todayKey(), fetchImpl = glob
     // 2 · what he completed in Todoist since last time comes off Up next
     const open = await openTaskIds(fetchImpl);
     const gone = Object.values(map).filter(id => !open.has(String(id)));
-    const ticked = gone.length ? await completedTaskIds(fetchImpl) : new Set();   // ⚑ 12 Dec: gone is not done
+    const ticked = gone.length ? await completedTaskIds(fetchImpl) : new Map();   // ⚑ 12 Dec: gone is not done
     const stopsClosed = new Set();
     // stops first: closing a stop in Todoist closes its subtasks too, and the stop's tick already
     // logs every remaining chapter — its chapters must not be logged a second time
@@ -11536,16 +11605,18 @@ async function syncTodoist({ force = false, today = todayKey(), fetchImpl = glob
       if (!it || it.done) continue;
       // deleted, not ticked: nothing is logged; step 3 makes the task again while the item is still to do
       if (!ticked.has(String(id))) continue;
+      // ⚑ 21 Dec: the moment he ticked it — never later than now, and now only if Todoist gives no time
+      const tickTs = Math.min(Date.now(), isFinite(ticked.get(String(id))) ? ticked.get(String(id)) : Date.now());
       if (it.chapterOf) {
         if (stopsClosed.has(it.chapterOf.key)) continue;
-        recordTouch(it.book, it.ch, true, 'todoist');
+        recordTouch(it.book, it.ch, true, 'todoist', { ts: tickTs });
         changed = true;
         continue;
       }
       if (['rotation', 'catchup', 'keepup'].includes(it.kind)) stopsClosed.add(it.key);
-      if (tdTick) tdTick(it, 'todoist');
-      else if (it.kind === 'active' || it.kind === 'sentback' || it.kind === 'maturing') it.chs.forEach(ch => recordTouch(it.book, ch, true, 'todoist'));
-      markDone(key, today);
+      if (tdTick) tdTick(it, 'todoist', tickTs);
+      else if (it.kind === 'active' || it.kind === 'sentback' || it.kind === 'maturing') it.chs.forEach(ch => recordTouch(it.book, ch, true, 'todoist', { ts: tickTs }));
+      markDone(key, keyForTs(tickTs));   // ⚑ 21 Dec: done on the day he ticked it — a tick last night leaves today's row up
       changed = true;
     }
 
@@ -12436,7 +12507,7 @@ function ibApplyRecitation(e, p) {
     }
   });
   ibDeckFed(e.id);
-  if (missN) parts.push(missN + ' missed word' + (missN === 1 ? '' : 's') + ' (' + missedVerses + ' verse' + (missedVerses === 1 ? '' : 's') + ' to the bedtime deck)');
+  if (missN) parts.push(missN + ' missed word' + (missN === 1 ? '' : 's') + ' (' + missedVerses + ' verse' + (missedVerses === 1 ? '' : 's') + ' to the practice deck)');
   // 4 · new verses he recited clean and confirmed as memorized
   const mem = Array.isArray(p.markMemorized) ? p.markMemorized.map(Number).filter(v => v >= 1 && v <= (b.verses[ch - 1] || 0)) : [];
   if (mem.length) {
@@ -12554,7 +12625,7 @@ function ibApplyMissedReview(e, p) {
   if (off) parts.push(off + ' off the deck');
   if (stays) parts.push(stays + ' still to learn');
   if (secs > 0 && secs < 6 * 3600) parts.push(ibFmt(secs));
-  return { ok: true, msg: 'Bedtime deck — ' + parts.join(' · ') };
+  return { ok: true, msg: 'Practice deck — ' + parts.join(' · ') };
 }
 // the typing-memory ladder for one verse: a ruled miss one shade darker, every other remembered word one lighter
 function ibLadder(key, missed) {
@@ -12894,12 +12965,13 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261212-2253'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261212-2253';
+const BUILD_ID = '20261221-1402'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261221-1402';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
 const stack = [];
 let activeTab = 'home';
+let backStep = false;   // true = Back returns exactly one screen (a session, a form, a picker), even off the dashboard
 let backTarget = null; // logical-parent fn for the header ‹ Back (null = legacy pop-history)
 
 function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; }
@@ -12909,7 +12981,7 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
 }
-function setHeader(title, { back = false, action = null } = {}) {
+function setHeader(title, { back = false, action = null, step = false } = {}) {
   const ht = document.getElementById('h-title');
   ht.textContent = title;
   ht.classList.remove('h-mode');
@@ -12922,6 +12994,7 @@ function setHeader(title, { back = false, action = null } = {}) {
   const av = document.getElementById('h-avatar');
   if (av) av.style.display = back ? 'none' : 'flex';
   backTarget = typeof back === 'function' ? back : null;
+  backStep = back === true || step;
   const a = document.getElementById('h-action');
   if (action) { a.style.display = 'block'; a.textContent = action.label; a.onclick = action.fn; }
   else { a.style.display = 'none'; }
@@ -13238,7 +13311,13 @@ function goBack() {
 // "go to dashboard." Screens that pass back:true (practice sessions, editors, sheets)
 // keep pop-history, which is the right behavior for a launched-and-return flow.
 function navToParent(fn) { stack[stack.length - 1] = fn; render(fn, false); }
-function headerBack() { if (typeof backTarget === 'function') navToParent(backTarget); else goBack(); }
+// ⚑⚑ M2 (21 Dec, his ruling) — OFF THE DASHBOARD, BACK GOES TO THE DASHBOARD, not up every tier ("that's
+// not the way that navigation should work"). Reached from Plan or the Road, a screen still goes up one
+// level at a time. A session, form or picker (`backStep`) returns to what launched it, as A7 ruled.
+function headerBack() {
+  if (activeTab === 'home' && stack.length > 1 && !backStep) { switchTab('home'); return; }
+  if (typeof backTarget === 'function' && backTarget !== goBack) navToParent(backTarget); else goBack();
+}
 // ⚑⚑ STRIVE AND STRIVE FITNESS (his ruling, 4 Nov evening). Tapping the title at the top of a tab
 // flips the whole app between two modes, and the bottom bar changes with it:
 //   Strive          Study (the dashboard) · ＋ · Road
@@ -14014,7 +14093,7 @@ function statsTrendsEntry() {
 // ---------- Trends (Phase 5 · F5) ----------
 // E2: opened from Stats now, so Back returns there.
 function trendsScreen() {
-  setHeader('Trends', { back: true });
+  setHeader('Trends', { back: goBack });
   const wrap = document.createElement('div');
 
   if (!Object.keys(state.activity).length) {
@@ -17575,7 +17654,7 @@ function moduleEditScreen(b) {
   if (!modDraft || modDraft.book !== b.name) { render(() => modulesScreen(b), false); return; }
   const mod = modDraft.mod;
   if (!modDraft.nameTouched) mod.name = MOD.moduleAutoName(mod, b);   // keep name synced to selection until edited
-  setHeader(modDraft.isNew ? 'New module' : 'Edit module', { back: () => modulesScreen(b) });
+  setHeader(modDraft.isNew ? 'New module' : 'Edit module', { step: true, back: () => modulesScreen(b) });
   const wrap = document.createElement('div');
 
   // name
@@ -18257,7 +18336,7 @@ function timesScreen(name, key = null) {
   const g = key ? SC.unitTimesFor(name, key) : null;
   const times = key ? (g ? g.times : []) : SC.bookTimes(name);
   const label = key ? (g ? g.label : name) : name;
-  setHeader(label + ' · times', { back: true });
+  setHeader(label + ' · times', { back: goBack });
   const wrap = document.createElement('div');
   const card = SC.scorecard(times);
   if (!card) {
@@ -19071,7 +19150,7 @@ function parseTocText(text) {
 // initialStatus carries the scan result line across the re-render that loads new rows —
 // without it the "found N rows via …" message is built and then immediately discarded.
 function chapterEditor(b, initialRows = null, initialStatus = '') {
-  setHeader('Chapters · ' + b.title, { back: () => bookDetail(b) });
+  setHeader('Chapters · ' + b.title, { step: true, back: () => bookDetail(b) });
   holdScreen();   // H6
   const wrap = document.createElement('div');
   const rows = initialRows || (b.chapterList ? b.chapterList.map(c => ({ ...c })) : []);
@@ -19445,7 +19524,7 @@ function renderPlans(body) {
 }
 
 function planCreate() {
-  setHeader('New reading plan', { back: plansScreen });
+  setHeader('New reading plan', { step: true, back: plansScreen });
   holdScreen();   // H6
   const wrap = document.createElement('div');
   let preset = 'whole', mode = 'perday';
@@ -21236,6 +21315,7 @@ function flashWorthKeeping(session, now) {
   return Object.keys(session.exit).length > 0 || Object.keys(session.passed || {}).length > 0 || flashElapsed(session.clock, now) >= FLASH_KEEP_MIN_S;
 }
 function flashSave(d, session) {
+  if (session.practice) return;   // N2 — the practice deck keeps its own place: every rating is already in it
   const now = Date.now();
   if (!session.history.length || !flashWorthKeeping(session, now)) return;
   flashStore()[d.id] = flashSnapshot(d, session, now);
@@ -21505,7 +21585,7 @@ function flashIntroduce(session) {
 function newFlashSession(d, queue, budget, order, intent) {
   const plain = RV.isPlainPass(order);
   return {
-    order, intent, budget, plain,
+    order, intent, budget, plain, practice: !!(d && d.practice),
     deckSize: queue.length,
     byN: Object.fromEntries(queue.map(i => [i.n, i])),   // SM5: n → item, for per-chapter mastery logging
     // in-order is a fixed written-order pass; the other two get the weakest-first pool
@@ -21760,7 +21840,7 @@ function flashEnd(d, session) {
       ? () => { flashResume(session.clock, Date.now()); session.closedAt = null; render(() => flashCard(d, session), false); }
       : null,
     // Scripture only — review times are a Scripture tracker, and a creed has nowhere to file to.
-    logReview: (d.bible && total > 0 && (finished || loggable))
+    logReview: (d.bible && !session.practice && total > 0 && (finished || loggable))
       // ⚑⚑ `render(flashEnd)`, NOT `rerender()`. rerender re-runs the top of the navigation stack —
       // and every screen in a deck is drawn with push=false, so the top is still the LAUNCHER. It
       // would have re-entered `flashSession`, found the snapshot cleared, and started him on a
@@ -21771,12 +21851,12 @@ function flashEnd(d, session) {
   });
   // ⚑ B5 (16 Sep) — THE END OF A SITTING ASKS, ONCE (questionnaire S2: "prompt at the end of a
   // sitting"). He still decides; the prompt just means he no longer has to find the button.
-  if (d.bible && total > 0 && loggable && !session.logPrompted) {
+  if (d.bible && !session.practice && total > 0 && loggable && !session.logPrompted) {
     session.logPrompted = true;
     flashLogSheet(d, session, total, () => render(() => flashEnd(d, session), false));
   }
 }
-const flashFinished = session => !!(session.spent || session.ended || flashDone(session) >= session.deckSize);
+const flashFinished = session => !!(session.practice || session.spent || session.ended || flashDone(session) >= session.deckSize);
 // What of this sitting is not yet in his review times: chapters filed from the deck are already in.
 const FLASH_FILE_MIN_S = 30;
 // B8 — a paused deck offers only its FINISHED chapters; the chapter he is in stays on the clock.
@@ -28035,12 +28115,13 @@ function roadParseChTime(str) {
   return SC.parseDuration(s);
 }
 
-// ⚑⚑ THE MISSED-VERSES DECK (11 Dec 2026). His words: the verses he got wrong when Claude checked a recitation
-// "flagged and … compiled into a review before bed … deck of flashcards". HIS RULINGS (11 Dec, 12:02):
-//   · EVERY MISS COUNTS — any verse with a word he ruled as missed joins (js/inbox.js adds it);
-//   · A VERSE LEAVES ONCE IT IS RATED 5 — in any flashcard sitting (decided without asking: a 5 on that verse
-//     anywhere is the same claim); a lower rating later in the SAME sitting puts it back, latest wins;
-//   · ONE ROLLING DECK — nothing expires; it shows under Up next as "Before bed", one row per book.
+// ⚑⚑ THE PRACTICE DECK (21 Dec 2026; it was "Before bed", the missed-verses deck of 11 Dec). His words:
+// "Before bed is the practice deck that is accumulated." ONE deck, `state.missedDeck`, fed two ways:
+//   · a verse with a word he ruled missed when Claude checked a recitation (js/inbox.js), and
+//   · any Scripture card he rates under 5, in any flashcard sitting. `r` on the entry is that rating.
+// THE LATEST RATING ANYWHERE DECIDES: a 5 takes a verse out, anything lower puts it (back) in.
+// It shows on Up next as Practice, one pill per book. It is never a run unless he went through a whole
+// chapter ("if its just bits and pieces … then of course not"), and it files no review time.
 function missedDeckStore() {
   if (!state.missedDeck || typeof state.missedDeck !== 'object') state.missedDeck = {};
   return state.missedDeck;
@@ -28050,24 +28131,48 @@ function missedDeckByBook() {
   Object.keys(missedDeckStore()).forEach(k => {
     const m = /^bible:(.+):(\d+)#(\d+)$/.exec(k);
     if (!m || !roadBook(m[1])) return;
-    (by[m[1]] = by[m[1]] || []).push({ k, ch: Number(m[2]), v: Number(m[3]) });
+    (by[m[1]] = by[m[1]] || []).push({ k, ch: Number(m[2]), v: Number(m[3]), r: practiceLevel(missedDeckStore()[k]) });
   });
   return Object.keys(by).sort((a, b) => bookIndex[a] - bookIndex[b]).map(book => {
     const vs = by[book].sort((x, y) => x.ch - y.ch || x.v - y.v);
     const chs = [...new Set(vs.map(x => x.ch))];
-    return { book, keys: vs.map(x => x.k), chs, label: book + ' ' + chs.join(', ') };
+    return { book, keys: vs.map(x => x.k), chs, worst: Math.min(...vs.map(x => x.r)), label: book + ' ' + chs.join(', ') };
   });
 }
+// A missed word in a recitation carries no rating; it reads as a 3 ("needs attention").
+const PRACTICE_MISS_LEVEL = 3;
+const practiceLevel = e => (e && e.r >= 1 && e.r <= 4 ? e.r : PRACTICE_MISS_LEVEL);
+const PRACTICE_DOTS = { 1: ['var(--danger)', 'most urgent'], 2: ['var(--ember)', 'urgent'], 3: ['var(--gold)', 'needs attention'], 4: ['var(--text-3)', 'could take a look'] };
 function missedDeckRated(d, session, item, r) {
   if (!item) return;
   const k = flashCardKey(d, item);
+  if (!/^bible:.+:\d+#\d+$/.test(k)) return;   // creeds have no practice deck
   const store = missedDeckStore();
-  if (!session.missedOff) session.missedOff = {};
-  if (r >= FLASH_MEMORIZED_MIN) {
-    if (store[k]) { session.missedOff[k] = store[k]; delete store[k]; save(); }
-  } else if (session.missedOff[k]) {
-    store[k] = session.missedOff[k]; delete session.missedOff[k]; save();
-  }
+  if (r >= FLASH_MEMORIZED_MIN) delete store[k];
+  else store[k] = { ...(store[k] || {}), added: Date.now(), r };
+  save();
+}
+// Once: cards whose latest flashcard rating, before this build, was under 5 start in the deck.
+function practiceBackfill() {
+  if (state.practiceFilled) return;
+  const store = missedDeckStore();
+  const prac = (state.creeds && state.creeds.practice) || {};
+  Object.keys(prac).forEach(id => {
+    const m = /^bible:(.+):(\d+)$/.exec(id);
+    const b = m && roadBook(m[1]);
+    if (!b || !(Number(m[2]) >= 1 && Number(m[2]) <= b.verses.length)) return;
+    Object.keys(prac[id] || {}).forEach(v => {
+      if (isOmitted(b, Number(m[2]) - 1, Number(v))) return;
+      const last = (prac[id][v] || []).filter(e => e && e.mode === 'flash').reduce((a, e) => (!a || e.ts >= a.ts ? e : a), null);
+      const r = last ? Math.round(last.score / 20) : 5;
+      if (r >= FLASH_MEMORIZED_MIN) return;
+      const k = id + '#' + v;
+      if (store[k]) { if (!store[k].r) store[k].r = Math.max(1, r); }
+      else store[k] = { added: last.ts, r: Math.max(1, r) };
+    });
+  });
+  state.practiceFilled = Date.now();
+  save();
 }
 async function missedDeckBegin(grp, btn) {
   const b = roadBook(grp.book);
@@ -28082,6 +28187,8 @@ async function missedDeckBegin(grp, btn) {
   catch (e) { if (btn) { btn.disabled = false; } esvErrToast(e); return; }
   if (btn) btn.disabled = false;
   if (!doc) { toast('Could not load verses'); return; }
+  doc.practice = true;
+  doc.id += ':practice';   // its own identity, so it is never mistaken for a chapter's paused deck
   const queue = doc.sections.map(x => ({ n: x.n, q: x.label, a: x.text, docId: x.docId, vn: x.vn, ci: x.ci }));
   render(() => flashSession(doc, queue, Math.max(prSetup.budget || 0, queue.length * 3), 'adaptive', RV.TRAIN, null, { noRelated: true }));
 }
@@ -28091,6 +28198,7 @@ function upNextCard() {
   try { items = RO.upNextItems(); } catch (e) { console.warn('up next failed', e); return null; }
   const left = items.filter(i => !i.done);
   roadHookVisibility();
+  practiceBackfill();
   const missed = missedDeckByBook();
   // ⚑ R7 (11 Dec review) — READING JOINS UP NEXT. Memorization was planned for him and pages were
   // not: logging meant ＋ → Reading → a long library list → the book.
@@ -28109,9 +28217,8 @@ function upNextCard() {
   const rdAssigned = rdReading.filter(b => b.due).map(b => ({ b, info: TG.readPaceInfo(b) })).filter(x => x.info && !x.info.done);
   const rdGeneric = !rdToday && rdReading.length > 0;
   if (!left.length && !missed.length && !rdGeneric && !rdAssigned.length) return null;
-  const missedN = missed.reduce((a, g) => a + g.keys.length, 0);
   const claudeToday = IB.inboxLog().filter(x => x.ok && !x.undone && keyForTs(x.at) === todayKey()).length;
-  const mins = left.reduce((a, i) => a + i.mins, 0) + missedN;
+  const mins = left.reduce((a, i) => a + i.mins, 0);
   // ⚑ HIS THREE HEADERS (8 Nov): Memorizing · Maturing · Maintaining. A header with nothing left is not drawn.
   const row = i => `<div class="ru-row" data-k="${esc(i.key)}">
       <button class="ru-check" data-a="done" aria-label="Mark ${esc(i.title)} done"><span></span></button>
@@ -28147,11 +28254,10 @@ function upNextCard() {
     if (g === 'maintaining') return rows.map(it => chapterBlock(it, label, it.kind === 'keepup' ? it.note + ' · about ' + roadFmtMins(it.mins) : it.note || it.book + ' · about ' + roadFmtMins(it.mins))).join('');
     return `<div class="ru-group">${label}</div>${rows.map(row).join('')}`;
   }).join('');
-  // ⚑ 11 Dec — BEFORE BED: the missed-verses deck, one row per book, no circle (it empties itself on 5s)
-  const missedRows = !missed.length ? '' : `<div class="ru-group">Before bed</div>` + missed.map((g, i) => `<div class="ru-row ru-missed" data-mi="${i}">
-      <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
-      <button class="ru-main" data-a="missgo"><span class="ru-title">${esc(g.book)}</span><span class="ru-sub">${g.keys.length} missed verse${g.keys.length === 1 ? '' : 's'} · ch ${esc(g.chs.join(', '))}</span></button>
-    </div>`).join('');
+  // ⚑ N2 (21 Dec) — PRACTICE: one pill per book, its card count in lighter print, and a dot for its worst
+  // card. A dot, not a coloured pill, so Up next stays calm. One row that slides if the books outgrow it.
+  const missedRows = !missed.length ? '' : `<div class="ru-group">Practice</div><div class="ru-pills">` + missed.map((g, i) =>
+    `<button class="ru-pill" data-mi="${i}" aria-label="Practice ${esc(g.book)}, ${g.keys.length} card${g.keys.length === 1 ? '' : 's'}, ${PRACTICE_DOTS[g.worst][1]}"><i style="background:${PRACTICE_DOTS[g.worst][0]}"></i>${esc(g.book)}<span>${g.keys.length}</span></button>`).join('') + `</div>`;
   const readRow = (key, title, sub) => `<div class="ru-row ru-read" data-rk="${key}">
       <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
       <button class="ru-main" data-a="readgo"><span class="ru-title">${esc(title)}</span><span class="ru-sub">${esc(sub)}</span></button>
@@ -28206,9 +28312,9 @@ function upNextCard() {
     const [a, z] = it.range || RO.chunkOf(it.book, it.chs[0]);
     hd.onclick = () => roadTimesSheet(it.book, a, z);
   });
-  card.querySelectorAll('.ru-missed').forEach(r => {
+  card.querySelectorAll('.ru-pill').forEach(r => {
     const g = missed[Number(r.dataset.mi)];
-    if (g) r.querySelector('[data-a=missgo]').onclick = e => missedDeckBegin(g, e.currentTarget);
+    if (g) r.onclick = () => missedDeckBegin(g, r);
   });
   card.querySelectorAll('.ru-read').forEach(r => {
     const k = r.dataset.rk;
@@ -28331,7 +28437,7 @@ function roadTimesSheet(book, from, to) {
 }
 // The book's card from Review times, on a screen of its own: passes, and every chapter and range.
 function roadBookTimesScreen(name) {
-  setHeader(name + ' · times', { back: true });
+  setHeader(name + ' · times', { back: goBack });
   const c = scorecardCard(name, { showTitle: false });
   main().append(c || h(`<div class="empty">No times logged for ${esc(name)} yet.</div>`).firstElementChild);
 }
@@ -28578,24 +28684,25 @@ function roadAfterChange() {
 // ⚑ ONE MEANING FOR "DONE", WHEREVER IT COMES FROM — the circle on the row, or a tick in Todoist.
 // It is Clean: a clean run of an Active or Maturing chapter; a clean run of the circuit stop's
 // remaining chapters (so the circuit moves on); the new verses marked memorized.
-function roadCompleteItem(item, src = 'manual') {
+// ⚑ 21 Dec: `ts` is when it was done — a Todoist tick passes the moment he ticked it, not the sync's.
+function roadCompleteItem(item, src = 'manual', ts = Date.now()) {
   if (item.kind === 'new') {
     roadMarkVerses(item.book, item.keys || [], true);
   } else if (item.kind === 'catchup' || item.kind === 'keepup') {
     // the book's own tick (Todoist): a clean run of each chapter not yet run clean today
     const have = new Set(item.doneChs || []);
-    item.chs.filter(ch => !have.has(ch)).forEach(ch => RO.recordTouch(item.book, ch, true, src));
+    item.chs.filter(ch => !have.has(ch)).forEach(ch => RO.recordTouch(item.book, ch, true, src, { ts }));
   } else if (item.kind === 'rotation') {
     const c = RO.circuit();
     const live = (c.stops || []).find(s => s.book === item.book && s.chs.join() === item.chs.join());
     const have = new Set(live ? live.doneChs : []);
-    item.chs.filter(ch => !have.has(ch)).forEach(ch => RO.recordTouch(item.book, ch, true, src));
+    item.chs.filter(ch => !have.has(ch)).forEach(ch => RO.recordTouch(item.book, ch, true, src, { ts }));
   } else {
-    item.chs.forEach(ch => RO.recordTouch(item.book, ch, true, src));
+    item.chs.forEach(ch => RO.recordTouch(item.book, ch, true, src, { ts }));
   }
-  RO.markDone(item.key);
+  RO.markDone(item.key, keyForTs(ts));
 }
-TD.setTickHandler((item, src) => roadCompleteItem(item, src));
+TD.setTickHandler((item, src, ts) => roadCompleteItem(item, src, ts));
 IB.setMarkVersesHandler((book, keys, on) => roadMarkVerses(book, keys, on));
 // ⚑ 10 Dec — WHAT CLAUDE SENT IN, applied after a sync (js/inbox.js). He has already said yes in the chat;
 // this only says what landed, and redraws Up next and tells Todoist the way a tap on a row would.
@@ -28603,7 +28710,7 @@ function inboxAfterSync(r) {
   if (r === 'error' || r === 'skipped' || r === 'deferred') return;
   IB.pullInbox().then(res => {
     const got = (res && res.applied) || [];
-    if (res && res.backfilled) toast(`Bedtime deck: ${res.backfilled} missed verse${res.backfilled === 1 ? '' : 's'} from earlier recitations`);
+    if (res && res.backfilled) toast(`Practice deck: ${res.backfilled} missed verse${res.backfilled === 1 ? '' : 's'} from earlier recitations`);
     if (!got.length) { if (res && res.backfilled) roadAfterChange(); return; }
     const good = got.filter(x => x.ok), bad = got.filter(x => !x.ok);
     if (good.length) toast('From Claude: ' + good.map(x => x.msg).join(' · '));
@@ -28649,12 +28756,12 @@ function roadBegin(item, btn, mode = 'flash', order = 'inorder') {
 // ⚑ THE END OF A SITTING ASKS, ONCE (his ruling): for each chapter he went all the way through, and for
 // today's new verses if this sitting was them. ⚑⚑ 26 Nov: JUST CLEAN — "I click clean if it was clean. If
 // not, I don't log it." One button per row that he taps on (and can tap off again). Typing at or above
-// his threshold, and a deck rated all 4s and 5s, arrive already on. Leaving it off records nothing;
+// his threshold, and (21 Dec) any chapter whose flashcards he finished, arrive already on. Leaving it off records nothing;
 // sending a chapter back is done from its ⋯ (Send it back), never from here.
 function roadAskCard(ask) {
   const n = ask.chs.length + (ask.newItem ? 1 : 0);
   const card = h(`<div class="card road-ask"><h3>The Road</h3>
-      <div class="muted" style="font-size:var(--fs-meta);margin-bottom:6px">Tap Clean for each one that ran clean. Leave it if it didn't — it simply isn't logged${ask.newItem ? '. New verses are marked memorized only when Clean' : ''}.</div>
+      <div class="muted" style="font-size:var(--fs-meta);margin-bottom:6px">${ask.src === 'flash' && ask.chs.length ? 'Finished chapters count as a run. Tap Clean to take one off' : 'Tap Clean for each one that ran clean. Leave it if it didn\'t — it simply isn\'t logged'}${ask.newItem ? '. New verses are marked memorized only when Clean' : ''}.</div>
     </div>`).firstElementChild;
   const pair = (label) => h(`<div class="ra-row"><span class="ra-ch">${esc(label)}</span>
       <button class="pill" data-c="1">Clean</button></div>`).firstElementChild;
@@ -28719,8 +28826,7 @@ function flashRoadAsk(d, session) {
   Object.values(session.byN || {}).forEach(it => {
     const ci = flashChapterOf(d, it);
     if (ci == null) return;
-    const r = session.exit[it.n];
-    (rated[ci] = rated[ci] || []).push(typeof r === 'number' ? r : null);
+    rated[ci] = true;
     if (done.has(String(it.n))) doneKeys.add(RV.coverageKey(prDocId(d, it), prN(it)));
   });
   const newItem = roadNewFor(book, doneKeys);
@@ -28729,23 +28835,23 @@ function flashRoadAsk(d, session) {
   // deck", so a deck of 9:21–28 asked about Hebrews 9. Now the sitting must have gone through every
   // verse the chapter asks for: all of it, or — while it is still being memorized — all he holds.
   const chs = newItem ? [] : Object.keys(rated).map(Number).sort((a, b) => a - b).map(ci => ci + 1)
-    .filter(ch => { const want = roadExpectedKeys(book, ch); return want.length && want.every(k => doneKeys.has(k)); });
-  // ⚑ LIKE TYPING AT HIS THRESHOLD: a chapter where he rated every card 4 or 5 arrives already answered
-  // Clean (he can still tap it off). His Hebrews 9 sitting of 7 Nov was all 5s and never counted,
-  // because the question was left unanswered.
+    // ⚑ a practice deck is bits and pieces: only a WHOLE chapter in it is a run, never just the verses he holds
+    .filter(ch => { const want = roadExpectedKeys(book, ch, !!session.practice); return want.length && want.every(k => doneKeys.has(k)); });
+  // ⚑⚑ N1 (21 Dec, his ruling; replaces "all 4s and 5s") — "it shouldn't matter what my flashcard scores
+  // are": finishing a chapter's cards IS the run, so it is recorded and leaves Up next. He can still tap
+  // it off. Weak cards go to Practice instead (N2).
   chs.forEach(ch => {
-    const rs = rated[ch - 1] || [];
-    if (rs.length && rs.every(r => r != null && r >= 4) && !RO.touchForSitting(book, ch, sid)) RO.recordTouch(book, ch, true, 'flash', { sid });
+    if (!RO.touchForSitting(book, ch, sid)) RO.recordTouch(book, ch, true, 'flash', { sid });
   });
   return chs.length || newItem ? { book, chs, sid, src: 'flash', newItem } : null;
 }
 // The verse keys a sitting must go through for a run of this chapter to count: all of it, or the
 // verses he holds while it is under Memorizing. Empty for a chapter the road does not track.
-function roadExpectedKeys(book, ch) {
+function roadExpectedKeys(book, ch, whole = false) {
   const c = RO.chapterState(book, ch);
   const b = roadBook(book);
   if (!c || !b) return [];
-  const vs = [...chapterVerses(b, ch - 1)].filter(v => c.zone !== 'memorizing' || SC.verseDone(b, ch - 1, v));
+  const vs = [...chapterVerses(b, ch - 1)].filter(v => whole || c.zone !== 'memorizing' || SC.verseDone(b, ch - 1, v));
   return vs.map(v => RO.verseKey(book, ch, v));
 }
 // Chapters a typing sitting covered completely. Every verse at or above his threshold → Clean,
@@ -29181,7 +29287,7 @@ function roadGeometry(books, labelW = n => n.length * 8.4) {
 
 // ---------- the Circuit ----------
 function circuitScreen() {
-  setHeader('The Circuit', { back: true });
+  setHeader('The Circuit', { back: goBack });
   circuitBody();
 }
 function circuitBody() {
