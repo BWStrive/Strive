@@ -10433,11 +10433,18 @@ const BK = {KEEP_DAYS,KEEP_EACH_EVENT,KEEP_WEEKS,KIND_LABEL,keepIds,list,maybeDa
 const ACTIVE_TOUCHES = 10;
 // Maturing stages: `need` clean touches, each at least `gap` days after the previous counted one.
 // A gap of 3 is "twice a week"; 7 is "once a week". Four weeks of each.
-const MATURE_STAGES = [{ need: 8, gap: 3, label: 'twice a week' }, { need: 4, gap: 7, label: 'once a week' }];
+// ⚑⚑ THE WEEK IS A QUOTA, NOT A DATE (his ruling, 24 Dec): "I'd like it just to always be under that category
+// until I've done it twice that week … the week always starts on Sunday." `perWeek` runs count in each
+// Sunday–Saturday week, on any days he likes, one a day. The chapter stays on Up next ("0 of 2", "1 of 2")
+// until the week's runs are in, then it is gone until Sunday. A week left short costs nothing: the next
+// one starts at 0 and the stage simply takes longer. Days before WEEK_QUOTA_FROM keep the `gap` rule
+// they were run under, so nothing already counted is rewritten.
+const WEEK_QUOTA_FROM = '2026-12-20';
+const MATURE_STAGES = [{ need: 8, gap: 3, perWeek: 2, label: 'twice a week' }, { need: 4, gap: 7, perWeek: 1, label: 'once a week' }];
 // ⚑ SEND BACK (26 Nov): three clean runs on three days in a row, then the short climb back.
 const SEND_BACK_FROM = '2026-11-26';
 const SENT_BACK_DAYS = 3;
-const CLIMB_STAGES = [{ need: 4, gap: 3, label: 'twice a week' }, { need: 2, gap: 7, label: 'once a week' }];
+const CLIMB_STAGES = [{ need: 4, gap: 3, perWeek: 2, label: 'twice a week' }, { need: 2, gap: 7, perWeek: 1, label: 'once a week' }];
 const stagesOf = s => (s.climb ? CLIMB_STAGES : MATURE_STAGES);
 const maxKey = (a, b) => (a > b ? a : b);
 // Big books are sat in chunks; their chapters are still tracked one by one.
@@ -10457,7 +10464,12 @@ const LAP1_ORDER = ['1 Timothy', '2 Timothy', 'Titus', 'Hebrews', 'James', '1 Pe
 // in the circuit from there, then do James … then 1 Peter, then it's Ephesians, then 1 Timothy, 2 Timothy,
 // Titus." Laps after the first run in canon order STARTING AT HEBREWS and wrapping round.
 const CIRCUIT_FROM = 'Hebrews';
-// ⚑⚑ THE TIME RULE (27 Nov), standing — for the catch-up and for every Maintaining lap after it:
+// ⚑⚑ THE DECEMBER CATCH-UP IS GONE (25 Dec: "let's take out the December catch up and just make that section
+// the circuit again"). It ran 27 Nov – 25 Dec in the circuit's own order from Hebrews, so the circuit carries on
+// from where he stood in it: the lap under way began that day, and the block he finished counts as done on it.
+// The part-lap before it (only 1 Timothy) is left behind. With no deadline there is no "days behind".
+const CIRCUIT_RESTART = { day: '2026-11-27', done: { 'Hebrews 1-4': '2026-12-01' } };
+// ⚑⚑ THE TIME RULE (27 Nov), standing — for every Maintaining lap:
 // 10 minutes per chapter, cumulative: a chunk's limit is 10 min × its chapter count. So Hebrews 1–4 → 40 min,
 // Hebrews 5–8 → 40 min, 1 Timothy (6 chs) → 60 min, 1 Peter (5 chs) → 50 min, etc. On the circuit a
 // stop that comes in over its limit repeats — "it should stay that way until I get under" — before the
@@ -10722,11 +10734,23 @@ function enterZone(s, zone, day, ts, o = {}) {
     s.sentDay = day;
   }
   if (zone === 'maturing') {
+    const was = o.wasMaturing || null;      // moved by hand within Maturing: the week's runs so far stand
     s.climb = !!o.climb;
     const stages = stagesOf(s);
     s.stage = Number.isFinite(o.stage) ? Math.min(o.stage, stages.length - 1) : 0;
     s.stageCount = Number.isFinite(o.stageCount) ? Math.min(o.stageCount, stages[s.stage].need - 1) : 0;
     s.last = day;
+    // the week's tally. The run that brought it here is not also the week's first; put here by hand, today is open.
+    s.wk = weekStartKey(day);
+    s.wkRuns = 0;
+    s.wkDay = o.manual ? null : day;
+    if (was && was.wk === s.wk) {
+      // ⚑ the sheet's + and − add or take a run, so the week moves with them (+ on a stage's last run moves it on)
+      const step = was.stage === s.stage ? s.stageCount - was.stageCount
+        : was.stage + 1 === s.stage && was.stageCount === stages[was.stage].need - 1 && !s.stageCount ? 1 : 0;
+      s.wkRuns = Math.max(0, was.wkRuns + step);
+      s.wkDay = was.wkDay;
+    }
     // the "week N" of a stage set by hand: as if he had kept the schedule to get there
     s.gradDay = addDaysKey(day, -(stages.slice(0, s.stage).reduce((a, x) => a + x.need * x.gap, 0) + s.stageCount * stages[s.stage].gap));
   }
@@ -10775,7 +10799,8 @@ function chapterState(book, ch, asOfTs = Date.now()) {
         enterZone(s, 'learning', e.day, e.ts, { manualMem: e.zone === 'memorizing' && !!e.manual });
         continue;
       }
-      enterZone(s, e.zone, e.day, e.ts, e);
+      enterZone(s, e.zone, e.day, e.ts, s.zone === 'maturing' && e.zone === 'maturing'
+        ? { ...e, wasMaturing: { wk: s.wk, wkRuns: s.wkRuns, wkDay: s.wkDay, stage: s.stage, stageCount: s.stageCount } } : e);
       continue;
     }
     if (!s.zone) continue;                 // a touch on a chapter the road does not track
@@ -10804,8 +10829,14 @@ function chapterState(book, ch, asOfTs = Date.now()) {
     } else if (s.zone === 'maturing') {
       if (sendBack) { enterZone(s, 'sentback', e.day, e.ts); continue; }
       const stages = stagesOf(s), st = stages[s.stage];
-      const due = addDaysKey(s.last, st.gap);
-      if (e.day < due) continue;           // early: a fine review, but not one of the scheduled touches
+      if (e.day >= WEEK_QUOTA_FROM) {
+        // ⚑ 24 Dec: any day of the week counts, one run a day, up to the week's number; more is a fine review
+        const wk = weekStartKey(e.day);
+        if (s.wk !== wk) { s.wk = wk; s.wkRuns = 0; }
+        if (!e.clean || s.wkDay === e.day || s.wkRuns >= st.perWeek) continue;
+        s.wkRuns++;
+        s.wkDay = e.day;
+      } else if (e.day < addDaysKey(s.last, st.gap)) continue;   // the old rule: early, not one of the scheduled touches
       if (!e.clean) { s.stageCount = 0; s.last = e.day; continue; }   // before 26 Nov: a Redo when due repeated the stage
       s.stageCount++;
       s.last = e.day;
@@ -10843,7 +10874,13 @@ function chapterState(book, ch, asOfTs = Date.now()) {
     out.climb = !!s.climb;
     out.stage = s.stage; out.stageCount = s.stageCount; out.stageNeed = st.need; out.stageLabel = st.label;
     out.stages = stages.length;
-    out.due = addDaysKey(s.last, st.gap);
+    // ⚑ 24 Dec: this week's tally, and the first day a run would count
+    const wk = weekStartKey(asOfDay);
+    out.weekRuns = s.wk === wk ? s.wkRuns : 0;
+    out.weekNeed = st.perWeek;
+    out.weekDone = out.weekRuns >= st.perWeek;
+    out.ranToday = s.wkDay === asOfDay;
+    out.due = out.weekDone ? addDaysKey(wk, 7) : out.ranToday ? addDaysKey(asOfDay, 1) : asOfDay;
     out.gradDay = s.gradDay;
     out.weeks = s.climb ? 4 : 8;
     // touches done across both stages, for the trail (twelve steps; six on the climb after a Send back)
@@ -10871,13 +10908,13 @@ function allChapters(asOfTs = Date.now()) {
 const byCanon = (a, b) => (NT_ORDER.indexOf(a.book) - NT_ORDER.indexOf(b.book)) || (a.ch - b.ch);
 
 // ---------------------------------------------------------------- the rotation (the Circuit)
-function stopsFrom(chapters, lapIndex) {
+function stopsFrom(chapters, firstLap) {
   const byBook = {};
   chapters.forEach(c => { (byBook[c.book] = byBook[c.book] || []).push(c.ch); });
   const books = Object.keys(byBook);
   const canon = books.slice().sort((a, b) => NT_ORDER.indexOf(a) - NT_ORDER.indexOf(b));
   let order;
-  if (lapIndex === 0) {
+  if (firstLap) {
     order = LAP1_ORDER.filter(b => byBook[b]).concat(canon.filter(b => !LAP1_ORDER.includes(b)));
   } else {
     const from = NT_ORDER.indexOf(CIRCUIT_FROM);
@@ -10959,14 +10996,20 @@ function judgeStop(st, fromTs, asOfTs) {
 // reached Rotation, so a lap already under way is never made longer behind his back.
 function circuit(asOfTs = Date.now()) {
   const laps = [];
-  let lapStart = dayStartTs(roadStore().seed.day);
+  const restarted = keyForTs(asOfTs) >= CIRCUIT_RESTART.day;
+  let lapStart = dayStartTs(restarted ? CIRCUIT_RESTART.day : roadStore().seed.day);
   for (let guard = 0; guard < 1000; guard++) {
     const set = allChapters(asOfTs).filter(c => c.zone === 'rotation' && (c.rotationSince === -Infinity || c.rotationSince <= lapStart));
-    const stops = stopsFrom(set, laps.length);
+    const stops = stopsFrom(set, !restarted && !laps.length);
     if (!stops.length) return { laps, current: null, stops: [], lapStart, lapIndex: laps.length };
     let lapEnd = -Infinity, open = false;
     const detail = stops.map(st => {
-      const j = judgeStop(st, lapStart, asOfTs);
+      // ⚑ 25 Dec: finished in the catch-up → already done on the lap that took over from it
+      const had = restarted && !laps.length ? CIRCUIT_RESTART.done[st.id] : null;
+      const hadTs = had ? dayStartTs(addDaysKey(had, 1)) - 1 : null;
+      const j = had && hadTs <= asOfTs
+        ? { doneChs: st.chs.slice(), untimed: [], secs: {}, total: 0, tries: [], tryStart: lapStart, done: true, doneTs: hadTs }
+        : judgeStop(st, lapStart, asOfTs);
       if (j.done) lapEnd = Math.max(lapEnd, j.doneTs); else open = true;
       return { ...st, ...j };
     });
@@ -11027,7 +11070,7 @@ function activeItemChapters(newest, run, prevExists) {
 // he is part-way through — its memorized verses, every day), MATURING (one row per chapter: the ten
 // clean runs, then the twice- and once-a-week touches that are due), MAINTAINING (the circuit stop).
 // Each item: {key, kind, group, title, sub, book, chs, mins, done}.
-const UP_NEXT_GROUPS = [['memorizing', 'Memorizing'], ['maturing', 'Maturing'], ['catchup', 'Catch-up'], ['maintaining', 'Maintaining']];
+const UP_NEXT_GROUPS = [['memorizing', 'Memorizing'], ['maturing', 'Maturing'], ['maintaining', 'Maintaining']];
 // ⚑ MATURING UNDER THREE HEADINGS (26 Nov: "the 10x would be one heading, two per week, and once per
 // week … so that I can differentiate kind of where things are at"). A sent-back chapter (three days in a
 // row) is daily work, so it sits with the ten runs.
@@ -11069,43 +11112,14 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
       sub: c.count + ' of ' + ACTIVE_TOUCHES + (c.atRisk ? ' · missed yesterday' : ' clean runs'), mins: estimateMins(c.book, [c.ch]),
       done: doneMarked(key, today) || touchedOn(c.book, c.ch, today) });
   });
-  // MATURING · twice a week, then once a week, when due
-  chapters.filter(c => c.zone === 'maturing' && c.due <= today).sort(byCanon).forEach(c => {
+  // MATURING · twice a week, then once a week: there all week until the week's runs are in (24 Dec).
+  // `rest` = today's run is in but the week still wants another: the row stays, with its circle filled.
+  chapters.filter(c => c.zone === 'maturing' && (!c.weekDone || c.ranToday)).sort(byCanon).forEach(c => {
     const key = 'm:' + c.key;
-    const week = Math.min(c.weeks, Math.floor(diffDaysKeys(c.gradDay, today) / 7) + 1);
     items.push({ key, kind: 'maturing', group: 'maturing', step: c.stage === 0 ? 'twice' : 'once', book: c.book, chs: [c.ch], title: chLabel(c.book, c.ch),
-      sub: 'week ' + week + (c.climb ? ' of ' + c.weeks + ' · after a send back' : ''), mins: estimateMins(c.book, [c.ch]),
-      done: doneMarked(key, today) || touchedOn(c.book, c.ch, today) });
+      sub: c.weekRuns + ' of ' + c.weekNeed + ' this week' + (!c.weekDone && c.ranToday ? (c.weekRuns ? ' · done today' : ' · starts tomorrow') : c.climb ? ' · after a send back' : ''),
+      mins: !c.weekDone && c.ranToday ? 0 : estimateMins(c.book, [c.ch]), rest: !c.weekDone && c.ranToday, done: c.weekDone });
   });
-  // CATCH-UP · December (26 Nov): the book he is on, chapter by chapter (finished books: no keep-up, 10 Dec)
-  const cu = catchup(nowTs);
-  if (cu && !cu.allDone) {
-    const b = cu.current;
-    const doneChs = b.chs.filter(ch => cleanOn(b.book, ch, today));
-    const chSubs = {};
-    b.chs.forEach((ch, i) => { chSubs[ch] = b.secs[i] != null ? 'last ' + fmtMin(b.secs[i]) : 'not timed yet'; });
-    // ⚑ 26 Nov: "it's not about a certain number of times through but about getting them under an hour" —
-    // so the note is time only: the book's total once every chapter has a time, the running total before.
-    const timeNote = !b.timed ? '' : b.timed === b.chs.length ? fmtMin(b.total) : fmtMin(b.total) + ' so far';
-    // ⚑ 27 Nov: the limit sits beside the time — 45 for four chapters or fewer, 60 for five or more
-    const cuNote = [timeNote, 'limit ' + Math.round(b.limit / 60), b.pace].filter(Boolean).join(' · ');
-    items.push({ key: 'c:' + b.id, kind: 'catchup', group: 'catchup', book: b.book, chs: b.chs.slice(), doneChs, chSubs, title: b.id,
-      range: [b.from, b.to], limit: b.limit,
-      sub: cuNote, note: cuNote, pace: b.pace, left: b.left,
-      mins: estimateMins(b.book, b.chs.filter(ch => !doneChs.includes(ch)).length ? b.chs.filter(ch => !doneChs.includes(ch)) : b.chs),
-      done: doneMarked('c:' + b.id, today) || (b.chs.length > 0 && doneChs.length === b.chs.length) });
-    if (CATCHUP.keepUpDays) cu.blocks.filter(x => x.finishedDay).forEach(x => {
-      const lastClean = ch => { let best = null; roadStore().touches.forEach(t => { if (t.book === x.book && t.ch === ch && t.clean && !t.undone && t.day < today && (!best || t.day > best)) best = t.day; }); return best; };
-      const due = x.chs.filter(ch => { const l = lastClean(ch); return !l || diffDaysKeys(l, today) >= CATCHUP.keepUpDays; });
-      if (!due.length) return;
-      const kd = due.filter(ch => cleanOn(x.book, ch, today));
-      const key = 'k:' + x.id;
-      items.push({ key, kind: 'keepup', group: 'maintaining', book: x.book, chs: due, doneChs: kd, title: x.id, range: [x.from, x.to], limit: x.limit,
-        sub: 'weekly keep-up', note: x.id + ' · weekly', mins: estimateMins(x.book, due),
-        done: doneMarked(key, today) || kd.length === due.length });
-    });
-    return items;          // ⚑ the circuit waits while the plan runs; it carries on from where it was after
-  }
   // MAINTAINING · the rotation stop that was current when the day began
   const startOfDay = dayStartTs(today);
   const atDawn = circuit(startOfDay - 1);
@@ -11138,99 +11152,7 @@ function upNextItems(today = todayKey(), nowTs = Date.now()) {
 }
 
 
-// ---------------------------------------------------------------- the December catch-up (26 Nov 2026)
-// ⚑⚑ HIS PLAN. "All of December … finish the year being comfortable with all the books." One book (or
-// Hebrews chunk) at a time, in his order of need, worked CHAPTER BY CHAPTER: "It's not fair to say
-// First Peter, do it all in one sitting, and it takes me three hours … each individual chapter, and I
-// work on those chapters until cumulatively First Peter is less than an hour."
-//   · A chapter's TIME is its first timed run on the latest day it was run clean (from the plan's start
-//     on). The first run of a day is the cold one; a repeat straight after is still warm.
-//   · A book is FINISHED the first day every one of its chapters has such a time and they add up to
-//     under an hour. That moment sticks.
-//   · PACE: the days he gave each (26 Nov: "That day count looks good"), laid end to end from 1 Dec. A
-//     book that finishes early hands its days on; past a book's last day the count reads "behind".
-//   · While the plan is running, finished books are NOT brought back (10 Dec; the weekly keep-up is off)
-//     and the circuit waits; it carries on from where it was once every book is finished.
-// Fixed, like his other rules: constants, not settings.
-// ⚑ 26 Nov, evening: "Make the December review start tomorrow. Just add more days to 1 Timothy and then
-// if I get ahead it will only help." So it starts Fri 27 Nov and 1 Timothy has 9 days (to 5 Dec); every
-// later book keeps the last day it had.
-const CATCHUP = {
-  start: '2026-11-27',
-  // ⚑ 10 Dec: "I don't want them to come up after a week." No keep-up of finished blocks while the plan
-  // runs: they wait for the circuit, which carries on once every block is finished. (Was 7.)
-  keepUpDays: null,       // limit per block: 10 min × chapter count (limitFor)
-  blocks: [
-    // ⚑ 27 Nov, 10:14: the order is the circuit's own, from Hebrews round (see CIRCUIT_FROM). Each block
-    // kept the days it had. 10:32: "Give 1 of 1 Timothy's extra days to Hebrews 1-4, 1 to Hebrews 5-9, and 2
-    // to first Peter." Still 33 days, 27 Nov – 29 Dec.
-    { id: 'Hebrews 1–4', book: 'Hebrews', from: 1, to: 4, days: 4 },
-    // ⚑ 10 Dec: the second Hebrews block is 5–8 (his new chunks); 9 stays on its ten runs. Same 5 days.
-    { id: 'Hebrews 5–8', book: 'Hebrews', from: 5, to: 8, days: 5 },
-    { id: 'James', book: 'James', from: 1, to: 5, days: 2 },
-    { id: '1 Peter', book: '1 Peter', from: 1, to: 5, days: 7 },
-    { id: 'Ephesians', book: 'Ephesians', from: 1, to: 6, days: 3 },
-    { id: '1 Timothy', book: '1 Timothy', from: 1, to: 6, days: 5 },
-    { id: '2 Timothy', book: '2 Timothy', from: 1, to: 4, days: 4 },
-    { id: 'Titus', book: 'Titus', from: 1, to: 3, days: 3 },
-  ],
-};
-const cleanOn = (book, ch, day) => roadStore().touches.some(t => t.book === book && t.ch === ch && t.day === day && t.clean && !t.undone);
-// The chapter's catch-up time in seconds as of a moment, or null.
-function catchupChapterSecs(book, ch, asOfTs = Date.now()) {
-  const fromTs = dayStartTs(CATCHUP.start);
-  const list = (((state.scripture || {}).reviewTimes || {})[book] || [])
-    .filter(e => e && e.scope && e.scope.kind === 'chapter' && e.scope.ch === ch && e.ts >= fromTs && e.ts <= asOfTs && e.secs > 0);
-  const byDay = {};
-  list.forEach(e => { const d = keyForTs(e.ts); if (!byDay[d] || e.ts < byDay[d].ts) byDay[d] = e; });
-  const days = Object.keys(byDay).sort().reverse();
-  for (const d of days) if (cleanOn(book, ch, d)) return byDay[d].secs;
-  return null;
-}
-// The chapters a block covers: those on the road and past Memorizing (a Hebrews chapter still being
-// learned joins its chunk when it is finished).
-function blockChapters(b, asOfTs) {
-  const out = [];
-  for (let ch = b.from; ch <= b.to; ch++) { const c = chapterState(b.book, ch, asOfTs); if (c && c.zone !== 'memorizing') out.push(ch); }
-  return out;
-}
-function blockMeasure(b, asOfTs, chs) {
-  const secs = chs.map(ch => catchupChapterSecs(b.book, ch, asOfTs));
-  const timed = secs.filter(x => x != null);
-  const total = timed.reduce((a, x) => a + x, 0);
-  const limit = limitFor(b.to - b.from + 1);
-  return { chs, secs, timed: timed.length, total, limit, under: chs.length > 0 && timed.length === chs.length && total < limit };
-}
-const paceText = left => left >= 1 ? left + (left === 1 ? ' day left' : ' days left') : (1 - left) + (1 - left === 1 ? ' day behind' : ' days behind');
-// The plan as of a moment: null before 1 Dec. Each block: its chapters, times, finished day, last day.
-// ⚑ 10 Dec — days moved between blocks from Claude (inbox kind 'catchup_days', after his yes) override
-// the block's own count; everything else about the plan stays fixed in CATCHUP.
-function catchupDaysFor(b) { const o = (roadStore().catchupDays || {})[b.id]; return Number.isInteger(o) && o > 0 ? o : b.days; }
-function catchup(asOfTs = Date.now()) {
-  const today = keyForTs(asOfTs);
-  if (today < CATCHUP.start) return null;
-  let cum = 0, current = null;
-  const blocks = CATCHUP.blocks.map(b => {
-    cum += catchupDaysFor(b);
-    const lastDay = addDaysKey(CATCHUP.start, cum - 1);
-    // finished: the first day, from the start, that ended with the block under the line (sticky)
-    const chs = blockChapters(b, asOfTs);
-    let finishedDay = null;
-    for (let d = CATCHUP.start; d <= today; d = addDaysKey(d, 1)) {
-      const at = d === today ? asOfTs : dayStartTs(addDaysKey(d, 1)) - 1;
-      if (blockMeasure(b, at, chs).under) { finishedDay = d; break; }
-    }
-    const m = blockMeasure(b, asOfTs, chs);
-    const out = { ...b, lastDay, finishedDay, ...m };
-    if (!finishedDay && !current) {
-      current = out;
-      out.left = diffDaysKeys(today, lastDay) + 1;
-      out.pace = paceText(out.left);
-    }
-    return out;
-  });
-  return { blocks, current, allDone: !current };
-}
+// ---------------------------------------------------------------- the Times sheet
 // ⚑⚑ THE TIMES SHEET (27 Nov: "a better way to see the stats of chapters in their times. Something to
 // click on … for each individual chapter or for the whole book"). Every chapter of a range with its latest,
 // fastest and number of timed runs; and the range's TIMES THROUGH: one closes the moment every chapter
@@ -11456,7 +11378,7 @@ function mergeRoadEvidence(into, from) {
 }
 
 
-const RO = {ACTIVE_TOUCHES,CATCHUP,CHUNKS,CIRCUIT_FROM,CLIMB_STAGES,FALSE_TOUCHES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,REDATED_TOUCHES,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,activeItemChapters,allChapters,bookHeld,byCanon,catchup,catchupChapterSecs,catchupDaysFor,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
+const RO = {ACTIVE_TOUCHES,CHUNKS,CIRCUIT_FROM,CIRCUIT_RESTART,CLIMB_STAGES,FALSE_TOUCHES,GOAL_START,LAP1_ORDER,MATURE_STAGES,MATURING_STEPS,NT_ORDER,REDATED_TOUCHES,SEED_DAY,SEED_HOURS,SEND_BACK_FROM,SENT_BACK_DAYS,TIME_RULE,UP_NEXT_GROUPS,WEEK_GOAL,WEEK_QUOTA_FROM,activeItemChapters,allChapters,bookHeld,byCanon,chKey,chLabel,chapterCompletion,chapterHeld,chapterState,chunkOf,chunkTimes,circuit,currentBookName,currentBookNames,estimateMins,goalStatus,isTracked,itemVerseKeys,knownChapterKeys,limitFor,markDone,mergeRoadEvidence,nextUnmemorized,ntProgress,planPortion,recordTouch,recordVerses,removeTouch,roadBooks,roadPlan,roadStore,setPlan,setZone,splitChKey,touchForSitting,unmarkDone,upNextItems,verseKey,verseMemorized,versesRecorded};
 // Strive — Up next and Todoist (4 Nov 2026).
 //
 // ⚑ WHAT IT DOES. Each of today's Up next items becomes a Todoist task (due today, label "strive").
@@ -11552,8 +11474,8 @@ const taskContent = it => it.chapterOf ? it.title : it.title + ' — ' + it.sub;
 function todoistEntries(items) {
   const out = [];
   items.forEach(it => {
-    out.push(it);
-    if (!['rotation', 'catchup', 'keepup'].includes(it.kind) || !Array.isArray(it.chs) || it.chs.length < 2) return;
+    out.push(it.rest ? { ...it, done: true } : it);
+    if (it.kind !== 'rotation' || !Array.isArray(it.chs) || it.chs.length < 2) return;
     const done = new Set(it.doneChs || []);
     it.chs.forEach(ch => out.push({ key: it.key + '#' + ch, kind: 'chapter', chapterOf: it, book: it.book, chs: [ch], ch,
       title: it.book + ' ' + ch, sub: '', mins: 0, done: it.done || done.has(ch) }));
@@ -11613,7 +11535,7 @@ async function syncTodoist({ force = false, today = todayKey(), fetchImpl = glob
         changed = true;
         continue;
       }
-      if (['rotation', 'catchup', 'keepup'].includes(it.kind)) stopsClosed.add(it.key);
+      if (it.kind === 'rotation') stopsClosed.add(it.key);
       if (tdTick) tdTick(it, 'todoist', tickTs);
       else if (it.kind === 'active' || it.kind === 'sentback' || it.kind === 'maturing') it.chs.forEach(ch => recordTouch(it.book, ch, true, 'todoist', { ts: tickTs }));
       markDone(key, keyForTs(tickTs));   // ⚑ 21 Dec: done on the day he ticked it — a tick last night leaves today's row up
@@ -12452,7 +12374,7 @@ function applyEntry(e) {
     if (e.kind === 'recitation') return ibApplyRecitation(e, p);
     if (e.kind === 'plan') return ibApplyPlan(e, p);
     if (e.kind === 'stage') return ibApplyStage(e, p);
-    if (e.kind === 'catchup_days') return ibApplyCatchupDays(e, p);
+    if (e.kind === 'catchup_days') return { ok: false, msg: 'the December catch-up has ended — the circuit is back' };
     if (e.kind === 'missed_review') return ibApplyMissedReview(e, p);
     return { ok: false, msg: 'unknown kind: ' + e.kind };
   } catch (err) {
@@ -12564,23 +12486,6 @@ function ibApplyStage(e, p) {
   return { ok: true, msg: p.book + ' ' + ch + ' → ' + IB_STAGE_LABEL[p.stage] + (n ? ' (' + n + ')' : '') };
 }
 
-function ibApplyCatchupDays(e, p) {
-  const ids = new Set(RO.CATCHUP.blocks.map(x => x.id));
-  const want = p.days && typeof p.days === 'object' ? p.days : {};
-  const keys = Object.keys(want);
-  if (!keys.length) return { ok: false, msg: 'no blocks given' };
-  for (const id of keys) {
-    if (!ids.has(id)) return { ok: false, msg: 'no such catch-up block: ' + id };
-    const n = Number(want[id]);
-    if (!(Number.isInteger(n) && n >= 1 && n <= 60)) return { ok: false, msg: 'bad day count for ' + id };
-  }
-  const r = RO.roadStore();
-  ibKeepUndo(e && e.id, { kind: 'catchup_days', before: ibCopy(r.catchupDays) });
-  r.catchupDays = { ...(r.catchupDays || {}) };
-  keys.forEach(id => { r.catchupDays[id] = Number(want[id]); });
-  save();
-  return { ok: true, msg: 'catch-up days — ' + keys.map(id => id + ' ' + want[id]).join(', ') };
-}
 
 // ---------------------------------------------------------------- the bedtime deck, by voice (11 Dec)
 // ⚑ HIS RULINGS: a verse leaves the missed-verses deck once it is a 5. Recited aloud through Claude, a
@@ -12965,7 +12870,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261221-1402'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261221-1402';
+const BUILD_ID = '20261225-1845'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261225-1845';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -28220,7 +28125,7 @@ function upNextCard() {
   const claudeToday = IB.inboxLog().filter(x => x.ok && !x.undone && keyForTs(x.at) === todayKey()).length;
   const mins = left.reduce((a, i) => a + i.mins, 0);
   // ⚑ HIS THREE HEADERS (8 Nov): Memorizing · Maturing · Maintaining. A header with nothing left is not drawn.
-  const row = i => `<div class="ru-row" data-k="${esc(i.key)}">
+  const row = i => `<div class="ru-row${i.rest ? ' ru-done' : ''}" data-k="${esc(i.key)}">
       <button class="ru-check" data-a="done" aria-label="Mark ${esc(i.title)} done"><span></span></button>
       <button class="ru-main" data-a="go"><span class="ru-title">${esc(i.title)}</span><span class="ru-sub">${esc(i.sub)}</span></button>
       ${i.kind === 'rotation' ? '' : `<button class="ru-dots" data-a="dots" aria-label="${i.kind === 'new' ? 'Log verses in ' : 'Change '}${esc(i.title)}">⋯</button>`}
@@ -28236,8 +28141,6 @@ function upNextCard() {
       <button class="ru-dots" data-a="chdots" aria-label="Change ${esc(it.book + ' ' + ch)}">⋯</button>
     </div>`;
   const stopChs = it => it.chs.filter(ch => !(it.doneChs || []).includes(ch));
-  // ⚑ CATCH-UP (December, 26 Nov): "you're working on 1 Timothy right now", its chapters underneath, and
-  // beside the book in lighter print the time so far and "5 days left" / "1 day behind".
   // ⚑ 27 Nov: the header opens the chunk's Times sheet ("something to click on … for each individual chapter or for the whole book")
   const chapterBlock = (it, label, note) => `<div class="ru-group ru-gstop" data-k="${esc(it.key)}" role="button" style="cursor:pointer"><span>${esc(label)}</span><span class="ru-gnote">${esc(note)} ›</span></div>${stopChs(it).map(ch => chRow(it, ch)).join('')}`;
   const groups = RO.UP_NEXT_GROUPS.map(([g, label]) => {
@@ -28250,8 +28153,7 @@ function upNextCard() {
         return rs.length ? `<div class="ru-step">${l}</div>${rs.map(row).join('')}` : '';
       }).join('');
     }
-    if (g === 'catchup') return rows.map(it => chapterBlock(it, label + ' · ' + it.title, it.note)).join('');
-    if (g === 'maintaining') return rows.map(it => chapterBlock(it, label, it.kind === 'keepup' ? it.note + ' · about ' + roadFmtMins(it.mins) : it.note || it.book + ' · about ' + roadFmtMins(it.mins))).join('');
+    if (g === 'maintaining') return rows.map(it => chapterBlock(it, label, it.note || it.book + ' · about ' + roadFmtMins(it.mins))).join('');
     return `<div class="ru-group">${label}</div>${rows.map(row).join('')}`;
   }).join('');
   // ⚑ N2 (21 Dec) — PRACTICE: one pill per book, its card count in lighter print, and a dot for its worst
@@ -28280,6 +28182,8 @@ function upNextCard() {
     if (!it) return;
     r.querySelector('[data-a=go]').onclick = () => roadStartSheet(it);
     r.querySelector('[data-a=done]').onclick = () => {
+      // ⚑ 24 Dec: one run a day counts toward the week, so a second tap today adds nothing
+      if (it.rest) { toast(it.title + ' — the next run counts from tomorrow'); return; }
       r.classList.add('ru-done');
       roadCompleteItem(it, 'manual');
       toast(it.kind === 'new' ? 'Memorized — ' + it.title : it.kind === 'memorizing' ? it.title + ' — reviewed' : it.title + ' — clean');
@@ -28500,7 +28404,7 @@ function roadStageSheet(c0) {
       const where = !c ? 'Not on the road.' : c.zone === 'memorizing' ? `Memorizing · verses ${held.label || 'none yet'} · ${held.done} of ${held.total}`
         : c.zone === 'active' ? `${c.count} of ${c.need} clean runs${c.atRisk ? ' · missed yesterday: run it today to keep them' : ''}`
         : c.zone === 'sentback' ? `Sent back · ${c.count} of ${c.need} clean days in a row${c.ranToday ? ' · done today' : ''}`
-        : c.zone === 'maturing' ? `${c.stageLabel}${c.climb ? ' (after a send back)' : ''} · ${c.stageCount} of ${c.stageNeed} this stage · next ${c.due <= todayKey() ? 'today' : shortDate(c.due)}` : 'On the circuit';
+        : c.zone === 'maturing' ? `${c.stageLabel}${c.climb ? ' (after a send back)' : ''} · ${c.weekRuns} of ${c.weekNeed} this week · ${c.stageCount} of ${c.stageNeed} this stage` : 'On the circuit';
       body.append(h(`<div class="muted" style="font-size:var(--fs-body);margin:0 2px 10px">${esc(where)}</div>`));
       const st = h(`<div class="rs-stages">${ROAD_STAGES.map(([k, l]) => `<button class="pill${k === cur ? ' on' : ''}" data-z="${k}">${l}</button>`).join('')}</div>`).firstElementChild;
       st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
@@ -28688,10 +28592,6 @@ function roadAfterChange() {
 function roadCompleteItem(item, src = 'manual', ts = Date.now()) {
   if (item.kind === 'new') {
     roadMarkVerses(item.book, item.keys || [], true);
-  } else if (item.kind === 'catchup' || item.kind === 'keepup') {
-    // the book's own tick (Todoist): a clean run of each chapter not yet run clean today
-    const have = new Set(item.doneChs || []);
-    item.chs.filter(ch => !have.has(ch)).forEach(ch => RO.recordTouch(item.book, ch, true, src, { ts }));
   } else if (item.kind === 'rotation') {
     const c = RO.circuit();
     const live = (c.stops || []).find(s => s.book === item.book && s.chs.join() === item.chs.join());
@@ -29075,30 +28975,11 @@ function libraryEl(curName) {
   box.querySelectorAll('[data-lib=hourglass], [data-lib=circuit]').forEach(btn => btn.onclick = () => { roadView = 'circuit'; rerender(); });
   return box;
 }
-// ⚑ THE CIRCUIT AS A LEDGER (12 Dec, his yes to the mock-up): while the December catch-up runs, its
-// blocks are the stops (the circuit waits on it); after that, the lap's stops. Each row wears a little
-// spine in its book's leather with a gold line per chapter timed (catch-up) or clean (lap).
+// ⚑ THE CIRCUIT AS A LEDGER (12 Dec, his yes to the mock-up): the lap's stops. Each row
+// wears a little spine in its book's leather with a gold line per chapter clean on the lap.
 const libMins = secs => Math.max(1, Math.round(secs / 60));
 function libCircuit() {
   const lea = name => LB.LIB_LEATHER[LB.libSection(RO.NT_ORDER, name)];
-  const cu = RO.catchup();
-  if (cu && !cu.allDone) {
-    const rows = cu.blocks.map(b => {
-      const chs = [];
-      for (let ch = b.from; ch <= b.to; ch++) chs.push(ch);
-      const lit = b.chs.filter((ch, i) => b.secs[i] != null);
-      const state = b.finishedDay ? 'done' : b === cu.current ? 'now' : 'wait';
-      const lim = Math.round(b.limit / 60);
-      let sub = '', warn = '';
-      if (state === 'done') sub = 'Done ' + shortDate(b.finishedDay);
-      else if (state === 'now') { sub = `${b.timed} of ${b.chs.length} timed`; if (/behind/.test(b.pace || '')) warn = b.pace; else if (b.pace) sub += ' · ' + b.pace; }
-      else sub = b.timed ? `${b.timed} of ${b.chs.length} timed` : 'Not timed yet';
-      return { id: b.id, label: b.id, book: b.book, from: b.from, to: b.to, chs, lit, state, sub, warn, leather: lea(b.book),
-        right: b.timed ? `${libMins(b.total)} of ${lim} min` : `Limit ${lim}` };
-    });
-    const done = rows.filter(r => r.state === 'done').length;
-    return { kind: 'catchup', eyebrow: 'Circuit · catch-up', title: 'December catch-up', unit: 'done', rows, done, total: rows.length, frac: rows.length ? done / rows.length : 0, cur: rows.find(r => r.state === 'now') || null };
-  }
   const c = RO.circuit();
   const stops = c.stops || [];
   if (!stops.length) return null;
@@ -29117,7 +28998,7 @@ function libCircuit() {
 function libNextItem(circ) {
   if (!circ || !circ.cur) return null;
   const r = circ.cur;
-  const it = RO.upNextItems().find(i => (i.group === 'catchup' || i.group === 'maintaining') && i.book === r.book && (i.chs || []).some(ch => r.chs.includes(ch)));
+  const it = RO.upNextItems().find(i => i.group === 'maintaining' && i.book === r.book && (i.chs || []).some(ch => r.chs.includes(ch)));
   if (!it) return null;
   const left = (it.chs || []).filter(ch => !(it.doneChs || []).includes(ch));
   return { item: it, label: r.book + ' ' + (left.length ? left[0] : it.chs[0]) };
@@ -29297,7 +29178,7 @@ function circuitBody() {
   const lapN = c.laps.length + 1;
   const stops = c.stops || [];
   const doneN = stops.filter(s => s.done).length;
-  // ⚑ 12 Dec: the ledger (catch-up blocks while the plan runs, else the lap's stops); a row opens its times
+  // ⚑ 12 Dec: the ledger (the lap's stops); a row opens its times
   const circ = libCircuit();
   if (circ) wrap.append(libLedgerEl(circ));
   else wrap.append(h(`<div class="muted" style="padding:14px 4px">No books are on the circuit yet. A chapter joins after it finishes maturing.</div>`));
@@ -29324,7 +29205,7 @@ function circuitBody() {
       return;
     }
     const due = x.due <= todayKey();
-    const row = h(`<button class="road-camp"><span class="rc-name"><span>${esc(x.book + ' ' + x.ch)}</span><span class="muted"${due ? ' style="color:var(--gold)"' : ''}>${due ? 'due today' : 'next ' + shortDate(x.due)}</span></span>
+    const row = h(`<button class="road-camp"><span class="rc-name"><span>${esc(x.book + ' ' + x.ch)}</span><span class="muted"${due ? ' style="color:var(--gold)"' : ''}>${x.weekRuns} of ${x.weekNeed} this week</span></span>
         <span class="road-pips">${Array.from({ length: x.trailNeed }, (_, i) => `<span class="road-pip${i < x.trailDone ? ' on' : ''}${i === x.trailDone && due ? ' due' : ''}${i === x.trailGap ? ' gap' : ''}"></span>`).join('')}</span></button>`).firstElementChild;
     row.onclick = () => roadStageSheet(x);
     mc.append(row);
