@@ -1165,6 +1165,67 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-fin { font-size: 25px; line-height: 1.1; }
 .vo-finsub { margin-top: 3px; font-style: italic; color: var(--text-2); }
 .vo-del { color: var(--danger); }
+/* ---- Books: reading plans for the library (29 Dec 2026). The .vo-* look, with what books add ---- */
+.vo .bk-pass { font-size: 21px; }
+.bk-pass span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-sub { font-size: var(--fs-meta); line-height: 1.25; color: var(--text-2); }
+.bk-sub b { font-weight: 600; color: var(--text); }
+.vo-circle.bk-done { cursor: default; }
+.bk-done span { background: var(--gold); }
+.vo-note.bk-note { max-width: 32%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 8px; }
+.bk-one { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vo-volhead .vo-count, .vo-volhead i { flex: none; }
+.vo .bk-late { color: var(--danger); }
+.bk-tnote { text-align: center; font-size: var(--fs-meta); font-style: italic; color: var(--text-2); }
+.vo .bk-add { display: block; padding-left: 0; margin-top: 6px; }
+.vo-group + .bk-tnote + .bk-add { margin: 0 auto; }
+.bk-goals { margin-top: 20px; }
+.bk-ghead { display: flex; align-items: center; justify-content: space-between; }
+.bk-ghead .vo-label { margin: 0; }
+.bk-ghead b { font-weight: 600; }
+.bk-gap { margin-top: 20px; }
+.vo .bk-left { padding-left: 0; }
+.bk-goals .vo-count .ahead, .bk-gfoot .ahead { color: var(--gold); }
+.bk-goals .vo-count .behind, .bk-gfoot .behind { color: var(--danger); }
+.bk-bar { position: relative; height: 2px; background: var(--line); }
+.bk-bar div { height: 2px; background: var(--read-new); }
+.bk-bar i { position: absolute; top: -4px; width: 1px; height: 10px; background: var(--text); }
+.bk-goal { padding: 14px 0 2px; border-bottom: 1px solid var(--line); text-align: left; }
+.bk-gfoot { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-meta); color: var(--text-2); }
+.vo-today.bk-glist:empty { border-top: 0; }
+.bk-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.bk-scroll::-webkit-scrollbar { display: none; }
+.bk-scroll .pill { flex: none; padding: 6px 12px; white-space: nowrap; }
+.bk-list { margin-top: 6px; max-height: 398px; overflow-y: auto; }
+.bk-book { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 18px; font-weight: 600; text-align: left; cursor: pointer; }
+.bk-book .bk-one { flex: 1; }
+.bk-book .vo-count { flex: 0 0 auto; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.bk-dot { flex: none; width: 19px; height: 19px; border: 1.3px solid var(--gold); border-radius: 50%; }
+.bk-dot.on { background: var(--gold); }
+.bk-ord { display: flex; align-items: center; gap: 7px; min-height: 44px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; }
+.bk-up { flex: none; width: 44px; height: 44px; margin: 0 -7px 0 -14px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bk-up:disabled { opacity: .25; }
+.bk-up path { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.bk-due { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font-family: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.vo-picks.bk-at { gap: 6px; margin-top: 12px; }
+.bk-at > i { font-style: italic; color: var(--text-2); white-space: nowrap; }
+.bk-mid:not(:empty) { text-align: center; margin-top: 8px; }
+.bk-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.bk-months .pill { padding: 6px 0; text-align: center; }
+.bk-months .bk-wide { grid-column: 1 / -1; }
+.bk-tracks { border-top: 1px solid var(--line); }
+.bk-track { border-bottom: 1px solid var(--line); }
+.bk-track.open { padding-bottom: 14px; }
+.bk-thead { display: flex; align-items: baseline; gap: 7px; width: 100%; min-height: 50px; padding: 13px 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.bk-thead i { font-size: var(--fs-meta); color: var(--text-2); }
+.bk-tname { text-align: left !important; }
+.bk-form { display: flex; flex-direction: column; gap: 8px; }
+.bk-busy .bk-one { color: var(--text-2); font-weight: 500; }
+.bk-months + .vo-how { margin-top: 8px; }
+/* Up next: a long book title gives way, its pages never do */
+.road-upnext .ru-plan .ru-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.road-upnext .ru-plan .ru-sub { flex: none; }
+.bk-in, .bk-form input { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-body); }
 
 </style>
 </head>
@@ -4852,6 +4913,33 @@ function logPage(b, page) {
   save();
 }
 
+// ---- logging from a reading plan (29 Dec 2026) ----
+// Same write as logPage. The entry also remembers where he was and what the book was marked as, so Undo puts
+// back exactly that. ⚑ The last page finishes the book: a plan and a "24 books" goal both count finished books.
+function logPlanned(b, page) {
+  const from = b.currentPage || 0, was = b.status, pre = b.prefaceRead || 0;
+  if (b.status !== 'reading') setStatus(b, 'reading');
+  logPage(b, page);
+  const l = b.logs[b.logs.length - 1];
+  l.from = from; l.was = was; l.pre = pre;
+  if (b.pages && b.currentPage >= b.pages) { l.fin = true; setStatus(b, 'finished'); }
+  save();
+}
+// takes back the last page logged today; an earlier day is not reachable from here
+function undoLogToday(b) {
+  const l = (b.logs || [])[(b.logs || []).length - 1];
+  if (!l || keyForTs(l.ts) !== todayKey()) return false;
+  b.logs.pop();
+  const prev = b.logs[b.logs.length - 1];
+  if (l.fin && b.status === 'finished') setStatus(b, 'reading');
+  if (l.was && l.was !== 'finished') b.status = l.was;
+  b.currentPage = l.from != null ? l.from : prev ? prev.page : 0;
+  if (l.pre != null) b.prefaceRead = l.pre;
+  b.updated = Date.now();
+  save();
+  return true;
+}
+
 // ---- Back-logging: a page entry for a day that has already passed (Aug 5 2026) ----
 //
 // WHY THIS EXISTS, AND WHY IT IS NOT WHAT D-Q REFUSED. D-Q says backdating a FINISHED book writes no
@@ -5326,7 +5414,7 @@ function removeTag(name) {
   save();
 }
 
-const RD = {QUEUE_CAP,READ_PREFIX,addBook,addBookCategory,addCategory,addQuestion,addQuote,addTag,allSorted,authorLastName,backlogPreview,bookCategories,bookReadStats,bookStepDone,books,booksFinishedBetween,booksInCategory,byStatus,canDeriveChapters,categoryLabel,chapterForPage,chapterInfo,chapterRange,chapterStepDone,currentChapter,estimate,finishedBooks,finishedKey,finishedLabel,get,groupedByCategory,hasCategory,isBackdated,libraryLevel,lifetime,logPage,logPageOn,logPreface,monthLabel,moveInQueue,numberedChapters,pace,pagesBetween,pagesLeft,pagesOn,parseReadKey,pct,primaryCategory,questionsForChapter,quotesForChapter,readHistory,readHistoryByYear,readScopeKey,readStepDone,removeBook,removeBookCategory,removeCategory,removeQuestion,removeQuote,removeTag,setBookCategories,setBookCategory,setBookDue,setChapterList,setFinishedDate,setPrefacePages,setStatus,setSummary,summaryStepDone};
+const RD = {QUEUE_CAP,READ_PREFIX,addBook,addBookCategory,addCategory,addQuestion,addQuote,addTag,allSorted,authorLastName,backlogPreview,bookCategories,bookReadStats,bookStepDone,books,booksFinishedBetween,booksInCategory,byStatus,canDeriveChapters,categoryLabel,chapterForPage,chapterInfo,chapterRange,chapterStepDone,currentChapter,estimate,finishedBooks,finishedKey,finishedLabel,get,groupedByCategory,hasCategory,isBackdated,libraryLevel,lifetime,logPage,logPageOn,logPlanned,logPreface,monthLabel,moveInQueue,numberedChapters,pace,pagesBetween,pagesLeft,pagesOn,parseReadKey,pct,primaryCategory,questionsForChapter,quotesForChapter,readHistory,readHistoryByYear,readScopeKey,readStepDone,removeBook,removeBookCategory,removeCategory,removeQuestion,removeQuote,removeTag,setBookCategories,setBookCategory,setBookDue,setChapterList,setFinishedDate,setPrefacePages,setStatus,setSummary,summaryStepDone,undoLogToday};
 // Strive — Creeds, Catechisms & Confessions domain.
 // Static texts from the Van Dixhoorn edition; per-document track (read/memorize) and section progress.
 
@@ -10669,6 +10757,262 @@ function upNext(plan) {
 }
 
 const RP = {PLAN_PRESETS,PREFABS,actualDayOf,adjustSections,booksForPreset,chaptersOf,chaptersRead,chaptersReadForPlan,completeToday,createPlan,createPrefab,createSections,estFinish,getPlan,gotOf,isDoneToday,isReadingDay,mcheyneRef,planItemsForDate,planStats,planTotal,plans,portionRef,projectedPortion,readAgain,readSection,refFor,refForRange,removePlan,todaysPortion,togglePlanDay,uncompleteToday,unreadSection,upNext};
+// Strive — reading plans for his book library (29 Dec 2026). The twin of volumes.js, for pages.
+// Design: claude/strive-book-plans-design-2026-12-29.md.
+//
+// ⚑ A PLAN NEVER STORES ITS OWN PROGRESS. A book's pages live in its own log and move from many places (the
+// book screen, the ＋ button, a past day). A plan keeps the books, the pace and the page each book was on when
+// it joined (`joined`) and when it was last planned (`base`); everything else is read from the logs.
+//
+// ⚑ TRACKS (his "complex arrangements of plans"). A plan is one or more tracks. Each has its own books in
+// order, how many are open at once, its own pace, reading days and months. A simple plan is one track.
+
+
+
+const bpNum = (v, d = 1) => { const n = Math.floor(Number(v)); return n >= 1 ? n : d; };
+const BP_KEY = /^\d{4}-\d\d-\d\d$/;
+const bpDow = dk => { const [y, m, d] = dk.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay(); };
+const bpMon = dk => Number(dk.slice(5, 7)) - 1;
+
+function bpPlans() { if (!Array.isArray(state.reading.plans)) state.reading.plans = []; return state.reading.plans; }
+function bpGoals() { if (!Array.isArray(state.reading.goals)) state.reading.goals = []; return state.reading.goals; }
+const bpGet = id => bpPlans().find(p => p.id === id) || null;
+
+// ---------- where a book stands ----------
+// the page he was on as the day `dk` began
+function bpPageAt(b, dk) {
+  const start = dayBounds(dk)[0], logs = [...(b.logs || [])].sort((x, y) => x.ts - y.ts);
+  const since = logs.find(l => l.ts >= start);
+  if (!since) return b.currentPage || 0;
+  if (since.from != null) return since.from;
+  let before = 0;
+  logs.forEach(l => { if (l.ts < start) before = l.page; });
+  return Math.min(before, b.currentPage || 0);
+}
+const bpNow = b => (b.status === 'finished' && b.pages ? b.pages : b.currentPage || 0);
+const bpLeft = b => Math.max(0, (b.pages || 0) - bpNow(b));
+const bpBooks = t => (t.books || []).map(id => RD.get(id)).filter(b => b && b.pages > 0);
+
+// ---------- a track ----------
+function bpTrack(over = {}) {
+  return { id: uid(), name: '', books: [], at: 1, pace: 'pages', pages: 20, days: 90, months: 3, end: null, dow: [0, 1, 2, 3, 4, 5, 6], when: [], ...over };
+}
+const bpReads = (t, dk) => (!t.dow || !t.dow.length || t.dow.includes(bpDow(dk))) && (!t.when || !t.when.length || t.when.includes(bpMon(dk)));
+// the last day of a pace set by days, months or a date; null for pages a day
+function bpUntil(t, from) {
+  if (t.pace === 'days') return addDaysKey(from, Math.min(3650, bpNum(t.days, 90)) - 1);
+  if (t.pace === 'date') return BP_KEY.test(t.end || '') ? t.end : null;
+  if (t.pace !== 'months') return null;
+  const [y, m, d] = from.split('-').map(Number), k = m - 1 + Math.min(120, bpNum(t.months, 3)), ey = y + Math.floor(k / 12), em = k % 12;
+  const last = new Date(Date.UTC(ey, em + 1, 0, 12)).getUTCDate();
+  return addDaysKey(ey + '-' + String(em + 1).padStart(2, '0') + '-' + String(Math.min(d, last)).padStart(2, '0'), -1);
+}
+const bpDaysIn = (t, from, to) => { let n = 0; for (let k = from, g = 0; k <= to && g < 4000; k = addDaysKey(k, 1), g++) if (bpReads(t, k)) n++; return n; };
+// pages a reading day: his number, or what the time left asks for. 0 = no reading day falls in that time
+function bpRate(t, left, from) {
+  if (t.pace === 'pages') return bpNum(t.pages, 20);
+  const to = bpUntil(t, from), n = to && to >= from ? bpDaysIn(t, from, to) : 0;
+  return n ? Math.max(1, Math.ceil(left / n)) : 0;
+}
+// one day's pages across the open books. ⚑ What one book leaves over goes to the others, then to the next in line.
+function bpSplit(t, rate, left) {
+  const give = left.map(() => 0), open = left.map((_, i) => i).filter(i => left[i] > 0), act = open.slice(0, bpNum(t.at));
+  let pool = rate;
+  act.forEach((i, k) => { const g = Math.min(left[i], Math.floor(rate / act.length) + (k < rate % act.length ? 1 : 0)); give[i] += g; pool -= g; });
+  for (const i of open) { if (pool <= 0) break; const g = Math.min(left[i] - give[i], pool); give[i] += g; pool -= g; }
+  return give;
+}
+
+// ---------- a plan ----------
+function bpAutoTrack(t) {
+  const bs = bpBooks(t);
+  if (bs.length === 1) return bs[0].title;
+  const cats = bs.length ? RD.bookCategories(bs[0]).filter(c => bs.every(b => RD.hasCategory(b, c))) : [];
+  return cats[0] || (bs.length ? 'Books' : 'New track');
+}
+const bpTrackName = t => (t.name || '').trim() || bpAutoTrack(t);
+function bpAutoName(tracks) {
+  const n = tracks.map(bpTrackName);
+  return n.length === 1 ? n[0] : n.length <= 3 && n.join('').length < 34 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : 'A Reading Plan';
+}
+// plan (or re-plan) from `today`: only what is left counts, and nothing he has read is touched
+function bpSettle(plan, today = todayKey()) {
+  const first = !plan.from;
+  // a start already past counts for a new plan (he began on the 1st and sets it up on the 3rd)
+  plan.from = plan.start && (first || plan.start > today) ? plan.start : today;
+  const old = plan.joined || {};
+  plan.joined = {}; plan.base = {};
+  plan.tracks.forEach(t => {
+    let left = 0;
+    bpBooks(t).forEach(b => {
+      const at = bpPageAt(b, plan.from <= today ? plan.from : today);
+      plan.base[b.id] = at;
+      plan.joined[b.id] = old[b.id] != null ? Math.min(old[b.id], at) : at;
+      left += Math.max(0, b.pages - at);
+    });
+    t.rate = bpRate(t, left, plan.from);
+  });
+  return plan;
+}
+function bpDraft(name, tracks, start) { return bpSettle({ id: 'draft', name: name || '', start, tracks: JSON.parse(JSON.stringify(tracks)) }); }
+function bpCreate(name, tracks, start) {
+  const p = { ...bpDraft((name || '').trim() || bpAutoName(tracks), tracks, start), id: uid(), created: Date.now() };
+  bpPlans().push(p);
+  save();
+  return p;
+}
+function bpAdjust(p, name, tracks, start) {
+  p.tracks = JSON.parse(JSON.stringify(tracks)); p.start = start;
+  p.name = (name || '').trim() || bpAutoName(tracks);
+  bpSettle(p);
+  save();
+  return p;
+}
+function bpRemove(id) { state.reading.plans = bpPlans().filter(p => p.id !== id); save(); }
+const bpDone = p => { const bs = p.tracks.flatMap(bpBooks); return bs.length > 0 && bs.every(b => bpLeft(b) === 0); };
+// ⚑ ONE BOOK, ONE PACE: a book is in one plan at a time
+const bpHolder = id => bpPlans().find(p => p.tracks.some(t => (t.books || []).includes(id))) || null;
+
+// ---------- today ----------
+// ⚑ Worked out from where he was THIS MORNING, so the day's pages do not move as he reads them.
+function bpToday(p, today = todayKey()) {
+  const rows = [];
+  p.tracks.forEach(t => {
+    const bs = bpBooks(t), on = today >= p.from && bpReads(t, today), early = today < p.from;
+    const at = bs.map(b => bpPageAt(b, today)), give = on || early ? bpSplit(t, t.rate || 0, bs.map((b, i) => Math.max(0, b.pages - at[i]))) : bs.map(() => 0);
+    bs.forEach((b, i) => {
+      const now = bpNow(b), read = Math.max(0, now - at[i]);
+      if (!give[i] && !read) return;
+      const to = at[i] + give[i];
+      rows.push({ t, b, at: at[i], now, read, give: give[i], to: Math.max(to, now), done: now >= to, due: on && now < to });
+    });
+  });
+  return rows;
+}
+// ---------- the days ahead ----------
+const bpMemo = new Map();
+function bpProject(p, today = todayKey()) {
+  const sets = p.tracks.map(t => bpBooks(t)), am = sets.map(s => s.map(b => Math.max(0, b.pages - bpPageAt(b, today)))), pm = sets.map(s => s.map(bpLeft));
+  const key = JSON.stringify([p.id, today, p.from, p.tracks.map(t => [t.at, t.rate, t.dow, t.when]), sets.map(s => s.map(b => b.id)), am, pm]);
+  if (bpMemo.has(key)) return bpMemo.get(key);
+  const days = {}, ends = {}, last = p.tracks.map(() => null);
+  p.tracks.forEach((t, k) => {
+    const left = am[k].slice(), rate = t.rate || 0;
+    if (!rate || !pm[k].some(x => x > 0)) return;
+    let dk = today;
+    for (let g = 0; g < 9000 && left.some(x => x > 0); g++, dk = addDaysKey(dk, 1)) {
+      const give = dk >= p.from && bpReads(t, dk) ? bpSplit(t, rate, left) : null;
+      if (give) give.forEach((n, i) => {
+        if (!n) return;
+        left[i] -= n;
+        (days[dk] = days[dk] || {})[sets[k][i].id] = n;
+      });
+      if (dk === today) left.forEach((x, i) => { left[i] = Math.min(x, pm[k][i]); });   // read past today's pages: that counts
+      left.forEach((x, i) => { const id = sets[k][i].id; if (!x && !ends[id] && pm[k][i] > 0) { ends[id] = dk; last[k] = dk; } });
+    }
+  });
+  const all = last.filter(Boolean).sort().pop() || null, out = { days, ends, tracks: last, all };
+  if (bpMemo.size > 24) bpMemo.clear();
+  bpMemo.set(key, out);
+  return out;
+}
+// pages ahead (+) or behind (−): what he had read by this morning against the plan, plus anything over today's pages
+function bpStanding(p, today = todayKey()) {
+  if (today < p.from) return Math.max(0, p.tracks.flatMap(bpBooks).reduce((a, b) => a + bpNow(b) - (p.base[b.id] || 0), 0));
+  let due = 0, was = 0;
+  p.tracks.forEach(t => {
+    const bs = bpBooks(t), n = today > p.from ? bpDaysIn(t, p.from, addDaysKey(today, -1)) : 0;
+    due += Math.min(bs.reduce((a, b) => a + Math.max(0, b.pages - (p.base[b.id] || 0)), 0), n * (t.rate || 0));
+    was += bs.reduce((a, b) => a + Math.max(0, bpPageAt(b, today) - (p.base[b.id] || 0)), 0);
+  });
+  const rows = bpToday(p, today), over = rows.reduce((a, r) => a + r.read - (today >= p.from ? r.give : 0), 0);
+  return was - due + Math.max(0, over);
+}
+function bpStats(p, today = todayKey()) {
+  const bs = p.tracks.flatMap(bpBooks), wk = weekStartKey(today), sum = f => bs.reduce((a, b) => a + f(b), 0), j = b => (p.joined && p.joined[b.id]) || 0;
+  return { week: sum(b => Math.max(0, bpNow(b) - Math.max(j(b), bpPageAt(b, wk)))), read: sum(b => Math.max(0, bpNow(b) - j(b))), total: sum(b => Math.max(0, b.pages - j(b))), books: bs.filter(b => bpLeft(b) === 0).length, of: bs.length };
+}
+// ⚑ A DUE DATE IS A LIMIT INSIDE THE PLAN. Books that will miss theirs, by how much, and the pace that would do it
+function bpLate(p, today = todayKey(), dues = null) {
+  const ends = bpProject(p, today).ends, out = [];
+  p.tracks.forEach((t, k) => bpBooks(t).forEach(b => {
+    const due = dues ? dues[b.id] : b.due, end = ends[b.id];
+    if (!due || !end || end <= due) return;
+    let need = 0;
+    for (let q = (t.rate || 1) + 1; q <= 400 && !need && due >= today; q++) {
+      const trial = { ...p, tracks: [{ ...t, rate: q }] };
+      if (bpProject(trial, today).ends[b.id] <= due) need = q;
+    }
+    out.push({ b, t, k, end, due, days: diffDaysKeys(due, end), need });
+  }));
+  return out;
+}
+// the one pace a book in a plan shows, in the shape every other pace readout uses. null = nothing that day
+function bpPace(b, dk = todayKey(), today = todayKey()) {
+  const p = bpHolder(b.id);
+  if (!p) return null;
+  const mk = (perDay, progress) => ({ overdue: false, perDay, remaining: bpLeft(b), progress, done: progress >= perDay, left: Math.max(0, perDay - progress), future: dk > today, delta: null, plan: p.name });
+  if (dk === today) { const r = bpToday(p, today).find(x => x.b.id === b.id); return r && today >= p.from && r.give ? mk(r.give, r.read) : null; }
+  if (dk < today) return null;
+  const n = (bpProject(p, today).days[dk] || {})[b.id];
+  return n ? mk(n, 0) : null;
+}
+const bpEnds = b => { const p = bpHolder(b.id); return p ? { plan: p, end: bpProject(p).ends[b.id] || null } : null; };
+
+// ---------- ready-made starts ----------
+const bpFree = () => RD.books().filter(b => b.pages > 0 && bpLeft(b) > 0 && !bpHolder(b.id));
+function bpStarted() { return bpFree().filter(b => b.status === 'reading').sort((x, y) => bpLeft(x) - bpLeft(y)); }
+const bpStartedTrack = (over = {}) => bpTrack({ name: 'What I’ve started', books: bpStarted().map(b => b.id), at: 2, ...over });
+// his rotation: Church Fathers Jan May Sep, Spurgeon Feb Jun Oct, Church History Mar Jul Nov, Puritans Apr Aug Dec.
+// ⚑ His ruling: an unfinished book waits for its theme's next month, which is what `when` does by itself.
+const BP_THEMES = ['Church Fathers', 'Spurgeon', 'Church History', 'Puritans'];
+function bpThemeTracks() {
+  const used = new Set();
+  return BP_THEMES.map((name, i) => {
+    const books = bpFree().filter(b => RD.hasCategory(b, name) && !used.has(b.id)).sort((x, y) => (x.status === 'reading' ? 0 : 1) - (y.status === 'reading' ? 0 : 1) || bpLeft(x) - bpLeft(y));
+    books.forEach(b => used.add(b.id));
+    return bpTrack({ name, books: books.map(b => b.id), when: [i, i + 4, i + 8] });
+  });
+}
+
+// ---------- goals ----------
+// {id, unit: 'books' | 'pages', amount, from, to, category}: counts everything he reads, in a plan or not
+function bpAddGoal(g) { const x = { id: uid(), category: null, ...g, amount: bpNum(g.amount) }; bpGoals().push(x); save(); return x; }
+function bpRemoveGoal(id) { state.reading.goals = bpGoals().filter(g => g.id !== id); save(); }
+function bpGoalInfo(g, today = todayKey()) {
+  const mine = b => !g.category || RD.hasCategory(b, g.category);
+  const have = g.unit === 'books' ? RD.booksFinishedBetween(g.from, g.to).filter(mine).length
+    : RD.books().filter(mine).reduce((a, b) => {
+      const [s] = dayBounds(g.from), e = dayBounds(g.to)[1], logs = [...(b.logs || [])].sort((x, y) => x.ts - y.ts), inside = logs.filter(l => l.ts >= s && l.ts < e);
+      return inside.length ? a + Math.max(0, inside[inside.length - 1].page - bpPageAt(b, g.from)) : a;
+    }, 0);
+  const total = diffDaysKeys(g.from, g.to) + 1, gone = Math.max(0, Math.min(total, diffDaysKeys(g.from, today)));
+  const diff = Math.trunc(have - g.amount * gone / total), done = have >= g.amount;
+  return { have, done, pct: Math.min(100, have / g.amount * 100), now: gone / total * 100, soon: today < g.from, over: today > g.to, diff };
+}
+const BP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const bpMonthName = i => BP_MONTHS[((i % 12) + 12) % 12];
+function bpGoalName(g) {
+  const [y, m] = g.from.split('-').map(Number), whole = g.from.endsWith('-01-01') && g.to === y + '-12-31', month = g.from.endsWith('-01') && g.to === addDaysKey(m === 12 ? (y + 1) + '-01-01' : y + '-' + String(m + 1).padStart(2, '0') + '-01', -1);
+  const [, tm, td] = g.to.split('-').map(Number), when = whole ? 'in ' + y : month ? 'in ' + BP_MONTHS[m - 1] : 'by ' + td + ' ' + BP_MONTHS[tm - 1];
+  return g.amount.toLocaleString('en-US') + ' ' + (g.unit === 'books' ? (g.amount === 1 ? 'book' : 'books') : g.amount === 1 ? 'page' : 'pages') + (g.category ? ' of ' + g.category : '') + ' ' + when;
+}
+
+// ---------- the drawing ----------
+// a book as segments for voStrip: one engraved line is one leaf (two pages), a taller line opens each chapter
+function bpSegs(b, today = todayKey()) {
+  const n = Math.max(1, Math.ceil(b.pages / 2)), leaf = pg => Math.min(n, Math.round(pg / 2)), read = leaf(bpNow(b)), old = Math.min(read, leaf(bpPageAt(b, weekStartKey(today))));
+  const cuts = [...new Set((b.chapterList || []).map(c => leaf(Math.max(0, (Number(c.page) || 0) - 1))).filter(x => x > 0 && x < n))].sort((x, y) => x - y);
+  const edge = [0, ...cuts, n], cut = (v, a, z) => Math.max(0, Math.min(v, z) - a);
+  return edge.slice(0, -1).map((a, i) => ({ n: edge[i + 1] - a, read: cut(read, a, edge[i + 1]), old: cut(old, a, edge[i + 1]) }));
+}
+function bpChapterAt(b, page) {
+  let cur = null;
+  (b.chapterList || []).filter(c => c.page).sort((x, y) => x.page - y.page).forEach(c => { if (c.page <= page) cur = c; });
+  return cur && cur.title ? cur.title : '';
+}
+
+const BP = {BP_THEMES,bpAddGoal,bpAdjust,bpAutoName,bpAutoTrack,bpBooks,bpChapterAt,bpCreate,bpDone,bpDraft,bpEnds,bpGet,bpGoalInfo,bpGoalName,bpGoals,bpHolder,bpLate,bpLeft,bpMonthName,bpPace,bpPageAt,bpPlans,bpProject,bpRate,bpReads,bpRemove,bpRemoveGoal,bpSegs,bpSettle,bpSplit,bpStanding,bpStarted,bpStartedTrack,bpStats,bpThemeTracks,bpToday,bpTrack,bpTrackName,bpUntil};
 // Strive — targets engine (Phase 9.4): due dates + self-adjusting daily pace.
 //
 // Locked rule D-F: needed/day = remaining ÷ days-remaining (today inclusive),
@@ -10686,6 +11030,7 @@ const RP = {PLAN_PRESETS,PREFABS,actualDayOf,adjustSections,booksForPreset,chapt
 // this module unifies the other three domains — book reading, memorization, and
 // creeds. The core (dayPlan) is domain-agnostic; each domain just supplies its
 // remaining count and today's progress.
+
 
 
 
@@ -10746,6 +11091,8 @@ function scheduleDelta(baseline, dueKey, currentRemaining, today = todayKey()) {
 // info for a specific day (defaults to today for the header/dashboard readouts).
 // Reading is the one domain with timestamped progress, so its nudge can read "done today".
 function readPaceInfo(b, dk = todayKey(), today = todayKey()) {
+  // ⚑ ONE PACE PER BOOK (29 Dec): in a plan, the plan's pages are the pace; its due date is a limit inside the plan
+  if (b && BP.bpHolder(b.id)) return BP.bpPace(b, dk, today);
   if (!b || !b.due) return null;
   const info = dayPlan(RD.pagesLeft(b), b.due, dk, { progress: RD.pagesOn(b, dk), today });
   if (info) info.delta = scheduleDelta(b.dueBase, b.due, RD.pagesLeft(b), today);
@@ -10777,9 +11124,11 @@ function creedPaceInfo(id, dk = todayKey(), today = todayKey()) {
 // `goto` tells the planner UI which screen to open when the row is tapped.
 function paceNudges(dk, today = todayKey()) {
   const out = [];
-  RD.books().filter(b => b.status === 'reading' && b.due).forEach(b => {
+  RD.books().forEach(b => {
+    const held = BP.bpHolder(b.id);
+    if (!held && !(b.status === 'reading' && b.due)) return;
     const info = readPaceInfo(b, dk, today);
-    if (info) out.push({ kind: 'pace', id: 'pace-rd-' + b.id, domain: 'Reading', title: b.title, unit: 'pages', info, readonly: true, goto: { t: 'book', id: b.id } });
+    if (info) out.push({ kind: 'pace', id: 'pace-rd-' + b.id, domain: held ? held.name : 'Reading', title: b.title, unit: 'pages', info, readonly: true, goto: held ? { t: 'bookplan', id: held.id } : { t: 'book', id: b.id } });
   });
   // ⚑ 26 NOV: NO MEMORIZE ROWS ON THE PLAN. Scripture memorization is driven by the Road's weekly plan
   // and shown under Up next → Memorizing; a second row here ("Hebrews · Memorize · 7 verses/day · 44 days
@@ -13488,6 +13837,7 @@ const VIS = {setVisionKey,visionKey,visionReady,visionScanToc};
 
 
 
+
 load();
 SC.ensureKeys();
 
@@ -13495,7 +13845,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261229-1113'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1113';
+const BUILD_ID = '20261229-1144'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1144';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -14709,6 +15059,7 @@ function navPace(g) {
   else if (g.t === 'creed') { const d = CR.getDoc(g.id); if (d) render(() => creedDocScreen(d)); }
   else if (g.t === 'mem') { const b = allBooks.find(x => x.name === g.book); if (b) render(() => g.ch == null ? bookScreen(b) : chapterScreen(b, g.ch - 1)); }
   else if (g.t === 'readingHome') render(readingHome);
+  else if (g.t === 'bookplan') { bkShown = g.id; render(bookPlansScreen); }
   else if (g.t === 'memHome') render(scriptureHome);
   else if (g.t === 'creedsHome') render(creedsHome);
   else if (g.t === 'plans') render(plansScreen);
@@ -15016,7 +15367,9 @@ function renderDayChecklist(container, dk, { showPathways = false, hasUpNext = f
   // ⚑ R7 (11 Dec) — a book with a finish-by date is shown in Up next on today's Plan now, so its pace
   // row is left out of the checklist underneath it; one book, one row.
   const items = PL.itemsForDate(dk).filter(e => !hidden(e.kind, e.id, itemTitle(e), entryIconKey(e)))
-    .filter(e => !(hasUpNext && e.kind === 'pace' && String(e.id).startsWith('pace-rd-')));
+    .filter(e => !(hasUpNext && e.kind === 'pace' && String(e.id).startsWith('pace-rd-')))
+    // ⚑ 29 Dec, his ruling: Bible and book reading together, under one Reading heading. What is still to read is there
+    .filter(e => !(hasUpNext && e.kind === 'rplan' && !e.done));
 
   // reviews due (Phase 11 cadence layer) — a module/book whose cycle is due; tap to review it
   // ⚑⚑ `r.id`, NOT `r.key` — AND THE FIRST DRAFT USED `r.key`, WHICH IS undefined ON MOST OF THESE
@@ -19174,6 +19527,12 @@ function readingHome() {
   research.querySelector('.list-item').onclick = () => render(researchScreen);
   wrap.append(research);
 
+  const bkRow = h(`<div class="list-item"><div class="grow">
+    <div class="title" style="font-size:var(--fs-body)">Reading plans</div>
+    <div class="sub">${BP.bpPlans().length ? esc(BP.bpPlans().map(p => p.name).join(' · ')) : 'Choose books, a pace and goals.'}</div></div><span class="chev">›</span></div>`);
+  bkRow.querySelector('.list-item').onclick = () => render(bookPlansScreen);
+  wrap.append(bkRow);
+
   // Phase 10.3 — read history. Sits beside Research as the library-level stats door.
   const hist = RD.finishedBooks();
   const histRow = h(`<div class="list-item" style="margin-bottom:12px"><div class="grow">
@@ -19340,8 +19699,13 @@ function openSheet(title, build) {
   return close;
 }
 
+// ‹ Back from a book: the plan it was opened from, else the library list
+function bookBack() {
+  const i = stack.indexOf(bookPlansScreen);
+  if (i >= 0) { stack.length = i + 1; rerender(); } else if (activeTab === 'road') switchTab('road'); else readingHome();
+}
 function bookDetail(b) {
-  setHeader(b.title, { back: readingHome });
+  setHeader(b.title, { back: bookBack });
   const wrap = document.createElement('div');
   const est = RD.estimate(b);
   const curCh = RD.currentChapter(b);
@@ -19353,8 +19717,9 @@ function bookDetail(b) {
         <div class="grow"><div class="big">${RD.pct(b)}%</div>
         <div class="muted">${esc(b.author || '')}${b.pages ? (b.author ? ' · ' : '') + 'p. ' + (b.currentPage || 0) + ' of ' + b.pages : ''}</div>
         ${curCh ? `<div class="muted" style="font-size:var(--fs-meta);color:var(--accent);font-weight:600">${ICO_BOOK()}Ch. ${curCh.n}${curCh.title ? ' — ' + esc(curCh.title) : ''}</div>` : ''}
-        ${est ? `<div class="muted" style="font-size:var(--fs-meta)">~${est.pace.toFixed(0)} pages/day · ~${est.days} days left · done ${est.finish.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>` : ''}
-        ${(() => { const pi = TG.readPaceInfo(b); return pi ? `<div style="font-size:var(--fs-meta);font-weight:600;${pi.overdue ? 'color:var(--danger)' : 'color:var(--accent)'}">${ICO_PACE()}${pi.overdue ? 'Overdue — ' + pi.remaining + ' pages left, due now' : pi.perDay + ' pages/day to finish by ' + shortDate(b.due)}</div>` : ''; })()}</div>
+        ${est && !BP.bpHolder(b.id) ? `<div class="muted" style="font-size:var(--fs-meta)">~${est.pace.toFixed(0)} pages/day · ~${est.days} days left · done ${est.finish.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>` : ''}
+        ${(() => { const pi = TG.readPaceInfo(b); return pi ? `<div style="font-size:var(--fs-meta);font-weight:600;${pi.overdue ? 'color:var(--danger)' : 'color:var(--accent)'}">${ICO_PACE()}${pi.overdue ? 'Overdue — ' + pi.remaining + ' pages left, due now' : pi.plan ? pi.perDay + ' pages today' + (pi.done ? ' ✓' : '') : pi.perDay + ' pages/day to finish by ' + shortDate(b.due)}</div>` : ''; })()}
+        ${(() => { const e = BP.bpEnds(b); return e ? `<div class="muted" style="font-size:var(--fs-meta)">In “${esc(e.plan.name)}”${e.end ? ', finishes ' + shortDate(e.end) : ''}${b.due ? ' · due ' + shortDate(b.due) : ''}</div>` : ''; })()}</div>
         <div style="text-align:right"><span class="badge" style="background:var(--accent-fill)">${{ library: 'Library', upnext: 'Up Next', reading: 'Reading', finished: 'Finished' }[b.status]}</span></div>
       </div>
       <div class="progressbar" style="margin-top:8px"><div style="width:${RD.pct(b)}%"></div></div>
@@ -19434,7 +19799,7 @@ function bookDueSheet(b) {
   openSheet('Finish by', (body, close) => {
     body.append(dueControl({
       label: 'Finish by',
-      hint: 'Set a date for a self-adjusting daily page pace — shows here and in Today, Week & Month.',
+      hint: BP.bpHolder(b.id) ? 'This book is in a plan, which sets its pages. A date here is a limit the plan warns you about.' : 'Set a date for a self-adjusting daily page pace — shows here and in Today, Week & Month.',
       value: b.due, unit: 'pages', info: TG.readPaceInfo(b),
       onSet: v => { RD.setBookDue(b, v); toast(v ? 'Target set' : 'Target cleared'); close(); rerender(); }
     }));
@@ -20331,6 +20696,373 @@ function voBuild(p) {
         body.append(el);
       });
     });
+    results();
+  }
+  draw();
+}
+
+// ---------- Books: reading plans for his library (29 Dec 2026) ----------
+// Design: claude/strive-book-plans-design-2026-12-29.md. The arithmetic is js/bookplans.js; the look is the
+// Bible plans' own (.vo-*). ⚑ Pages are only ever written through RD.logPlanned, into the book's own log.
+let bkShown = null, bkAll = false;   // the plan on screen, and whether its finished books are listed
+const bkPages = (a, z) => (a >= z ? 'page ' + z : 'pages ' + a + '–' + z);
+const bkCount = (n, one, many = one + 's') => n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many);
+const bkPill = (on, attr, label, cls = '') => `<button class="pill ${cls} ${on ? 'on' : ''}" aria-pressed="${!!on}" ${attr}>${label}</button>`;
+function bkLog(b, page) {
+  RD.logPlanned(b, page);
+  toast(b.status === 'finished' ? 'Finished: ' + b.title : 'Read to page ' + b.currentPage);
+}
+function bookPlansScreen() {
+  setHeader('Book Reading', { back: stack.length > 1 ? goBack : false });
+  main().append(bkBody());
+}
+function bkBody() {
+  const plans = BP.bpPlans(), wrap = document.createElement('div');
+  wrap.className = 'vo';
+  if (!plans.length) { bkStart(wrap); return wrap; }
+  const p = plans.find(x => x.id === bkShown) || plans[plans.length - 1], today = todayKey();
+  bkShown = p.id;
+  if (plans.length > 1) {
+    const tabs = h(`<div class="vo-tabs" role="group" aria-label="Book plans">${plans.map(x => `<button data-id="${esc(x.id)}" class="${x === p ? 'on' : ''}" aria-pressed="${x === p}">${esc(x.name)}</button>`).join('')}</div>`).firstElementChild;
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => { bkShown = b.dataset.id; bkAll = false; rerender(); });
+    wrap.append(tabs);
+    setTimeout(() => { const on = tabs.querySelector('.on'); if (on && on.offsetLeft != null) tabs.scrollLeft = Math.max(0, on.offsetLeft - tabs.offsetLeft - 60); }, 0);
+  }
+  const st = BP.bpStats(p), pr = BP.bpProject(p), done = BP.bpDone(p), stand = done ? 0 : BP.bpStanding(p);
+  const line = done ? 'Every book read' : pr.all ? 'Finishes ' + voDate(pr.all) : 'No book to read yet';
+  wrap.append(h(`<div class="vo-head"><h2 class="vo-title">${esc(p.name)}</h2>${VO_RULE}
+      <div class="vo-line">${esc(line)}${stand ? `, <span class="${stand < 0 ? 'behind' : 'ahead'}">${bkCount(Math.abs(stand), 'page')} ${stand < 0 ? 'behind' : 'ahead'}</span>` : ''}</div></div>
+    <div class="vo-nums"><div><b>${st.week.toLocaleString('en-US')}</b><span>pages this week</span></div><div><b>${st.read.toLocaleString('en-US')}</b><span>of ${bkCount(st.total, 'page')}</span></div><div><b>${st.books}</b><span>of ${bkCount(st.of, 'book')}</span></div></div>`));
+  if (!done) wrap.append(bkTodayEl(p, pr, today));
+  wrap.append(bkGoalsEl());
+  wrap.append(bkShelfEl(p, pr, today));
+  const foot = h(`<div class="vo-foot"><span class="vo-key"><i class="wk"></i>this week<i></i>before</span><span class="grow"></span><button class="vo-link" data-a="adjust">Adjust</button><button class="vo-link" data-a="new">New plan</button></div>`).firstElementChild;
+  foot.querySelector('[data-a=adjust]').onclick = () => render(() => bkBuild(p));
+  foot.querySelector('[data-a=new]').onclick = () => render(() => bkBuild(null));
+  wrap.append(foot);
+  return wrap;
+}
+// no plan yet: his ruling, "finish what I've started" in one tap
+function bkStart(wrap) {
+  const list = BP.bpStarted();
+  if (!list.length) {
+    wrap.append(h(`<div class="vo-head"><h2 class="vo-title">Book Reading</h2>${VO_RULE}<div class="vo-line">Choose your books and how fast.</div></div><button class="vo-begin" data-a="new">New plan</button>`));
+    wrap.querySelector('[data-a=new]').onclick = () => render(() => bkBuild(null));
+    wrap.append(bkGoalsEl());
+    return;
+  }
+  let rate = 20;
+  const left = list.reduce((a, b) => a + BP.bpLeft(b), 0);
+  wrap.classList.add('vo-build');
+  wrap.append(h(`<div class="vo-head"><h2 class="vo-title">Finish what I’ve started</h2>${VO_RULE}<div class="vo-line">${bkCount(list.length, 'open book')}, ${bkCount(left, 'page')} left</div></div>
+    <label class="vo-span" style="padding-top:22px"><input type="number" inputmode="numeric" min="1" data-a="rate" value="20"> pages a day</label>
+    <div class="vo-line3 vo-quick">${[10, 15, 20, 30, 40].map(v => bkPill(v === rate, `data-n="${v}"`, v)).join('')}</div>
+    <div class="vo-end"><div class="vo-fin"></div><div class="vo-finsub">Starting today, the shortest books first</div></div>
+    <button class="vo-begin" data-a="go">Begin</button>
+    <div class="vo-foot"><button class="vo-link" data-a="new">Choose the books myself</button></div>`));
+  const track = () => BP.bpStartedTrack({ pages: rate }), inp = wrap.querySelector('[data-a=rate]');
+  const show = () => {
+    wrap.querySelector('.vo-fin').textContent = 'Finishes ' + voDate(BP.bpProject(BP.bpDraft('', [track()], todayKey())).all);
+    wrap.querySelectorAll('[data-n]').forEach(b => { const on = Number(b.dataset.n) === rate; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  };
+  const set = v => { rate = Math.max(1, Math.min(999, Math.floor(Number(v)) || 1)); show(); };
+  inp.onfocus = () => inp.select && inp.select();
+  inp.oninput = () => set(inp.value);
+  inp.onblur = () => { inp.value = String(rate); };
+  wrap.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { set(b.dataset.n); inp.value = b.dataset.n; });
+  wrap.querySelector('[data-a=go]').onclick = () => { bkShown = BP.bpCreate('', [track()], todayKey()).id; toast('Plan started'); rerender(); };
+  wrap.querySelector('[data-a=new]').onclick = () => render(() => bkBuild(null));
+  show();
+  wrap.append(bkGoalsEl());
+}
+function bkTodayEl(p, pr, today) {
+  const box = document.createElement('div'), rows = BP.bpToday(p, today), many = p.tracks.length > 1;
+  box.className = 'vo-today';
+  if (!rows.length) {
+    const next = Object.keys(pr.days).filter(k => k > today).sort()[0];
+    box.append(h(`<div class="vo-rest">${next ? 'Nothing to read today. Next: ' + voDate(next) + '.' : 'Nothing to read. Adjust the plan to add a book.'}</div>`));
+  }
+  rows.forEach(r => {
+    const b = r.b, el = h(`<div class="vo-row">
+        <div class="vo-rowtop">${r.done ? '<span class="vo-circle bk-done"><span></span></span>' : '<button class="vo-circle"><span></span></button>'}<button class="vo-pass bk-pass"><span class="bk-title"></span><span class="bk-sub"></span></button>
+          ${many ? `<span class="vo-note bk-note">${esc(BP.bpTrackName(r.t))}</span>` : ''}${r.read ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
+        ${r.done ? '' : `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${b.pages}" step="1" aria-label="The page you reached in ${esc(b.title)}"></div>
+        <div class="vo-under"><span>${r.now} of ${b.pages} read</span><i>slide to where you stopped</i></div>`}
+      </div>`).firstElementChild;
+    let to = r.to;
+    const segs = BP.bpSegs(b, today), hand = { n: segs.reduce((a, s) => a + s.n, 0), read: segs.reduce((a, s) => a + s.read, 0), old: segs.reduce((a, s) => a + s.old, 0) };
+    const draw = () => {
+      el.querySelector('.bk-title').textContent = b.title;
+      const ch = BP.bpChapterAt(b, r.done ? r.now : r.now + 1);
+      el.querySelector('.bk-sub').innerHTML = `<b>${r.done ? 'read ' + (r.now > r.at ? bkPages(r.at + 1, r.now).replace(/^pages? /, '') : '') : bkPages(r.now + 1, to)}</b>${!r.done && today < p.from ? ', starts ' + esc(voDate(p.from)) : ''}${ch ? ', ' + esc(ch) : ''}`;
+      if (r.done) return;
+      el.querySelector('.vo-circle').setAttribute('aria-label', 'Mark ' + b.title + ', ' + bkPages(r.now + 1, to) + ', read');
+      el.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { h: 34, cuts: false, pick: Math.max(1, Math.round(to / 2) - hand.read) });
+    };
+    draw();
+    el.querySelector('.bk-pass').onclick = () => render(() => bookDetail(b));
+    const un = el.querySelector('[data-a=undo]');
+    if (un) un.onclick = () => { if (!RD.undoLogToday(b)) toast('That page was not logged today'); rerender(); };
+    if (!r.done) {
+      const s = el.querySelector('input');
+      s.value = String(to);
+      s.oninput = () => { to = Math.max(r.now + 1, Number(s.value)); draw(); };
+      s.onchange = () => { s.value = String(to); };
+      el.querySelector('.vo-circle').onclick = () => { bkLog(b, to); rerender(); };
+    }
+    box.append(el);
+  });
+  return box;
+}
+const bkMonths = t => (t.when && t.when.length && t.when.length < 12 ? t.when.map(m => BP.bpMonthName(m).slice(0, 3)).join(', ') : '');
+function bkShelfEl(p, pr, today) {
+  const el = document.createElement('div'), many = p.tracks.length > 1, live = new Set(BP.bpToday(p, today).map(r => r.b.id));
+  el.className = 'vo-shelf';
+  if (!many) el.append(h('<h3 class="vo-label">The books</h3>'));
+  let hid = 0;
+  p.tracks.forEach((t, k) => {
+    const bs = BP.bpBooks(t);
+    if (many) el.append(h(`<h3 class="vo-label vo-group">${esc(BP.bpTrackName(t))}</h3><div class="bk-tnote">${[bkMonths(t), !bs.length ? 'no book yet' : pr.tracks[k] ? bkCount(t.rate, 'page') + ' a day, to ' + voDate(pr.tracks[k]) : 'finished'].filter(Boolean).map(esc).join(' · ')}</div>`));
+    if (!bs.length) { const add = h(`<button class="vo-link bk-add">Add a book</button>`).firstElementChild; add.onclick = () => render(() => bkBuild(p, k)); el.append(add); }
+    bs.forEach(b => {
+      const over = BP.bpLeft(b) === 0;
+      if (over && !bkAll) { hid++; return; }
+      const now = b.currentPage || 0, full = live.has(b.id) || over, end = pr.ends[b.id], lateBy = b.due && !over && (end > b.due || b.due < today);
+      const row = h(`<div class="vo-vol"><button class="vo-volbtn"><span class="vo-volhead"><span class="vo-name bk-one">${esc(b.title)}</span>${b.due && !over ? `<i class="${lateBy ? 'bk-late' : ''}">due ${esc(shortDate(b.due))}</i>` : ''}<span class="vo-dots"></span><span class="vo-count${now ? ' on' : ''}">${over ? 'read' : now ? now + ' of ' + b.pages : b.pages + ' pages'}</span></span>
+        <span class="vo-band${full ? '' : ' slim'}">${VO.voStrip(BP.bpSegs(b, today), { h: 30 })}</span></button></div>`).firstElementChild;
+      row.querySelector('button').onclick = () => render(() => bookDetail(b));
+      el.append(row);
+    });
+  });
+  const fin = p.tracks.flatMap(BP.bpBooks).filter(b => BP.bpLeft(b) === 0).length;
+  if (fin) {
+    const tg = h(`<button class="vo-link bk-add">${bkAll ? 'Hide' : 'Show'} ${fin === 1 ? 'the finished book' : 'the ' + fin + ' finished books'}</button>`).firstElementChild;
+    tg.onclick = () => { bkAll = !bkAll; rerender(); };
+    el.append(tg);
+  }
+  return el;
+}
+// ---- goals ----
+const bkStand = i => (i.done ? '<span class="ahead">reached</span>' : i.soon ? 'not started' : i.over ? '<span class="behind">ended</span>' : i.diff ? `<span class="${i.diff < 0 ? 'behind' : 'ahead'}">${Math.abs(i.diff).toLocaleString('en-US')} ${i.diff < 0 ? 'behind' : 'ahead'}</span>` : 'on pace');
+function bkGoalsEl() {
+  const live = BP.bpGoals().filter(g => g.to >= todayKey()), g = live[0], el = document.createElement('div');
+  el.className = 'bk-goals';
+  if (g) {
+    const i = BP.bpGoalInfo(g);
+    el.append(h(`<div class="bk-ghead"><h3 class="vo-label">Goals</h3><button class="vo-link">All goals</button></div>
+      <div class="vo-volhead"><span class="vo-name bk-one">${esc(BP.bpGoalName(g))}</span><span class="vo-dots"></span><span class="vo-count on">${i.have.toLocaleString('en-US')} read, ${bkStand(i)}</span></div>
+      <div class="bk-bar"><div style="width:${i.pct.toFixed(1)}%"></div></div>`));
+  } else el.append(h(`<div class="bk-ghead"><h3 class="vo-label">Goals</h3><button class="vo-link">Set a goal</button></div>`));
+  el.querySelector('.vo-link').onclick = () => render(bkGoalsScreen);
+  return el;
+}
+const bkGoalForm = { unit: 'books', amount: 24, span: null, to: '', category: null };
+function bkGoalsScreen() {
+  setHeader('Reading Goals', { step: true, back: goBack });
+  const wrap = document.createElement('div'), today = todayKey(), y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)) - 1, f = bkGoalForm;
+  wrap.className = 'vo vo-build';
+  main().append(wrap);
+  const mon = (yy, mm) => { const a = yy + Math.floor(mm / 12), b = mm % 12, from = a + '-' + String(b + 1).padStart(2, '0') + '-01'; return { from, to: addDaysKey(b === 11 ? (a + 1) + '-01-01' : a + '-' + String(b + 2).padStart(2, '0') + '-01', -1), label: BP.bpMonthName(b) }; };
+  const yr = v => ({ from: v + '-01-01', to: v + '-12-31', label: String(v) });
+  const spans = { m0: mon(y, m), m1: mon(y, m + 1), y0: yr(y), y1: yr(y + 1), date: { from: today, to: f.to, label: 'By a date' } };
+  if (!f.span) f.span = m === 11 ? 'y1' : 'y0';
+  const goals = BP.bpGoals(), cats = [...new Set(RD.books().flatMap(b => RD.bookCategories(b)))].sort();
+  wrap.innerHTML = `<div class="vo-head"><h2 class="vo-title">Goals</h2>${VO_RULE}<div class="vo-line">Every book and page counts, in a plan or not</div></div>
+    <div class="vo-today bk-glist">${goals.map(g => { const i = BP.bpGoalInfo(g); return `<div class="bk-goal"><div class="vo-volhead"><span class="vo-name bk-one">${esc(BP.bpGoalName(g))}</span><span class="vo-dots"></span><span class="vo-count on">${i.have.toLocaleString('en-US')} of ${g.amount.toLocaleString('en-US')}</span></div>
+      <div class="bk-bar"><div style="width:${i.pct.toFixed(1)}%"></div>${i.soon || i.over ? '' : `<i style="left:${i.now.toFixed(1)}%"></i>`}</div>
+      <div class="bk-gfoot"><span>${bkStand(i)}</span><button class="vo-link" data-del="${esc(g.id)}" aria-label="Remove ${esc(BP.bpGoalName(g))}">Remove</button></div></div>`; }).join('')}</div>
+    ${goals.length ? '<div class="vo-how">The small upright line is where today falls.</div>' : ''}
+    <h3 class="vo-label">New goal</h3>
+    <label class="vo-span"><input type="number" inputmode="numeric" min="1" data-a="n" value="${f.amount}" style="width:96px"> ${f.unit}</label>
+    <div class="vo-line3">${bkPill(f.unit === 'books', 'data-u="books"', 'Books')}${bkPill(f.unit === 'pages', 'data-u="pages"', 'Pages')}</div>
+    <div class="vo-line3">${Object.entries(spans).map(([k, v]) => bkPill(f.span === k, `data-s="${k}"`, v.label)).join('')}</div>
+    ${f.span === 'date' ? `<div class="vo-line3"><input type="date" data-a="to" aria-label="Finish by" value="${esc(f.to)}" min="${today}"></div>` : ''}
+    <div class="bk-scroll">${bkPill(!f.category, 'data-c=""', 'All reading')}${cats.map(c => bkPill(f.category === c, `data-c="${esc(c)}"`, esc(c))).join('')}</div>
+    <div class="vo-end"><div class="vo-fin"></div><div class="vo-finsub"></div></div>
+    <button class="vo-begin" data-a="add">Set this goal</button>`;
+  const on = (sel, fn) => wrap.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(b); rerender(); });
+  const make = () => ({ unit: f.unit, amount: f.amount, from: spans[f.span].from, to: f.span === 'date' ? f.to : spans[f.span].to, category: f.category });
+  const show = () => {
+    const g = make(), good = !!g.to && g.to >= today, btn = wrap.querySelector('[data-a=add]');
+    btn.style.display = good ? '' : 'none';
+    wrap.querySelector('.vo-fin').textContent = good ? BP.bpGoalName(g) : 'Choose a date';
+    if (!good) { wrap.querySelector('.vo-finsub').textContent = ''; return; }
+    const days = Math.max(1, diffDaysKeys(g.from > today ? g.from : today, g.to) + 1), left = Math.max(0, g.amount - BP.bpGoalInfo(g).have), each = days / Math.max(1, left);
+    wrap.querySelector('.vo-finsub').textContent = !left ? 'Already reached' : g.unit === 'pages' ? 'About ' + bkCount(Math.ceil(left / days), 'page') + ' a day' : each >= 1.5 ? 'About a book every ' + Math.round(each) + ' days' : 'About ' + bkCount(Math.max(1, Math.round(left / days)), 'book') + ' a day';
+  };
+  const n = wrap.querySelector('[data-a=n]');
+  n.onfocus = () => n.select && n.select();
+  n.oninput = () => { f.amount = Math.max(1, Math.min(99999, Math.floor(Number(n.value)) || 1)); show(); };
+  on('[data-u]', b => { if (f.unit !== b.dataset.u) { f.unit = b.dataset.u; f.amount = f.unit === 'books' ? 24 : 600; } });
+  on('[data-s]', b => { f.span = b.dataset.s; });
+  on('[data-c]', b => { f.category = b.dataset.c || null; });
+  const to = wrap.querySelector('[data-a=to]');
+  if (to) to.onchange = () => { f.to = to.value; rerender(); };
+  wrap.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const g = goals.find(x => x.id === b.dataset.del); confirmSheet('Remove “' + BP.bpGoalName(g) + '”?', {}, () => { BP.bpRemoveGoal(g.id); rerender(); }); });
+  wrap.querySelector('[data-a=add]').onclick = () => { BP.bpAddGoal(make()); toast('Goal set'); rerender(); };
+  show();
+}
+// ---- making or adjusting a plan ----
+// ⚑ TRACKS: each has its own books, pace, days and months. One track shows no track heading at all, so a simple
+// plan stays simple. Taps redraw; typing only refreshes the results, so a field keeps its focus.
+function bkBuild(p, openAt = 0) {
+  setHeader(p ? 'Adjust plan' : 'New plan', { step: true, back: goBack });
+  holdScreen();
+  const wrap = document.createElement('div'), today = todayKey();
+  wrap.className = 'vo vo-build';
+  main().append(wrap);
+  let tracks = p ? JSON.parse(JSON.stringify(p.tracks)) : [BP.bpStarted().length ? BP.bpStartedTrack({ pages: 20 }) : BP.bpTrack({})], cur = openAt, start = p ? p.start || p.from : today, preset = BP.bpStarted().length ? 'started' : 'own';
+  let name = p && p.name !== BP.bpAutoName(p.tracks) ? p.name : '', topic = p || preset === 'own' ? 'All' : 'Started';
+  const dues = {};
+  RD.books().forEach(b => { if (b.due) dues[b.id] = b.due; });
+  const trial = () => (p ? BP.bpSettle({ ...JSON.parse(JSON.stringify(p)), tracks: JSON.parse(JSON.stringify(tracks)), start }) : BP.bpDraft(name, tracks, start));
+  const allBooksOf = () => tracks.flatMap(BP.bpBooks);
+  function results() {
+    const t = trial(), pr = BP.bpProject(t), late = BP.bpLate(t, today, dues), left = allBooksOf().reduce((a, b) => a + BP.bpLeft(b), 0);
+    let bad = '';
+    t.tracks.forEach((x, k) => {
+      const bs = BP.bpBooks(x).filter(b => BP.bpLeft(b) > 0), none = bs.length && !x.rate;
+      if (none && !bad) bad = (tracks.length > 1 ? BP.bpTrackName(x) + ': no' : 'No') + ' reading day falls in that time';
+      const by = wrap.querySelector(`[data-tby="${k}"]`);
+      if (by) by.textContent = !BP.bpBooks(x).length ? 'no book yet' : pr.tracks[k] ? bkCount(x.rate, 'page') + ' a day, to ' + shortDate(pr.tracks[k]) : '';
+      if (k !== cur) return;
+      const share = x.rate && bs.length ? x.rate / Math.min(Math.max(1, x.at), bs.length) : 9;
+      const w = wrap.querySelector('[data-a=thin]');
+      w.textContent = none ? 'No reading day falls in that time.' : share < 5 ? 'That is only about ' + bkCount(Math.max(1, Math.floor(share)), 'page') + ' a day in each book.' : '';
+      wrap.querySelector('[data-a=each]').textContent = x.pace !== 'pages' && x.rate ? 'About ' + bkCount(x.rate, 'page') + ' a day' : '';
+      const l = late.find(y => y.k === k);
+      wrap.querySelector('[data-a=late]').textContent = l ? `${l.b.title} finishes ${bkCount(l.days, 'day')} late. ${l.need ? bkCount(l.need, 'page') + ' a day would make it, or move it up.' : 'Move it up, or give it a later date.'}` : '';
+      wrap.querySelectorAll('[data-due]').forEach(d => {
+        const id = d.dataset.due, due = dues[id], end = pr.ends[id];
+        d.textContent = due ? 'due ' + shortDate(due) : end ? 'by ' + shortDate(end) : 'read';
+        d.classList.toggle('bk-late', !!(due && end && end > due));
+      });
+    });
+    const good = left > 0 && !bad && !!pr.all, rates = t.tracks.filter((x, k) => pr.tracks[k]).length;
+    wrap.querySelector('.vo-fin').textContent = !allBooksOf().length ? 'Choose a book to read' : !left ? 'All read' : bad ? 'That is too short' : 'Finishes ' + voDate(pr.all);
+    wrap.querySelector('.vo-finsub').textContent = !allBooksOf().length ? 'Tap any book above' : bad || (!left ? '' : bkCount(allBooksOf().length, 'book') + ', ' + bkCount(left, 'page') + (rates > 1 ? ' in ' + rates + ' tracks' : ''));
+    const go = wrap.querySelector('[data-a=save]');
+    go.disabled = !good; go.style.display = good ? '' : 'none';
+    wrap.querySelector('[data-a=name]').placeholder = allBooksOf().length ? BP.bpAutoName(tracks) : 'Name';
+  }
+  // put a book in the open track, taking it out of any other; one without a page count is asked for it first
+  function pick(b) {
+    const t = tracks[cur];
+    if (t.books.includes(b.id)) { t.books = t.books.filter(x => x !== b.id); draw(); return; }
+    const own = BP.bpHolder(b.id);
+    if (own && (!p || own.id !== p.id)) { toast('It is already in “' + own.name + '”'); return; }
+    const add = () => { tracks.forEach(x => { x.books = x.books.filter(y => y !== b.id); }); t.books.push(b.id); draw(); };
+    if (b.pages > 0) add(); else askPages(b, add);
+  }
+  function askPages(b, then) {
+    openSheet('How many pages?', (body, close) => {
+      body.append(h(`<div class="muted" style="margin:0 2px 10px">${esc(b.title)} has no page count yet.</div><div class="row"><input class="bk-in" data-a="pg" inputmode="numeric" placeholder="Pages" style="flex:1"><button class="pill on" data-a="ok" style="padding:11px 16px">Save</button></div>`));
+      const i = body.querySelector('[data-a=pg]');
+      body.querySelector('[data-a=ok]').onclick = () => { const v = Math.floor(Number(i.value)); if (!(v > 0)) { toast('Enter the number of pages'); return; } b.pages = v; b.updated = Date.now(); save(); close(); then(); };
+      setTimeout(() => i.focus(), 50);
+    });
+  }
+  function addBook() {
+    openSheet('Add a book', (body, close) => {
+      body.append(h(`<div class="bk-form"><input data-a="t" placeholder="Title"><input data-a="au" placeholder="Author"><input data-a="pg" inputmode="numeric" placeholder="Pages"><input data-a="c" placeholder="Topics, separated by commas" value="${esc(tracks[cur].name && BP.BP_THEMES.includes(tracks[cur].name) ? tracks[cur].name : '')}"><button class="btn" data-a="ok">Add to the library and this plan</button></div>`));
+      const v = k => body.querySelector(`[data-a=${k}]`).value.trim();
+      body.querySelector('[data-a=ok]').onclick = () => {
+        if (!v('t')) { toast('Give the book a title'); return; }
+        if (!(Number(v('pg')) > 0)) { toast('Enter the number of pages'); return; }
+        const b = RD.addBook({ title: v('t'), author: v('au'), pages: Math.floor(Number(v('pg'))), categories: parseCatInput(v('c')) });
+        tracks[cur].books.push(b.id); close(); toast('Added'); draw();
+      };
+      setTimeout(() => body.querySelector('[data-a=t]').focus(), 50);
+    });
+  }
+  function dueSheet(b) {
+    openSheet('Due date', (body, close) => {
+      body.append(h(`<div class="muted" style="margin:0 2px 10px">${esc(b.title)}. The plan warns you if it will not make this date.</div><div class="row"><input class="bk-in" type="date" data-a="d" value="${esc(dues[b.id] || '')}" min="${today}" style="flex:1"><button class="pill on" data-a="ok" style="padding:11px 16px">Set</button>${dues[b.id] ? '<button class="pill" data-a="no" style="padding:11px 16px">Clear</button>' : ''}</div>`));
+      body.querySelector('[data-a=ok]').onclick = () => { const v = body.querySelector('[data-a=d]').value; if (!v) { toast('Choose a date'); return; } dues[b.id] = v; close(); results(); };
+      const no = body.querySelector('[data-a=no]');
+      if (no) no.onclick = () => { delete dues[b.id]; close(); results(); };
+    });
+  }
+  function trackHtml(t) {
+    const busy = b => { const o = BP.bpHolder(b.id); return !!(o && (!p || o.id !== p.id)) || tracks.some(x => x !== t && x.books.includes(b.id)); };
+    const free = RD.books().filter(b => BP.bpLeft(b) > 0 || !b.pages && b.status !== 'finished').sort((x, y) => busy(x) - busy(y) || (x.status === 'reading' ? 0 : 1) - (y.status === 'reading' ? 0 : 1) || BP.bpLeft(x) - BP.bpLeft(y));
+    const cats = [...new Set(free.flatMap(b => RD.bookCategories(b)))].sort(), list = free.filter(b => topic === 'All' || (topic === 'Started' ? b.status === 'reading' : RD.hasCategory(b, topic)));
+    const mine = BP.bpBooks(t), sum = mine.reduce((a, b) => a + BP.bpLeft(b), 0), quick = { pages: [5, 10, 20, 30, 40], days: [30, 60, 90, 180, 365], months: [1, 2, 3, 6, 12] }[t.pace];
+    const where = b => { const own = BP.bpHolder(b.id), k = tracks.findIndex(x => x !== t && x.books.includes(b.id)); return k >= 0 ? 'in ' + BP.bpTrackName(tracks[k]) : own && (!p || own.id !== p.id) ? 'in ' + own.name : b.pages ? BP.bpLeft(b) + ' left' : 'no pages set'; };
+    return `${tracks.length > 1 ? `<input class="vo-nameinput bk-tname" data-a="tname" value="${esc(t.name)}" placeholder="${esc(BP.bpAutoTrack(t))}" maxlength="40" aria-label="Track name">` : ''}
+      <h3 class="vo-label">Which books</h3>
+      <div class="bk-scroll">${['Started', 'All', ...cats].map(c => bkPill(topic === c, `data-topic="${esc(c)}"`, c === 'Started' ? 'Books I’ve started' : esc(c))).join('')}</div>
+      <div class="bk-list">${list.map(b => `<button class="bk-book${busy(b) ? ' bk-busy' : ''}" data-book="${esc(b.id)}" aria-pressed="${t.books.includes(b.id)}"><span class="bk-dot${t.books.includes(b.id) ? ' on' : ''}"></span><span class="bk-one">${esc(b.title)}</span><span class="vo-count">${esc(where(b))}</span></button>`).join('') || '<div class="vo-rest">No unfinished books here.</div>'}</div>
+      <div class="bk-ghead"><button class="vo-link bk-left" data-a="addbook">Add a new book</button><b>${mine.length ? bkCount(mine.length, 'book') + ', ' + bkCount(sum, 'page') : ''}</b></div>
+      ${mine.length ? `<div class="bk-ghead bk-gap"><h3 class="vo-label">In this order</h3><i class="vo-how">tap a date to set a due date</i></div>
+      ${mine.map((b, i) => `<div class="bk-ord"><button class="bk-up" data-up="${esc(b.id)}" aria-label="Move ${esc(b.title)} up" ${i ? '' : 'disabled'}><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 13V2.5M3 7L7.5 2.5L12 7"/></svg></button><span class="bk-one">${esc(b.title)}</span><span class="vo-dots"></span><button class="vo-count bk-due" data-due="${esc(b.id)}"></button></div>`).join('')}
+      <div class="vo-how bk-late" data-a="late"></div>` : '<div data-a="late" hidden></div>'}
+      ${mine.length > 1 ? `<div class="vo-picks bk-at"><i>Books at once</i>${[1, 2, 3, 4].map(k => bkPill(t.at === k, `data-at="${k}"`, k, 'vo-num')).join('')}<label>or <input type="number" inputmode="numeric" min="1" data-a="at" aria-label="Books at once" value="${t.at}"></label></div>` : ''}
+      <h3 class="vo-label">At what pace</h3>
+      <div class="vo-line3">${[['pages', 'Pages a day'], ['days', 'In days'], ['months', 'In months'], ['date', 'By a date']].map(([k, l]) => bkPill(t.pace === k, `data-pace="${k}"`, l)).join('')}</div>
+      ${t.pace === 'date' ? `<div class="vo-line3"><input type="date" data-a="end" aria-label="Finish by" value="${esc(t.end || '')}" min="${today}"></div>` : `<label class="vo-span">${t.pace === 'pages' ? '' : 'Finish in '}<input type="number" inputmode="numeric" min="1" data-a="n" value="${t[t.pace]}"> ${t.pace === 'pages' ? 'pages a day' : t.pace}</label>
+      <div class="vo-line3 vo-quick">${quick.map(v => bkPill(Number(t[t.pace]) === v, `data-n="${v}"`, v)).join('')}</div>`}
+      <div class="vo-how bk-mid" data-a="each"></div><div class="vo-how bk-mid bk-late" data-a="thin"></div>
+      <h3 class="vo-label">Reading days</h3>
+      <div class="vo-line3 vo-dow">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => bkPill(t.dow.includes(i), `data-dow="${i}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]}"`, l, 'vo-num')).join('')}</div>
+      <h3 class="vo-label">Months</h3>
+      <div class="bk-months">${bkPill(!t.when.length, 'data-mon="all"', 'Every month', 'bk-wide')}${Array.from({ length: 12 }, (_, i) => bkPill(t.when.includes(i), `data-mon="${i}" aria-label="${BP.bpMonthName(i)}"`, BP.bpMonthName(i).slice(0, 3))).join('')}</div>
+      ${t.when.length ? '<div class="vo-how">An unfinished book waits for the next of these months.</div>' : ''}
+      ${tracks.length > 1 ? '<button class="vo-link vo-del bk-add" data-a="deltrack">Remove this track</button>' : ''}`;
+  }
+  function draw() {
+    cur = Math.min(cur, tracks.length - 1);
+    const kept = ['.bk-list', '.bk-scroll'].map(q => { const e = wrap.querySelector(q); return e ? [q, e.scrollTop, e.scrollLeft] : null; });
+    const many = tracks.length > 1, nx = VO.voMonth(today) + 1, k1 = Math.floor(nx / 12) + '-' + String(nx % 12 + 1).padStart(2, '0') + '-01';
+    wrap.innerHTML = `${p ? '' : `<h3 class="vo-label">Start with</h3><div class="vo-line3">${[['started', 'What I’ve started'], ['themes', 'Monthly themes'], ['own', 'My own']].map(([k, l]) => bkPill(preset === k, `data-preset="${k}"`, l)).join('')}</div>`}
+      ${many ? '<h3 class="vo-label">Tracks</h3>' : ''}
+      <div class="${many ? 'bk-tracks' : ''}">${tracks.map((t, k) => (many ? `<div class="bk-track${k === cur ? ' open' : ''}"><button class="bk-thead" data-open="${k}" aria-expanded="${k === cur}"><span class="vo-name bk-one">${esc(BP.bpTrackName(t))}</span>${bkMonths(t) ? `<i>${esc(bkMonths(t))}</i>` : ''}<span class="vo-dots"></span><span class="vo-count" data-tby="${k}"></span></button>` : '') + (k === cur ? trackHtml(t) : '') + (many ? '</div>' : '')).join('')}</div>
+      <button class="vo-link bk-add" data-a="addtrack">Add ${many ? 'a' : 'another'} track</button>
+      ${many ? '' : '<div class="vo-how">A track has its own books, pace, days and months.</div>'}
+      <h3 class="vo-label">Starting</h3>
+      <div class="vo-line3 vo-start">${bkPill(start === today, `data-start="${today}"`, 'Today')}${bkPill(start === k1, `data-start="${k1}"`, '1 ' + BP.bpMonthName(nx))}<input type="date" data-a="start" aria-label="Start date" value="${esc(start)}"></div>
+      <h3 class="vo-label">Name</h3>
+      <input class="vo-nameinput" data-a="name" value="${esc(name)}" maxlength="40" aria-label="Plan name">
+      <div class="vo-end"><div class="vo-fin"></div><div class="vo-finsub"></div></div>
+      <button class="vo-begin" data-a="save">${p ? 'Save changes' : 'Begin'}</button>
+      ${p ? '<div class="vo-foot"><button class="vo-link vo-del" data-a="del">Delete this plan</button></div>' : ''}`;
+    kept.forEach(k => { const e = k && wrap.querySelector(k[0]); if (e) { e.scrollTop = k[1]; e.scrollLeft = k[2]; } });
+    const t = tracks[cur], one = sel => wrap.querySelector(sel), on = (sel, fn) => wrap.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(b); draw(); });
+    on('[data-preset]', b => {
+      preset = b.dataset.preset; cur = 0;
+      if (preset === 'themes') { tracks = BP.bpThemeTracks(); name = 'Monthly themes'; topic = 'All'; cur = Math.max(0, tracks.findIndex(x => !x.books.length)); }
+      else { tracks = [preset === 'started' ? BP.bpStartedTrack() : BP.bpTrack({})]; name = ''; topic = preset === 'started' ? 'Started' : 'All'; }
+    });
+    on('[data-open]', b => { cur = Number(b.dataset.open); });
+    on('[data-topic]', b => { topic = b.dataset.topic; });
+    wrap.querySelectorAll('[data-book]').forEach(b => b.onclick = () => pick(RD.get(b.dataset.book)));
+    one('[data-a=addbook]').onclick = addBook;
+    on('[data-up]', b => { const a = t.books, i = a.indexOf(b.dataset.up); if (i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]]; });
+    wrap.querySelectorAll('[data-due]').forEach(b => b.onclick = () => dueSheet(RD.get(b.dataset.due)));
+    on('[data-at]', b => { t.at = Number(b.dataset.at); });
+    on('[data-pace]', b => { t.pace = b.dataset.pace; if (t.pace === 'date' && !t.end) t.end = Number(today.slice(5, 7)) === 12 ? (Number(today.slice(0, 4)) + 1) + '-12-31' : today.slice(0, 4) + '-12-31'; });
+    on('[data-n]', b => { t[t.pace] = Number(b.dataset.n); });
+    on('[data-dow]', b => { const i = Number(b.dataset.dow), d = t.dow.includes(i) ? t.dow.filter(x => x !== i) : [...t.dow, i].sort(); if (d.length) t.dow = d; else toast('Keep at least one day'); });
+    on('[data-mon]', b => { if (b.dataset.mon === 'all') { t.when = []; return; } const i = Number(b.dataset.mon), w = t.when.includes(i) ? t.when.filter(x => x !== i) : [...t.when, i].sort((x, y) => x - y); t.when = w.length === 12 ? [] : w; });
+    on('[data-a=addtrack]', () => { tracks.forEach(x => { x.name = x.name || (tracks.length === 1 ? BP.bpAutoTrack(x) : ''); }); tracks.push(BP.bpTrack({ pages: 10, name: '' })); cur = tracks.length - 1; topic = 'All'; });
+    on('[data-start]', b => { start = b.dataset.start; });
+    if (one('[data-a=deltrack]')) one('[data-a=deltrack]').onclick = () => { const go = () => { tracks.splice(cur, 1); cur = 0; draw(); }; if (t.books.length) confirmSheet('Remove “' + BP.bpTrackName(t) + '” from this plan? The books stay in your library.', {}, go); else go(); };
+    const field = (sel, put, max) => { const i = one(sel); if (!i) return; i.onfocus = () => i.select && i.select(); i.oninput = () => { put(Math.max(1, Math.min(max, Math.floor(Number(i.value)) || 1))); results(); }; i.onblur = () => { i.value = String(sel === '[data-a=at]' ? t.at : t[t.pace]); }; };
+    field('[data-a=n]', v => { t[t.pace] = v; wrap.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === v)); }, t.pace === 'pages' ? 999 : t.pace === 'months' ? 120 : 3650);
+    field('[data-a=at]', v => { t.at = v; wrap.querySelectorAll('[data-at]').forEach(b => b.classList.toggle('on', Number(b.dataset.at) === v)); }, 20);
+    const sd = one('[data-a=start]'), ed = one('[data-a=end]');
+    sd.onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test(sd.value)) { start = sd.value; draw(); } };
+    if (ed) ed.onchange = () => { t.end = ed.value; results(); };
+    if (one('[data-a=tname]')) one('[data-a=tname]').oninput = e => { t.name = e.target.value; wrap.querySelector(`[data-open="${cur}"] .vo-name`).textContent = BP.bpTrackName(t); };
+    one('[data-a=name]').oninput = e => { name = e.target.value; };
+    one('[data-a=save]').onclick = () => {
+      allBooksOf().forEach(b => { if ((dues[b.id] || null) !== (b.due || null)) RD.setBookDue(b, dues[b.id] || null); });
+      if (p) { BP.bpAdjust(p, name, tracks, start); toast('Plan updated'); }
+      else { bkShown = BP.bpCreate(name, tracks, start).id; bkAll = false; toast('Plan started'); }
+      goBack();
+    };
+    const del = one('[data-a=del]');
+    if (del) del.onclick = () => confirmSheet('Delete “' + p.name + '”? Your books and the pages you have logged stay.', {}, () => { BP.bpRemove(p.id); bkShown = null; toast('Plan deleted'); goBack(); });
     results();
   }
   draw();
@@ -28855,9 +29587,12 @@ function upNextCard() {
   const t0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
   const rdReading = RD.books().filter(b => b.status === 'reading').sort((x, y) => rdLast(y) - rdLast(x));
   const rdToday = RD.books().some(b => rdLast(b) >= t0);
-  const rdAssigned = rdReading.filter(b => b.due).map(b => ({ b, info: TG.readPaceInfo(b) })).filter(x => x.info && !x.info.done);
-  const rdGeneric = !rdToday && rdReading.length > 0;
-  if (!left.length && !missed.length && !rdGeneric && !rdAssigned.length) return null;
+  // ⚑⚑ 29 DEC, HIS RULING: BIBLE AND BOOK READING SHOW TOGETHER HERE. One row per passage or book due from a
+  // plan, each with its circle; the rows leave as they are read.
+  const rdPlans = upNextReading();
+  const rdAssigned = rdReading.filter(b => b.due && !BP.bpHolder(b.id)).map(b => ({ b, info: TG.readPaceInfo(b) })).filter(x => x.info && !x.info.done);
+  const rdGeneric = !rdToday && rdReading.length > 0 && !rdPlans.some(x => x.b);
+  if (!left.length && !missed.length && !rdGeneric && !rdAssigned.length && !rdPlans.length) return null;
   const claudeToday = IB.inboxLog().filter(x => x.ok && !x.undone && keyForTs(x.at) === todayKey()).length;
   const mins = left.reduce((a, i) => a + i.mins, 0);
   // ⚑ HIS THREE HEADERS (8 Nov): Memorizing · Maturing · Maintaining. A header with nothing left is not drawn.
@@ -28900,7 +29635,12 @@ function upNextCard() {
       <span class="ru-check" aria-hidden="true" style="visibility:hidden"><span></span></span>
       <button class="ru-main" data-a="readgo"><span class="ru-title">${esc(title)}</span><span class="ru-sub">${esc(sub)}</span></button>
     </div>`;
-  const readRows = !rdGeneric && !rdAssigned.length ? '' : `<div class="ru-group">Reading</div>`
+  const planRow = (x, i) => `<div class="ru-row ru-read ru-plan" data-rp="${i}">
+      <button class="ru-check" data-a="rdone" aria-label="Mark ${esc(x.title + (x.b ? ', ' + x.sub : ''))} read"><span></span></button>
+      <button class="ru-main" data-a="rgo"><span class="ru-title">${esc(x.title)}</span><span class="ru-sub">${esc(x.sub)}</span></button>
+    </div>`;
+  const readRows = !rdGeneric && !rdAssigned.length && !rdPlans.length ? '' : `<div class="ru-group">Reading</div>`
+    + rdPlans.map(planRow).join('')
     + rdAssigned.map(({ b, info }) => readRow(b.id, b.title, info.overdue
       ? `${info.left} pages · past its finish-by date`
       : `${info.left} pages today · finish by ${shortDate(b.due)}`)).join('')
@@ -28956,7 +29696,12 @@ function upNextCard() {
     const g = missed[Number(r.dataset.mi)];
     if (g) r.onclick = () => missedDeckBegin(g, r);
   });
-  card.querySelectorAll('.ru-read').forEach(r => {
+  card.querySelectorAll('.ru-plan').forEach(r => {
+    const x = rdPlans[Number(r.dataset.rp)];
+    r.querySelector('[data-a=rdone]').onclick = () => { r.classList.add('ru-done'); x.done(); rerender(); };
+    r.querySelector('[data-a=rgo]').onclick = x.go;
+  });
+  card.querySelectorAll('.ru-read:not(.ru-plan)').forEach(r => {
     const k = r.dataset.rk;
     const b = k === 'any' ? null : rdReading.find(x => x.id === k);
     r.querySelector('[data-a=readgo]').onclick = () => upNextPagesSheet(b, rdReading);
@@ -28965,6 +29710,23 @@ function upNextCard() {
   { const cl = card.querySelector('#ru-claude'); if (cl) cl.onclick = () => claudeLogSheet(); }
   card.querySelector('#ru-road').onclick = () => switchTab('road');
   return card;
+}
+
+// what the reading plans still want today: Bible passages first, then books
+function upNextReading() {
+  const out = [], today = todayKey();
+  RP.planItemsForDate(today).filter(e => !e.done && !e.readonly && !PL.isSkipped(today, PL.rowKey(e.kind, e.id))).forEach(e => {
+    const p = RP.getPlan(e.id), due = VO.voIsPlan(p) ? VO.voToday(p).filter(x => x.due) : [];
+    due.forEach(x => {
+      const chs = VO.voNext(p, x.part, x.n);
+      out.push({ title: VO.voSay(chs), sub: x.part.name, go: () => render(voReader({ p, at: [chs[0][0], chs[0][1]], chs })), done: () => { RP.readSection(p, x.part.id, x.n); toast('Read'); } });
+    });
+    if (!due.length) out.push({ title: e.label, sub: p.name, go: () => { voShown = p.id; render(plansScreen); }, done: () => { RP.completeToday(p); toast('Read'); } });
+  });
+  BP.bpPlans().forEach(p => BP.bpToday(p).filter(r => r.due).forEach(r => out.push({
+    b: r.b, title: r.b.title, sub: bkPages(r.now + 1, r.to), go: () => upNextPagesSheet(r.b, [r.b]), done: () => bkLog(r.b, r.to),
+  })));
+  return out;
 }
 
 // R7 — log pages straight from Up next. Same write as ＋ → Pages (RD.logPage).
@@ -28977,7 +29739,7 @@ function upNextPagesSheet(b0, reading) {
     body.append(chips);
     const where = h(`<div class="muted" style="margin:0 2px 10px"></div>`).firstElementChild;
     body.append(where);
-    const row = h(`<div class="row"><input data-f="pg" inputmode="numeric" placeholder="Page you're on now" style="flex:1"><button class="pill on" data-a="log" style="padding:11px 16px">Log</button></div>`).firstElementChild;
+    const row = h(`<div class="row"><input class="bk-in" data-f="pg" inputmode="numeric" placeholder="Page you're on now" style="flex:1"><button class="pill on" data-a="log" style="padding:11px 16px">Log</button></div>`).firstElementChild;
     body.append(row);
     const other = h(`<button class="plus-linkback" style="margin-top:12px">A book that isn't here ›</button>`).firstElementChild;
     other.onclick = () => { close(); render(readingHome); };
@@ -29606,12 +30368,13 @@ function roadPlanSheet() {
 // ---------- the Road ----------
 let roadView = 'map';   // ⚑ the switch at the top of the Road tab (4 Nov): the map or the circuit
 function roadSwitch() {
-  const row = h(`<div class="pillrow road-switch"><button class="pill ${roadView === 'map' ? 'on' : ''}" data-v="map">Library</button><button class="pill ${roadView === 'circuit' ? 'on' : ''}" data-v="circuit">Circuit</button><button class="pill ${roadView === 'reading' ? 'on' : ''}" data-v="reading">Reading</button></div>`).firstElementChild;
+  const row = h(`<div class="pillrow road-switch"><button class="pill ${roadView === 'map' ? 'on' : ''}" data-v="map">Library</button><button class="pill ${roadView === 'circuit' ? 'on' : ''}" data-v="circuit">Circuit</button><button class="pill ${roadView === 'reading' ? 'on' : ''}" data-v="reading">Bible</button><button class="pill ${roadView === 'books' ? 'on' : ''}" data-v="books">Books</button></div>`).firstElementChild;
   row.querySelectorAll('.pill').forEach(b => b.onclick = () => { if (roadView !== b.dataset.v) { roadView = b.dataset.v; rerender(); } });
   return row;
 }
 function roadScreen() {
-  setHeader(roadView === 'circuit' ? 'The Circuit' : roadView === 'reading' ? 'Scripture Reading' : 'Library', { back: stack.length > 1 });
+  setHeader(roadView === 'circuit' ? 'The Circuit' : roadView === 'reading' ? 'Scripture Reading' : roadView === 'books' ? 'Book Reading' : 'Library', { back: stack.length > 1 });
+  if (roadView === 'books') { main().append(roadSwitch()); main().append(bkBody()); return; }
   if (roadView === 'reading') { main().append(roadSwitch()); main().append(voBody()); return; }
   if (roadView === 'circuit') { main().append(roadSwitch()); circuitBody(); return; }
   main().append(roadSwitch());
