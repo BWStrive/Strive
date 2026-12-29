@@ -1069,7 +1069,21 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-circle { flex: none; width: 44px; height: 44px; margin-left: -9px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .vo-circle span { width: 25px; height: 25px; border-radius: 50%; border: 1.3px solid var(--gold); }
 .vo-circle:active span { background: var(--gold); }
-.vo-pass { flex: 1; min-width: 0; font-size: 25px; line-height: 1.08; }
+.vo .vo-pass { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; font-size: 25px; line-height: 1.08; cursor: pointer; }
+.vo-pass > button { display: block; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.vo-pass .chev, .vo-books .chev { color: var(--gold); }
+.vo-pass .chev { margin-left: 8px; font-size: 21px; }
+.vo-turn { display: flex; align-items: center; justify-content: space-between; }
+.vo-turn .vo-link { width: 44px; padding: 0; font-size: 28px; font-style: normal !important; }
+.vo .vo-place { flex: 1; min-height: 48px; border: 0; background: none; color: var(--text); font-size: 32px; font-weight: 500; line-height: 1.05; text-align: center; cursor: pointer; }
+.vo-reader .vo-rule { margin: 4px auto 14px; }
+.vo-text { max-width: 34em; margin: 0 auto; font-size: 21px; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.vo-text p { margin: 0 0 .7em; }
+.vo-text sup { font-size: 13px; font-weight: 600; line-height: 0; color: var(--gold); margin-right: 3px; }
+.vo-poem { margin: 0 0 .7em; }
+.vo-poem > div { text-indent: -1.1em; }
+.vo-text .vo-rest { border: 0; text-align: center; font-size: var(--fs-body); }
+.vo-esv { text-align: center; font-size: var(--fs-meta); color: var(--text-3); }
 .vo-note { flex: none; max-width: 42%; text-align: right; font-size: var(--fs-meta); color: var(--text-2); }
 .vo-link { min-height: 44px; padding: 0 0 0 16px; border: 0; background: none; font-style: italic !important; color: var(--gold); cursor: pointer; }
 .vo-build > .vo-link { padding-left: 0; }
@@ -1104,9 +1118,9 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-names { position: relative; height: 18px; margin-top: 1px; }
 .vo-names span { position: absolute; font-size: var(--fs-meta); line-height: 18px; font-style: italic; white-space: nowrap; color: var(--text-2); }
 .vo-names .on { color: var(--text); }
-.vo-books { padding: 8px 0 2px 12px; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-body); }
-.vo-books > div { display: flex; align-items: center; gap: 10px; }
-.vo-books > div > span:first-child { flex: none; width: 122px; }
+.vo-books { padding: 4px 0 0 12px; display: flex; flex-direction: column; gap: 0; font-size: var(--fs-body); }
+.vo-books > button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.vo-books > button > span:first-child { flex: none; width: 122px; }
 .vo-mini { flex: 1; height: 13px; }
 .vo-books .vo-count { flex: none; width: 60px; text-align: right; }
 .vo-foot { display: flex; align-items: center; justify-content: center; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
@@ -2382,6 +2396,35 @@ async function esvFetchChapter(book, ch) {
   esvLoadCache()[book + ' ' + ch] = entry;
   esvSaveCache();
   return entry;
+}
+// ⚑ READING IS NOT MEMORIZING, SO ITS TEXT IS NOT KEPT (29 Dec). A year's plan would otherwise put the whole
+// Bible in this phone's storage, past what Crossway allows, and he has ruled that out. A chapter opened to
+// read lives in memory for this sitting only (the last 12), with its paragraphs and lines of poetry kept.
+// Offline, a chapter already cached for memorizing still opens, as plain verses.
+const esvReadMem = new Map();
+async function esvReadChapter(book, ch) {
+  const id = book + ' ' + ch, had = esvReadMem.get(id);
+  if (had) return had;
+  const keep = blocks => { esvReadMem.set(id, blocks); if (esvReadMem.size > 12) esvReadMem.delete(esvReadMem.keys().next().value); return blocks; };
+  const cached = () => { const e = esvChapterCached(book, ch); return e ? [{ lines: [{ in: 0, text: Object.keys(e.verses).map(Number).sort((a, b) => a - b).map(v => '[' + v + '] ' + e.verses[v]).join(' ') }] }] : null; };
+  if (!esvKey()) { const c = cached(); if (c) return c; throw new Error('no-key'); }
+  const params = new URLSearchParams({ q: id, 'include-passage-references': 'false', 'include-footnotes': 'false', 'include-headings': 'false', 'include-short-copyright': 'false', 'indent-paragraphs': '0', 'line-length': '0' });
+  let res;
+  try { res = await fetch('https://api.esv.org/v3/passage/text/?' + params, { headers: { Authorization: 'Token ' + esvKey() } }); }
+  catch (e) { const c = cached(); if (c) return c; throw new Error('network'); }
+  if (res.status === 401 || res.status === 403) throw new Error('bad-key');
+  if (!res.ok) throw new Error('http-' + res.status);
+  const data = await res.json(), blocks = esvBlocks((data.passages && data.passages[0]) || '');
+  if (!blocks.length) throw new Error('empty');
+  return keep(blocks);
+}
+// the text as blocks: a blank line ends one; a block of several lines is poetry, `in` its depth of indent
+function esvBlocks(text) {
+  return String(text).replace(/\r/g, '').split(/\n[ \t\u00a0]*\n/).map(b => {
+    const rows = b.split('\n').filter(l => l.trim()), pad = l => l.match(/^[ \u00a0]*/)[0].length;
+    const low = rows.length ? Math.min(...rows.map(pad)) : 0;
+    return { lines: rows.map(l => ({ in: rows.length > 1 ? Math.min(3, Math.round((pad(l) - low) / 4)) : 0, text: l.trim() })) };
+  }).filter(b => b.lines.length);
 }
 // SM5 — combined practice document across chapters. parts: [{ci, verses}].
 // Sections get sequential n (unique across the doc) plus docId/ci/vn pointing at
@@ -10077,6 +10120,20 @@ function voSay(chs) {
   const nm = (b, a) => (VO_LEN[b] === 1 ? b : (b === 'Psalms' ? 'Psalm' : b) + ' ' + a);
   return chs.map(([b, a, n]) => (n === 1 ? nm(b, a) : b + ' ' + a + '–' + (a + n - 1))).join(', ');
 }
+// what marking `book ch` read would take: every unread chapter of its section up to and including it
+function voThrough(plan, book, ch) {
+  const part = voParts(plan.cfg).find(p => p.books.includes(book));
+  if (!part || ((plan.got && plan.got[book]) || 0) >= ch) return null;
+  const before = part.books.slice(0, part.books.indexOf(book));
+  const n = voCount(before) - voRead(plan.got, before) + ch - ((plan.got && plan.got[book]) || 0);
+  return { part, n, chs: voNext(plan, part, n) };
+}
+const voChapters = b => VO_LEN[b] || 0;
+function voStep(book, ch, d) {   // the chapter before or after, across books; null at either end of the Bible
+  if (ch + d >= 1 && ch + d <= VO_LEN[book]) return [book, ch + d];
+  const b = VO_ORDER[VO_ORDER.indexOf(book) + d];
+  return b ? [b, d > 0 ? 1 : VO_LEN[b]] : null;
+}
 function voMark(plan, id, n, dk = todayKey()) {
   const part = voParts(plan.cfg).find(p => p.id === id), ch = part ? voNext(plan, part, n) : [];
   if (!ch.length) return 0;
@@ -10249,7 +10306,7 @@ function voLabels(v) {
   }).filter(Boolean);
 }
 
-const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voFirstMonth,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voMonth,voMonthName,voNewPlan,voNext,voOpenCfg,voPart,voParts,voProjected,voRota,voSay,voSchedule,voSetCfg,voSetTurn,voSpanDays,voStanding,voStrip,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
+const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voChapters,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voFirstMonth,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voMonth,voMonthName,voNewPlan,voNext,voOpenCfg,voPart,voParts,voProjected,voRota,voSay,voSchedule,voSetCfg,voSetTurn,voSpanDays,voStanding,voStep,voStrip,voThrough,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
 // Strive — Bible reading plans: any scope, canonical order, pace by chapters/day
 // or target date. Missed days roll forward. Multiple plans can run at once.
 
@@ -13438,7 +13495,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261229-1055'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1055';
+const BUILD_ID = '20261229-1113'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1113';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -20044,15 +20101,19 @@ function voTodayEl(p, st) {
   rows.forEach(x => {
     const hand = VO.voInHand(p, x.part), say = n => VO.voSay(VO.voNext(p, x.part, n));
     const row = h(`<div class="vo-row">
-        <div class="vo-rowtop">${x.n ? '<button class="vo-circle"><span></span></button>' : ''}<div class="vo-pass"></div>
+        <div class="vo-rowtop">${x.n ? '<button class="vo-circle"><span></span></button>' : ''}<button class="vo-pass" aria-label="Open the passage"></button>
           <span class="vo-note">${esc(x.done ? x.done + ' read today' : p.from > todayKey() && !st.done ? 'starts ' + voDate(p.from) : !x.due ? 'not due today' : many ? x.part.name : 'today')}</span>${x.done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
         ${x.n && hand ? `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${hand.n}" step="1" aria-label="Where you stopped in ${esc(hand.label)}"></div>
         <div class="vo-under"><span>${esc(hand.label)}, ${hand.n} ${hand.n === 1 ? 'chapter' : 'chapters'}</span><i>slide to where you stopped</i></div>` : ''}
       </div>`).firstElementChild;
     let n = x.n;
     const draw = () => {
-      row.querySelector('.vo-pass').textContent = n ? say(n) : 'Finished';
+      const pass = row.querySelector('.vo-pass');
+      pass.innerHTML = n ? esc(say(n)) + '<span class="chev" aria-hidden="true">›</span>' : 'Finished';
+      pass.disabled = !n;
       if (!n) return;
+      pass.setAttribute('aria-label', 'Read ' + say(n));
+      pass.onclick = () => { const chs = VO.voNext(p, x.part, n); render(voReader({ p, at: [chs[0][0], chs[0][1]], chs })); };
       row.querySelector('.vo-circle').setAttribute('aria-label', 'Mark ' + say(n) + ' read');
       row.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { h: 34, cuts: false, pick: n });
     };
@@ -20072,9 +20133,13 @@ function voTodayEl(p, st) {
 // plans made before 29 Dec, M'Cheyne and the chronological order: the day's portion, all or nothing
 function voOldToday(p, st) {
   const done = RP.isDoneToday(p), ref = RP.portionRef(p);
-  const box = h(`<div class="vo-today">${st.complete ? '<div class="vo-rest">Finished.</div>' : !ref ? '<div class="vo-rest">A day off for this plan.</div>' : `<div class="vo-row"><div class="vo-rowtop">${done ? '' : `<button class="vo-circle" aria-label="Mark ${esc(ref)} read"><span></span></button>`}<div class="vo-pass">${esc(ref)}</div><span class="vo-note">${done ? 'read today' : 'today'}</span>${done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div></div>`}</div>`).firstElementChild;
+  const box = h(`<div class="vo-today">${st.complete ? '<div class="vo-rest">Finished.</div>' : !ref ? '<div class="vo-rest">A day off for this plan.</div>' : `<div class="vo-row"><div class="vo-rowtop">${done ? '' : `<button class="vo-circle" aria-label="Mark ${esc(ref)} read"><span></span></button>`}<div class="vo-pass">${ref.split(' · ').map(r => /\d/.test(r) || VO.voChapters(r) ? `<button data-ref="${esc(r)}">${esc(r)}<span class="chev" aria-hidden="true">›</span></button>` : esc(r)).join('')}</div><span class="vo-note">${done ? 'read today' : 'today'}</span>${done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div></div>`}</div>`).firstElementChild;
   const c = box.querySelector('.vo-circle'), u = box.querySelector('[data-a=undo]');
   if (c) c.onclick = () => { RP.completeToday(p); rerender(); };
+  box.querySelectorAll('[data-ref]').forEach(b => b.onclick = () => {
+    const m = b.dataset.ref.match(/^(.*?)(?: (\d+).*)?$/), bk = m[1] === 'Psalm' ? 'Psalms' : m[1];
+    if (VO.voChapters(bk)) render(voReader({ p, at: [bk, Number(m[2]) || 1], chs: null })); else toast('Could not open ' + b.dataset.ref);
+  });
   if (u) u.onclick = () => { RP.uncompleteToday(p); rerender(); };
   return box;
 }
@@ -20093,16 +20158,67 @@ function voShelfEl(p, mine, got, week) {
           <span class="vo-volhead"><span class="vo-name">${esc(v.name)}</span>${turn >= 0 && parts.length > 1 && v.read < v.n ? `<i>${VO.voTurnMonths(p, i)}</i>` : ''}<span class="vo-dots"></span><span class="vo-count${v.read ? ' on' : ''}">${v.read === v.n ? 'read' : v.read + ' of ' + v.n}</span></span>
           <span class="vo-band${full ? '' : ' slim'}">${VO.voStrip(v.segs, { h: 30 })}</span></button>
         ${labels.length ? `<div class="vo-names">${labels.map(l => `<span style="left:${l.x.toFixed(2)}%" class="${l.on ? 'on' : ''}">${esc(l.t)}</span>`).join('')}</div>` : ''}
-        ${open ? `<div class="vo-books">${v.segs.map(s => `<div><span>${esc(s.label)}</span><span class="vo-mini">${VO.voStrip([s], { h: 13, cuts: false })}</span><span class="vo-count">${s.read === s.n ? 'read' : s.read + ' of ' + s.n}</span></div>`).join('')}</div>` : ''}</div>`;
+        ${open ? `<div class="vo-books">${v.segs.map(s => `<button data-open="${esc(s.book)}" data-ch="${s.from + (s.read < s.n ? s.read : 0)}" aria-label="Read ${esc(s.label)}"><span>${esc(s.label)}</span><span class="vo-mini">${VO.voStrip([s], { h: 13, cuts: false })}</span><span class="vo-count">${s.read === s.n ? 'read' : s.read + ' of ' + s.n}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}</div>`;
     });
   });
   el.className = 'vo-shelf';
   el.innerHTML = html;
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => render(voReader({ p, at: [b.dataset.open, Number(b.dataset.ch)], chs: null })));
   el.querySelectorAll('.vo-volbtn').forEach(b => b.onclick = () => {
     voOpen = voOpen === b.dataset.v ? null : b.dataset.v;
     el.replaceWith(voShelfEl(p, mine, got, week));
   });
   return el;
+}
+// ---------- the Bible, opened from a plan (29 Dec: "I want to be able to click into the Bible") ----------
+// `at` is the chapter on the page; `chs` the passage he opened, so the foot of its last chapter offers to mark
+// it read. ⚑ The place lives in `o`, not the stack: turning chapters never adds a screen, and Back is the plan.
+function voReader(o) { return () => voReaderScreen(o); }
+function voReaderScreen(o) {
+  const [book, ch] = o.at, name = (book === 'Psalms' ? 'Psalm' : book) + (VO.voChapters(book) === 1 ? '' : ' ' + ch);
+  setHeader(name, { step: true, back: goBack });
+  holdScreen();   // a sync must not redraw the page he is reading
+  const go = at => { o.at = at; rerender(); main().scrollTop = 0; };
+  const prev = VO.voStep(book, ch, -1), next = VO.voStep(book, ch, 1), nm = ([b, c]) => (b === 'Psalms' ? 'Psalm' : b) + (VO.voChapters(b) === 1 ? '' : ' ' + c);
+  const wrap = h(`<div class="vo vo-reader">
+      <div class="vo-turn"><button class="vo-link" data-a="prev" aria-label="Previous chapter" ${prev ? '' : 'style="visibility:hidden"'}>‹</button>
+        <button class="vo-place" data-a="pick" aria-label="${esc(name)}, choose a chapter">${esc(name)}</button>
+        <button class="vo-link" data-a="next" aria-label="Next chapter" ${next ? '' : 'style="visibility:hidden"'}>›</button></div>
+      ${VO_RULE}<div class="vo-text"><div class="vo-rest">Opening…</div></div><div class="vo-readfoot"></div></div>`).firstElementChild;
+  main().append(wrap);
+  wrap.querySelector('[data-a=prev]').onclick = () => go(prev);
+  wrap.querySelector('[data-a=next]').onclick = () => go(next);
+  wrap.querySelector('[data-a=pick]').onclick = () => openSheet(book, (body, close) => {
+    const got = o.p && o.p.got ? o.p.got[book] || 0 : 0;
+    const g = h(`<div class="vo vo-build vo-bookgrid">${Array.from({ length: VO.voChapters(book) }, (_, i) => `<button class="pill ${i + 1 === ch ? 'on' : ''}" data-c="${i + 1}" ${i < got ? 'style="color:var(--gold)"' : ''}>${i + 1}</button>`).join('')}</div>`).firstElementChild;
+    g.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { close(); go([book, Number(b.dataset.c)]); });
+    body.append(g);
+  });
+  // the foot: on through the passage, then one tap marks it
+  const foot = wrap.querySelector('.vo-readfoot'), mine = VO.voIsPlan(o.p), inP = (o.chs || []).some(([b, a, n]) => b === book && ch >= a && ch < a + n);
+  const last = o.chs && o.chs[o.chs.length - 1], more = inP && !(last[0] === book && ch === last[1] + last[2] - 1), thru = mine ? VO.voThrough(o.p, book, ch) : null;
+  const can = thru && (inP || thru.chs.length === 1), mark = can ? 'Mark ' + VO.voSay(thru.chs) + ' read' : '';
+  foot.innerHTML = `${more ? `<button class="vo-begin" data-a="on">${esc(nm(next))}</button>` : can ? `<button class="vo-begin" data-a="mark">${esc(mark)}</button>` : ''}
+    <div class="vo-foot">${more && can ? `<button class="vo-link" data-a="mark">Stop here: ${esc(mark.charAt(0).toLowerCase() + mark.slice(1))}</button>` : !more && next ? `<button class="vo-link" data-a="on">${can ? 'Read on to ' : ''}${esc(nm(next))} ›</button>` : ''}</div>
+    <div class="vo-esv">ESV · esv.org</div>`;
+  const on = foot.querySelector('[data-a=on]'), mk = foot.querySelector('[data-a=mark]');
+  if (on) on.onclick = () => go(next);
+  if (mk) mk.onclick = () => { RP.readSection(o.p, thru.part.id, thru.n); toast(VO.voDayDone(o.p) ? 'Today’s reading is done' : 'Read'); goBack(); };
+  foot.style.display = 'none';
+  const text = wrap.querySelector('.vo-text');
+  esvReadChapter(book, ch).then(blocks => {
+    if (!wrap.parentNode) return;   // he has already turned the page
+    const num = t => esc(t).replace(/\[(\d+)\]\s*/g, (_, v) => (v === '1' ? '' : `<sup>${v}</sup>`));
+    text.innerHTML = blocks.map(b => (b.lines.length > 1
+      ? `<div class="vo-poem">${b.lines.map(l => `<div style="padding-left:${1.1 + l.in * 1.2}em">${num(l.text)}</div>`).join('')}</div>`
+      : `<p>${num(b.lines[0].text)}</p>`)).join('');
+    foot.style.display = '';
+    if (next) esvReadChapter(next[0], next[1]).catch(() => {});   // have the next page ready
+  }).catch(e => {
+    text.innerHTML = `<div class="vo-rest">${e.message === 'no-key' ? 'Add your ESV key in Settings to read here.' : e.message === 'bad-key' ? 'Your ESV key was not accepted. Check it in Settings.' : 'Could not load this chapter. Check your connection.'}</div>`;
+    if (e.message !== 'no-key' && e.message !== 'bad-key') { const r = h('<button class="vo-begin">Try again</button>').firstElementChild; r.onclick = () => rerender(); text.append(r); }
+    foot.style.display = '';
+  });
 }
 // making or adjusting a plan. Taps redraw the page; typing only refreshes the results, so a field keeps its focus
 function voBuild(p) {
