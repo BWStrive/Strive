@@ -1137,7 +1137,9 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-part .vo-volhead { margin: 0; }
 .vo-by, .vo-how { font-size: var(--fs-meta); color: var(--text-2); }
 .vo-how { font-style: italic; }
-.vo-when { margin: 8px 0 0; }
+.vo-when { margin: 8px 0 0; flex-wrap: wrap; }
+.vo-build input[type=date] { flex: 1 1 auto; min-width: 0; height: 44px; font-size: var(--fs-body); -webkit-appearance: none; appearance: none; color-scheme: inherit; }
+.vo-build input[type=date]::-webkit-date-and-time-value { text-align: center; }
 .vo-picks { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .vo .vo-num { flex: none; width: 44px; padding: 0; }
 .vo-dow { justify-content: space-between; }
@@ -9892,7 +9894,7 @@ const voRead = (got, books) => books.reduce((t, b) => t + Math.min(VO_LEN[b] || 
 const voNum = (v, d = 1) => { const n = Math.floor(Number(v)); return n >= 1 ? n : d; };
 
 function voDefaultCfg() {
-  return { parts: [], own: [], order: 'side', pace: 'chapters', rate: {}, n: { days: 90, months: 3 }, share: 'together', ratio: {}, always: [], days: [0, 1, 2, 3, 4, 5, 6] };
+  return { parts: [], own: [], order: 'side', pace: 'chapters', rate: {}, n: { days: 90, months: 3 }, share: 'together', ratio: {}, always: [], rota: [], first: null, start: null, days: [0, 1, 2, 3, 4, 5, 6] };
 }
 // a tapped section joins the plan; anything it overlaps gives way, so no chapter is ever in two parts
 function voTogglePart(cfg, id) {
@@ -9927,9 +9929,17 @@ const voReads = (cfg, dk) => !cfg.days || !cfg.days.length || cfg.days.includes(
 // ⚑ BY MONTH, WITH SOME SECTIONS ALWAYS ON (29 Dec, his ask: "Law first month, history second, prophets
 // third, with wisdom always on"). `cfg.always` names the parts read every day; the rest take the months in turn.
 const voAlways = (cfg, i) => cfg.order === 'month' && (cfg.always || []).includes(cfg.parts[i]);
-const voRota = cfg => cfg.parts.map((_, i) => i).filter(i => !voAlways(cfg, i));
-const voTurn = (cfg, anchor, dk) => { const r = voRota(cfg), k = r.length; return k ? r[(((voMonth(dk) - anchor) % k) + k) % k] : -1; };
-function voSpanDays(cfg, from) {
+// ⚑ HE ASSIGNS THE MONTHS (29 Dec: "the months that are actually assigned so that things are assigned to the
+// right places"). `cfg.rota` is the order the sections take their months in, `cfg.first` the first of those
+// months (a month index, see voMonth), `cfg.start` the day the plan starts. ⚑ Started before the first
+// month, the first section is read early — "I'm just starting early" — never another section's turn.
+const voRota = cfg => { const on = cfg.parts.map((_, i) => i).filter(i => !voAlways(cfg, i)), at = i => { const k = (cfg.rota || []).indexOf(cfg.parts[i]); return k < 0 ? 99 + i : k; }; return on.sort((a, b) => at(a) - at(b)); };
+const voTurn = (cfg, anchor, dk) => { const r = voRota(cfg), k = r.length; return k ? r[Math.max(0, voMonth(dk) - anchor) % k] : -1; };
+function voSpanDays(cfg, from, anchor = null) {
+  if (cfg.pace === 'months' && cfg.order === 'month') {   // whole months: three months of a rotation is three turns
+    const e = Math.max(anchor == null ? 0 : anchor, voMonth(from)) + Math.min(120, voNum(cfg.n && cfg.n.months, 3));
+    return diffDaysKeys(from, Math.floor(e / 12) + '-' + String(e % 12 + 1).padStart(2, '0') + '-01');
+  }
   if (cfg.pace !== 'months') return Math.min(3650, voNum(cfg.n && cfg.n.days, 90));
   const [y, m, d] = from.split('-').map(Number), t = m - 1 + Math.min(120, voNum(cfg.n && cfg.n.months, 3));
   const ey = y + Math.floor(t / 12), em = t % 12, last = new Date(Date.UTC(ey, em + 1, 0, 12)).getUTCDate();
@@ -9956,7 +9966,7 @@ function voSchedule(cfg, left, from, anchor) {
     }
     return { q, days: d, slow: left.map(() => false) };
   }
-  const N = voSpanDays(cfg, from), mine = left.map(() => 0), keys = [];
+  const N = voSpanDays(cfg, from, anchor), mine = left.map(() => 0), keys = [];
   let R = 0;
   for (let d = 0; d < N; d++) { keys.push(dk); if (voReads(cfg, dk)) { R++; if (cfg.order === 'month') { const t = voTurn(cfg, anchor, dk); mine.forEach((_, i) => { if (i === t || voAlways(cfg, i)) mine[i]++; }); } } dk = addDaysKey(dk, 1); }
   if (!R) return { q, days: 0, miss: -1, slow: left.map(() => false) };
@@ -9988,14 +9998,19 @@ function voSchedule(cfg, left, from, anchor) {
 // ---------- a plan ----------
 const voIsPlan = p => !!p && p.kind === 'sections';
 function voNewPlan(cfg, name, dk) {
+  dk = cfg.start || dk;
   const p = { kind: 'sections', mode: 'sections', name: (name || '').trim() || voAutoName(cfg), got: {}, hist: {}, log: {}, doneOn: {}, position: 0, startDate: dk };
   return voSetCfg(p, cfg, dk);
 }
 // new settings re-plan only what is left, from `dk` (tomorrow, if he has already read today)
 function voSetCfg(plan, cfg, dk) {
   const parts = voParts(cfg), rota = c => voRota(c).map(i => c.parts[i]).join(), same = plan.cfg && plan.cfg.order === 'month' && cfg.order === 'month' && rota(plan.cfg) === rota(cfg);
-  const from = (plan.hist && plan.hist[dk] && plan.hist[dk].length) ? addDaysKey(dk, 1) : dk;
-  if (!same) plan.anchor = voMonth(from);
+  const read = Object.keys(plan.got || {}).length > 0, moved = !plan.cfg || cfg.start !== plan.cfg.start;
+  let from = (plan.hist && plan.hist[dk] && plan.hist[dk].length) ? addDaysKey(dk, 1) : dk;
+  // a start still to come is kept; one already past counts only while nothing has been read
+  if (cfg.start && (cfg.start > from || (!read && moved))) from = cfg.start;
+  if (cfg.start) plan.startDate = cfg.start;
+  if (cfg.first != null) plan.anchor = cfg.first; else if (!same) plan.anchor = voMonth(from);
   plan.cfg = JSON.parse(JSON.stringify(cfg));
   plan.readingDays = plan.cfg.days.slice();
   plan.books = parts.flatMap(p => p.books);
@@ -10136,9 +10151,31 @@ function voStanding(plan, dk = todayKey()) {
 const voTurnPart = (plan, dk = todayKey()) => (plan.cfg.order === 'month' ? voTurn(plan.cfg, plan.anchor, dk) : -1);
 function voTurnMonths(plan, i) {
   if (voAlways(plan.cfg, i)) return 'every day';
-  const rota = voRota(plan.cfg), k = rota.length, at = rota.indexOf(i), now = voMonth(todayKey()), out = [];
+  const rota = voRota(plan.cfg), k = rota.length, at = rota.indexOf(i), now = Math.max(plan.anchor, voMonth(todayKey())), out = [];
   for (let m = now; m < now + 12 && out.length < 3; m++) if ((((m - plan.anchor) % k) + k) % k === at) out.push(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m % 12]);
   return out.join(', ');
+}
+// the settings page's months: the next round of turns, and who holds each. Opened on a plan under way, the
+// round starts with this month, so nothing changes unless he changes it.
+function voOpenCfg(plan, today = todayKey()) {
+  const cfg = { ...voDefaultCfg(), ...JSON.parse(JSON.stringify(plan.cfg)) };
+  if (!cfg.start) cfg.start = plan.startDate || plan.from;
+  const rota = voRota(cfg), k = rota.length;
+  if (k) {
+    const first = Math.max(plan.anchor, voMonth(today)), by = (first - plan.anchor) % k;
+    cfg.first = first;
+    cfg.rota = rota.map((_, j) => cfg.parts[rota[(j + by) % k]]);
+  }
+  return cfg;
+}
+// the month a plan's rotation begins, if he hasn't said: this one, or the next when it starts late in the month
+const voFirstMonth = start => voMonth(start) + (Number(start.slice(8)) > 15 ? 1 : 0);
+const voMonthName = m => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m % 12];
+// give a section the j-th month: a section holding it swaps; one that was every day joins there
+function voSetTurn(cfg, id, j) {
+  const rota = voRota(cfg).map(i => cfg.parts[i]), at = rota.indexOf(id);
+  if (at >= 0) { if (rota[j] == null) return cfg; rota[at] = rota[j]; rota[j] = id; } else rota.splice(j, 0, id);
+  return { ...cfg, rota, always: cfg.always.filter(x => x !== id) };
 }
 // what the settings page says beside each section: "2–3 a day", or "3–4 a day, then 6–7"
 function voHow(plan) {
@@ -10212,7 +10249,7 @@ function voLabels(v) {
   }).filter(Boolean);
 }
 
-const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voNewPlan,voNext,voPart,voParts,voProjected,voSay,voSchedule,voSetCfg,voSpanDays,voStanding,voStrip,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
+const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voFirstMonth,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voMonth,voMonthName,voNewPlan,voNext,voOpenCfg,voPart,voParts,voProjected,voRota,voSay,voSchedule,voSetCfg,voSetTurn,voSpanDays,voStanding,voStrip,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
 // Strive — Bible reading plans: any scope, canonical order, pace by chapters/day
 // or target date. Missed days roll forward. Multiple plans can run at once.
 
@@ -13401,7 +13438,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261229-1015'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1015';
+const BUILD_ID = '20261229-1055'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1055';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -20008,7 +20045,7 @@ function voTodayEl(p, st) {
     const hand = VO.voInHand(p, x.part), say = n => VO.voSay(VO.voNext(p, x.part, n));
     const row = h(`<div class="vo-row">
         <div class="vo-rowtop">${x.n ? '<button class="vo-circle"><span></span></button>' : ''}<div class="vo-pass"></div>
-          <span class="vo-note">${esc(x.done ? x.done + ' read today' : !x.due ? 'not due today' : many ? x.part.name : 'today')}</span>${x.done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
+          <span class="vo-note">${esc(x.done ? x.done + ' read today' : p.from > todayKey() && !st.done ? 'starts ' + voDate(p.from) : !x.due ? 'not due today' : many ? x.part.name : 'today')}</span>${x.done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
         ${x.n && hand ? `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${hand.n}" step="1" aria-label="Where you stopped in ${esc(hand.label)}"></div>
         <div class="vo-under"><span>${esc(hand.label)}, ${hand.n} ${hand.n === 1 ? 'chapter' : 'chapters'}</span><i>slide to where you stopped</i></div>` : ''}
       </div>`).firstElementChild;
@@ -20074,8 +20111,9 @@ function voBuild(p) {
   const wrap = document.createElement('div');
   wrap.className = 'vo vo-build';
   main().append(wrap);
-  let cfg = p ? { ...VO.voDefaultCfg(), ...JSON.parse(JSON.stringify(p.cfg)) } : VO.voDefaultCfg(), name = p && p.name !== VO.voAutoName(p.cfg) ? p.name : '', books = cfg.own.length > 0;
+  let cfg = p ? VO.voOpenCfg(p) : { ...VO.voDefaultCfg(), start: todayKey(), first: VO.voFirstMonth(todayKey()) }, asked = !!p, name = p && p.name !== VO.voAutoName(p.cfg) ? p.name : '', books = cfg.own.length > 0;
   const pill = (on, attr, label, cls = '') => `<button class="pill ${cls} ${on ? 'on' : ''}" aria-pressed="${!!on}" ${attr}>${label}</button>`;
+  const was = JSON.stringify(cfg);
   const trial = () => {
     if (!p) return VO.voNewPlan(cfg, name, todayKey());
     return VO.voSetCfg(JSON.parse(JSON.stringify(p)), cfg, todayKey());
@@ -20108,6 +20146,10 @@ function voBuild(p) {
       ${books ? `<div class="vo-bookgrid">${SC.allBooks.map(b => `<button class="pill ${held.has(b.name) || cfg.own.includes(b.name) ? 'on' : ''}" ${held.has(b.name) ? 'disabled' : ''} aria-label="${esc(b.name)}" aria-pressed="${cfg.own.includes(b.name)}" data-book="${esc(b.name)}">${esc(SC.abbr(b.name))}</button>`).join('')}</div>` : ''}
       <h3 class="vo-label">In what order</h3>
       <div class="vo-line3">${[['side', 'Side by side'], ['through', 'One by one'], ['month', 'By month']].map(([k, l]) => pill(cfg.order === k, `data-order="${k}"`, l)).join('')}</div>
+      <h3 class="vo-label">Starting</h3>
+      ${(() => { const nx = VO.voMonth(todayKey()) + 1, k1 = Math.floor(nx / 12) + '-' + String(nx % 12 + 1).padStart(2, '0') + '-01'; return `<div class="vo-line3 vo-start">${pill(cfg.start === todayKey(), `data-start="${todayKey()}"`, 'Today')}${pill(cfg.start === k1, `data-start="${k1}"`, '1 ' + VO.voMonthName(nx))}<input type="date" data-a="start" aria-label="Start date" value="${esc(cfg.start || todayKey())}"></div>`; })()}
+      ${cfg.order === 'month' && parts.length > 1 ? (() => { const m0 = VO.voMonth(cfg.start > todayKey() || !p ? cfg.start : todayKey()), lead = parts[VO.voRota(cfg)[0]]; return `<h3 class="vo-label">First month of the rotation</h3>
+        <div class="vo-line3">${[0, 1, 2, 3].map(j => pill(cfg.first === m0 + j, `data-first="${m0 + j}"`, VO.voMonthName(m0 + j).slice(0, 3))).join('')}</div>${lead && cfg.first > m0 ? `<div class="vo-how">Until ${VO.voMonthName(cfg.first)} you read ${esc(lead.name)} early.</div>` : ''}`; })() : ''}
       <h3 class="vo-label">At what pace</h3>
       <div class="vo-line3">${[['chapters', 'Chapters a day'], ['days', 'In days'], ['months', 'In months']].map(([k, l]) => pill(cfg.pace === k, `data-pace="${k}"`, l)).join('')}</div>
       ${span ? `<label class="vo-span">Finish in <input type="number" inputmode="numeric" min="1" data-a="span" value="${esc(String(cfg.n[cfg.pace] ?? ''))}"> ${cfg.pace}</label>
@@ -20115,7 +20157,7 @@ function voBuild(p) {
       ${ratio ? `<div class="vo-line3">${[['together', 'Finish together'], ['ratio', 'Set a ratio']].map(([k, l]) => pill(cfg.share === k, `data-share="${k}"`, l)).join('')}</div>` : ''}
       <div class="vo-parts">${parts.map(x => { const v = cfg[field][x.id] ?? 1; return `<div class="vo-part" data-id="${x.id}">
           <div class="vo-volhead"><span class="vo-name">${esc(x.name)}</span><span class="vo-dots"></span><span class="vo-by"></span></div><div class="vo-how"></div>
-          ${cfg.order === 'month' && parts.length > 1 ? `<div class="vo-line3 vo-when">${[[0, 'In its month'], [1, 'Every day']].map(([k, l]) => pill(cfg.always.includes(x.id) === !!k, `data-when="${k}" aria-label="${esc(x.name)}: ${l.toLowerCase()}"`, l)).join('')}</div>` : ''}
+          ${cfg.order === 'month' && parts.length > 1 ? (() => { const rota = VO.voRota(cfg).map(i => cfg.parts[i]), at = rota.indexOf(x.id), k = rota.length + (at < 0 ? 1 : 0); return `<div class="vo-line3 vo-when">${Array.from({ length: k }, (_, j) => pill(at === j, `data-turn="${j}" aria-label="${esc(x.name)} in ${VO.voMonthName(cfg.first + j)}"`, VO.voMonthName(cfg.first + j).slice(0, 3))).join('')}${pill(at < 0, `data-turn="all" aria-label="${esc(x.name)} every day"`, 'Every day')}</div>`; })() : ''}
           ${ask ? `<div class="vo-picks">${[1, 2, 3, 4, 5].map(k => pill(Number(v) === k, `data-v="${k}" aria-label="${field === 'rate' ? k + ' a day from ' : 'A share of ' + k + ' for '}${esc(x.name)}"`, k, 'vo-num')).join('')}<label>or <input type="number" inputmode="numeric" min="1" aria-label="${field === 'rate' ? 'Chapters a day from ' : 'Share for '}${esc(x.name)}" value="${esc(String(v))}"></label></div>` : ''}</div>`; }).join('')}</div>
       <h3 class="vo-label">Reading days</h3>
       <div class="vo-line3 vo-dow">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => pill(cfg.days.includes(i), `data-dow="${i}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]}"`, l, 'vo-num')).join('')}</div>
@@ -20129,6 +20171,11 @@ function voBuild(p) {
     on('[data-book]', b => { cfg = VO.voToggleBook(cfg, b.dataset.book); });
     on('[data-a=books]', () => { books = !books; });
     on('[data-order]', b => { cfg.order = b.dataset.order; });
+    const begin = dk => { cfg.start = dk; if (!asked) cfg.first = VO.voFirstMonth(dk); else if (cfg.first < VO.voMonth(dk)) cfg.first = VO.voMonth(dk); };
+    on('[data-start]', b => begin(b.dataset.start));
+    const sd = wrap.querySelector('[data-a=start]');
+    sd.onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test(sd.value)) { begin(sd.value); draw(); } };
+    on('[data-first]', b => { cfg.first = Number(b.dataset.first); asked = true; });
     on('[data-pace]', b => { cfg.pace = b.dataset.pace; });
     on('[data-n]', b => { cfg.n[cfg.pace] = Number(b.dataset.n); });
     on('[data-share]', b => { cfg.share = b.dataset.share; });
@@ -20136,7 +20183,11 @@ function voBuild(p) {
     const lit = (box, v) => box.querySelectorAll('[data-v], [data-n]').forEach(b => { const y = Number(b.dataset.v || b.dataset.n) === Number(v); b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
     wrap.querySelectorAll('.vo-part').forEach(row => {
       const id = row.dataset.id, inp = row.querySelector('input');
-      row.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { cfg.always = cfg.always.filter(x => x !== id); if (b.dataset.when === '1') cfg.always.push(id); draw(); });
+      row.querySelectorAll('[data-turn]').forEach(b => b.onclick = () => {
+        if (b.dataset.turn !== 'all') cfg = VO.voSetTurn(cfg, id, Number(b.dataset.turn));
+        else if (!cfg.always.includes(id)) cfg = { ...cfg, rota: VO.voRota(cfg).map(i => cfg.parts[i]).filter(y => y !== id), always: [...cfg.always, id] };
+        draw();
+      });
       if (!inp) return;
       row.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cfg[field][id] = Number(b.dataset.v); draw(); });
       inp.onfocus = () => inp.select && inp.select();
@@ -20151,7 +20202,7 @@ function voBuild(p) {
     }
     wrap.querySelector('[data-a=name]').oninput = e => { name = e.target.value; };
     wrap.querySelector('[data-a=save]').onclick = () => {
-      if (p) { if (JSON.stringify(cfg) !== JSON.stringify(p.cfg)) RP.adjustSections(p, cfg, name); else { p.name = name.trim() || VO.voAutoName(cfg); save(); } toast('Plan updated'); }
+      if (p) { if (JSON.stringify(cfg) !== was) RP.adjustSections(p, cfg, name); else { p.name = name.trim() || VO.voAutoName(cfg); save(); } toast('Plan updated'); }
       else { voShown = RP.createSections(cfg, name).id; voOpen = null; toast('Plan started'); }
       goBack();
     };
@@ -21026,12 +21077,22 @@ function typerScreen(d, queue, qi0, results, intent = 'practice', opts = {}) {
   card.append(body);
 
   // ⚑ THE PERSISTENT INPUT. Created once, appended once, never removed for the life of the session.
-  const inp = h(`<input autocapitalize="off" autocomplete="off" autocorrect="off" style="position:absolute;opacity:0.01;height:1px;width:1px;border:none">`).firstChild;
+  const inp = h(`<input autocapitalize="off" autocomplete="off" autocorrect="off" style="position:fixed;top:25%;left:50%;opacity:0.01;height:1px;width:1px;border:none;padding:0;font-size:16px;pointer-events:none">`).firstChild;
+  // ⚑⚑ C8 (29 Dec) — FIXED, NEVER ABSOLUTE. Nothing between here and <html> is positioned, so an
+  // absolute input sat OUTSIDE `main`'s scroller, at the foot of the whole chapter. Browsers bring
+  // the focused input into view on every keystroke, so past one screenful each letter dragged the
+  // entire document up and left him a blank page. Pinned high on the screen, it is always in view.
   card.append(inp);
   card.onclick = () => { if (card._swallow) { card._swallow = false; return; } inp.focus(); };
   // ⚑ C6 — the keyboard coming up shrinks the visual viewport under the cursor. The listener
   // lives on the input, which lives and dies with this screen, so nothing is left behind.
   inp.addEventListener('focus', () => { try { setTimeout(() => keepCursorInView(), 300); } catch (e) { /* no timers */ } });
+  // C8 — and when the keyboard finishes opening or closing. Removes itself once the screen is gone.
+  const vvp = typeof window !== 'undefined' ? window.visualViewport : null;
+  if (vvp && vvp.addEventListener) {
+    const onVv = () => { if (!inp.isConnected) { vvp.removeEventListener('resize', onVv); return; } keepCursorInView(); };
+    vvp.addEventListener('resize', onVv);
+  }
   wrap.append(card);
   // ⚑ THE SENTENCE RENDERS FROM THE CONSTANT (see TYPER_MISS_LIMIT).
   wrap.append(h(`<div class="muted" style="font-size:var(--fs-meta);margin:0 4px 8px">${fade
@@ -21206,7 +21267,11 @@ function typerScreen(d, queue, qi0, results, intent = 'practice', opts = {}) {
     const m = main();
     if (!m || !cursor || !cursor.getBoundingClientRect || !m.getBoundingClientRect) return;
     try {
-      const r = cursor.getBoundingClientRect(), mr = m.getBoundingClientRect();
+      // C8 — only `main` ever scrolls. If the browser has moved the document itself, put it back.
+      const doc = document.scrollingElement;
+      if (doc && doc.scrollTop) doc.scrollTop = 0;
+      let r = cursor.getBoundingClientRect();
+      const mr = m.getBoundingClientRect();
       // ⚑ AN ALL-ZERO RECT IS "NO LAYOUT ENGINE", not "at the top of the screen". Without this the
       // suites would compute a band out of zeros and scroll a page that has no height.
       if (!r.height && !r.top && !r.bottom) return;
@@ -21214,9 +21279,15 @@ function typerScreen(d, queue, qi0, results, intent = 'practice', opts = {}) {
         : (typeof window !== 'undefined' ? window.visualViewport : null);
       const screenH = (vv && vv.height) || (typeof window !== 'undefined' && window.innerHeight) || 0;
       if (!screenH) return;
-      const top = Math.max(mr.top, 0) + 8;
-      const bottom = Math.min(screenH, mr.bottom) - TP_BAND_PAD;
+      // C8 — the visible strip starts at `offsetTop`: iOS can slide it down the page with the keyboard up.
+      const vvTop = (vv && vv.offsetTop) || 0;
+      const top = Math.max(mr.top, vvTop) + 8;
+      const bottom = Math.min(vvTop + screenH, mr.bottom) - TP_BAND_PAD;
       if (bottom <= top) return;
+      // C8 — room to scroll the last lines clear of a keyboard that covers the foot of `main`.
+      const covered = Math.max(0, Math.round(mr.bottom - (vvTop + screenH)));
+      const room = covered ? covered + 'px' : '';
+      if (wrap.style.paddingBottom !== room) { wrap.style.paddingBottom = room; r = cursor.getBoundingClientRect(); }
       const at = m.scrollTop || 0;
       if (r.bottom > bottom) m.scrollTop = at + (r.bottom - bottom);
       else if (r.top < top) m.scrollTop = Math.max(0, at - (top - r.top));
