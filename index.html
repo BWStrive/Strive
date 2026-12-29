@@ -42,6 +42,8 @@
   --on-accent: #fbf7ed;
   --danger-fill: #9c3a30;
   --gold-fill: #8a6b2b;
+  --read: #9a6c22;          /* page edges read before this week (js/volumes.js) */
+  --read-new: #d09b38;      /* …and this week: brighter, both flat */
 
   --radius: 6px;          /* Phase 3 (12 Dec): 3px → 6px for cards and buttons; pills stay round */
   /* ⚑ PHASE 3 TYPE SCALE (12 Dec 2026, approved from the mockups). Every font-size in app.css and
@@ -88,6 +90,8 @@
   --on-accent: #f6efe1;
   --danger-fill: #a3443a;
   --gold-fill: #8a6b2b;
+  --read: #97763a;
+  --read-new: #e3bf72;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -117,6 +121,8 @@
     --on-accent: #f6efe1;
     --danger-fill: #a3443a;
     --gold-fill: #8a6b2b;
+    --read: #97763a;
+    --read-new: #e3bf72;
     color-scheme: dark;
   }
 }
@@ -1036,6 +1042,113 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .lib-nl { font-family: var(--serif-display); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
 .lib-nn { font-family: var(--serif-body); font-size: 21px; font-weight: 700; line-height: 1.05; }
 .lib-ns { font-size: 13px; font-weight: 600; }
+
+/* ===== BIBLE READING — THE VOLUMES (29 Dec 2026) =====
+   A contents page: centred title, hairlines, dot leaders, and each section drawn from its page edges, one
+   engraved line per chapter. Brass is line and label; selection is the app's own .pill.on. No cards. */
+.vo { padding: 0 4px; }
+.vo button { font: inherit; }
+.vo-tabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.vo-tabs::-webkit-scrollbar { display: none; }
+.vo-tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid transparent; background: none; color: var(--text-2); white-space: nowrap; cursor: pointer; }
+.vo-tabs button.on { color: var(--text); border-bottom-color: var(--gold); }
+.vo-head { text-align: center; padding: 14px 0 0; }
+.vo-title { margin: 0; font-family: var(--serif-body); font-weight: 500; font-size: 34px; line-height: 1.05; text-wrap: balance; }
+.vo-rule { display: block; margin: 11px auto 9px; fill: none; stroke: var(--gold); stroke-width: .9; }
+.vo-line { font-style: italic; font-size: var(--fs-body); color: var(--text-2); }
+.vo-line .ahead { color: var(--gold); }
+.vo-line .behind { color: var(--danger); }
+.vo-nums { display: flex; margin-top: 16px; }
+.vo-nums > div { flex: 1 1 0; min-width: 0; text-align: center; }
+.vo-nums > div + div { border-left: 1px solid var(--line); }
+.vo-nums b { display: block; font-weight: 500; font-size: 30px; line-height: 1; }
+.vo-nums span { font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
+.vo-today { margin-top: 18px; border-top: 1px solid var(--line); text-align: center; }
+.vo-row { padding: 11px 0 9px; border-bottom: 1px solid var(--line); text-align: left; }
+.vo-rowtop { display: flex; align-items: center; gap: 2px; min-height: 44px; }
+.vo-circle { flex: none; width: 44px; height: 44px; margin-left: -9px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.vo-circle span { width: 25px; height: 25px; border-radius: 50%; border: 1.3px solid var(--gold); }
+.vo-circle:active span { background: var(--gold); }
+.vo-pass { flex: 1; min-width: 0; font-size: 25px; line-height: 1.08; }
+.vo-note { flex: none; max-width: 42%; text-align: right; font-size: var(--fs-meta); color: var(--text-2); }
+.vo-link { min-height: 44px; padding: 0 0 0 16px; border: 0; background: none; font-style: italic !important; color: var(--gold); cursor: pointer; }
+.vo-build > .vo-link { padding-left: 0; }
+.vo-rest { padding: 16px 0; font-style: italic; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.vo-slide { position: relative; height: 34px; margin-top: 3px; }
+.vo-edges { height: 100%; }
+.vo-slide input { position: absolute; left: 0; top: -5px; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: pointer; }
+.vo-slide:focus-within { outline: 1.5px solid var(--gold); outline-offset: 4px; }
+.vo-under { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
+.vo-strip { display: block; width: 100%; height: 100%; }
+.vo-strip path { fill: none; }
+.vo-leaf { stroke: var(--text-2); stroke-width: .7; opacity: .5; }
+.vo-old { stroke: var(--read); }
+.vo-wk { stroke: var(--read-new); }
+.vo-cut { stroke: var(--text); stroke-width: .9; }
+.vo-w1 { fill: var(--read); opacity: .42; }
+.vo-w2 { fill: var(--read-new); opacity: .5; }
+.vo-pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.vo-label { margin: 22px 0 8px; font-family: var(--serif-display); font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--gold); }
+.vo-build > .vo-label:first-child { margin-top: 6px; }
+.vo-group { text-align: center; margin: 24px 0 2px; }
+.vo-vol { margin-top: 15px; }
+.vo-volbtn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.vo-volhead { display: flex; align-items: baseline; gap: 7px; margin-bottom: 4px; white-space: nowrap; }
+.vo-name { font-size: var(--fs-title); font-weight: 600; line-height: 1.15; }
+.vo-volhead i { font-size: var(--fs-meta); color: var(--text-2); }
+.vo-dots { flex: 1; min-width: 12px; height: 4px; background: radial-gradient(circle, var(--text-3) .6px, transparent .9px) 0 0 / 6px 4px; opacity: .7; }
+.vo-count { font-size: var(--fs-meta); color: var(--text-2); }
+.vo-count.on { color: var(--text); }
+.vo-band { display: block; height: 32px; }
+.vo-band.slim { height: 17px; }
+.vo-names { position: relative; height: 18px; margin-top: 1px; }
+.vo-names span { position: absolute; font-size: var(--fs-meta); line-height: 18px; font-style: italic; white-space: nowrap; color: var(--text-2); }
+.vo-names .on { color: var(--text); }
+.vo-books { padding: 8px 0 2px 12px; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-body); }
+.vo-books > div { display: flex; align-items: center; gap: 10px; }
+.vo-books > div > span:first-child { flex: none; width: 122px; }
+.vo-mini { flex: 1; height: 13px; }
+.vo-books .vo-count { flex: none; width: 60px; text-align: right; }
+.vo-foot { display: flex; align-items: center; justify-content: center; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+.vo-foot .grow { flex: 1; }
+.vo-key { display: flex; align-items: center; font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
+.vo-key i { width: 11px; height: 11px; margin: 0 6px 0 12px; background: var(--read); }
+.vo-key i.wk { margin-left: 0; background: var(--read-new); }
+.vo-begin { display: block; min-height: 46px; margin: 20px auto 8px; padding: 0 34px; border: 1px solid var(--gold); border-radius: 23px; outline: 1px solid var(--gold); outline-offset: 2px; background: none; color: var(--text); font-size: 18px !important; cursor: pointer; }
+.vo-begin:active { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.vo-build .pill { background: transparent; }
+.vo-build .pill.on { background: color-mix(in srgb, var(--gold) 13%, transparent); }
+.vo-build .pill:disabled { opacity: .45; }
+.vo-pills { display: flex; flex-wrap: wrap; gap: 7px 6px; }
+.vo-pills .pill { padding: 6px 12px; white-space: nowrap; }
+.vo-line3 { display: flex; gap: 6px; margin-bottom: 8px; }
+.vo-line3 .pill { flex: 1 1 auto; min-width: 0; padding: 6px 6px; white-space: nowrap; }
+.vo-bookgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; margin-bottom: 6px; }
+.vo-bookgrid .pill { padding: 4px 2px; font-size: var(--fs-meta); }
+.vo-span { display: flex; align-items: baseline; justify-content: center; gap: 9px; padding: 8px 0 14px; font-size: 25px; }
+.vo-build input { font-variant-numeric: inherit; font-feature-settings: inherit; border: 0; border-bottom: 1px solid var(--gold); border-radius: 0; background: none; color: var(--text); text-align: center; -moz-appearance: textfield; }
+.vo-build input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.vo-build input:focus { outline: none; border-bottom-width: 2px; }
+.vo-span input { width: 82px; font-size: 32px; font-weight: 500; }
+.vo-quick .pill { flex: 1 1 0; }
+.vo-parts { margin-top: 12px; }
+.vo-parts:not(:empty) { border-top: 1px solid var(--line); }
+.vo-part { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.vo-part .vo-volhead { margin: 0; }
+.vo-by, .vo-how { font-size: var(--fs-meta); color: var(--text-2); }
+.vo-how { font-style: italic; }
+.vo-when { margin: 8px 0 0; }
+.vo-picks { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.vo .vo-num { flex: none; width: 44px; padding: 0; }
+.vo-dow { justify-content: space-between; }
+.vo-picks label { display: flex; align-items: baseline; gap: 5px; font-style: italic; color: var(--text-2); }
+.vo-picks input { width: 42px; height: 40px; font-size: 18px; }
+.vo-nameinput { display: block; width: 100%; height: 44px; font-size: 20px; }
+.vo-nameinput::placeholder { color: var(--text-3); font-style: italic; opacity: 1; }
+.vo-end { text-align: center; padding-top: 22px; }
+.vo-fin { font-size: 25px; line-height: 1.1; }
+.vo-finsub { margin-top: 3px; font-style: italic; color: var(--text-2); }
+.vo-del { color: var(--danger); }
 
 </style>
 </head>
@@ -9734,8 +9847,375 @@ function movementCoverage() {
 }
 
 const MV = {EQUIPMENT,EQUIPMENT_LABEL,LIVE_WINDOW_DAYS,MOVEMENTS,MOVEMENT_BY_ID,MOVEMENT_CATS,PR_TYPES,addCustomMovement,aliasForName,allMovements,applySubstitutions,benchForDistance,benchKeyFor,blockedCount,blockedMovements,confirmDerived,confirmKey,confirmedList,copyName,customMovements,derivedQueue,derivedQueueSummary,eligibleForLevel,formOf,ineligibleReason,isBlockedWorkout,isConfirmed,kitOf,ladderHeader,logsWithAll,metresOf,missingKit,movementById,movementCounts,movementCoverage,movementNameConflict,movementStats,movementsIn,movementsOf,myKit,removeCustomMovement,repSchemeOf,repsIn,roundsHeader,schemeOf,statsSummary,substitutionTargets,toggleBlocked,toggleKit,unconfirmDerived,visibleWorkouts,withConfirmation,workoutsOnly,workoutsWithAll,workoutsWithKit};
+// Strive — Bible reading as volumes (29 Dec 2026). Each section he reads is a volume seen from its page
+// edges: one engraved line per chapter, gold once read, brighter for this week.
+// Design: claude/strive-reading-volumes-design-2026-12-28.md.
+//
+// ⚑ WHAT IS STORED AND WHAT IS WORKED OUT. A plan (`kind: 'sections'`) stores what he read — `got`, chapters
+// read per book, always front to back, and `hist`, each day's readings — plus his settings (`cfg`). The
+// schedule, the portions, ahead/behind and the finish date are all worked out from those, never stored.
+// This module is pure: it never saves and never reads the clock except through a default `dk`.
+
+
+
+const VO_LEN = {};
+allBooks.forEach(b => { VO_LEN[b.name] = b.verses.length; });
+const VO_ORDER = allBooks.map(b => b.name);
+const voSlice = (a, b) => VO_ORDER.slice(VO_ORDER.indexOf(a), VO_ORDER.indexOf(b) + 1);
+const VO_SECTIONS = [
+  ['law', 'Law', voSlice('Genesis', 'Deuteronomy')],
+  ['history', 'History', voSlice('Joshua', 'Esther')],
+  ['wisdom', 'Wisdom', voSlice('Job', 'Song of Solomon')],
+  ['prophets', 'Prophets', voSlice('Isaiah', 'Malachi')],
+  ['gospels', 'Gospels & Acts', voSlice('Matthew', 'Acts')],
+  ['paul', 'Paul’s letters', voSlice('Romans', 'Philemon')],
+  ['heb', 'Hebrews to Revelation', voSlice('Hebrews', 'Revelation')],
+];
+const VO_PARTS = [
+  ['bible', 'Whole Bible', VO_ORDER],
+  ['ot', 'Old Testament', voSlice('Genesis', 'Malachi')],
+  ['nt', 'New Testament', voSlice('Matthew', 'Revelation')],
+  ...VO_SECTIONS,
+  ['psalms', 'Psalms', ['Psalms']],
+  ['proverbs', 'Proverbs', ['Proverbs']],
+];
+const VO_PSALTER = [['Book I', 1, 41], ['Book II', 42, 72], ['Book III', 73, 89], ['Book IV', 90, 106], ['Book V', 107, 150]];
+
+function voPart(id, own = []) {
+  if (id === 'own') return { id, name: own.length === 1 ? own[0] : 'Chosen books', books: VO_ORDER.filter(n => own.includes(n)) };
+  const p = VO_PARTS.find(x => x[0] === id);
+  return p ? { id, name: p[1], books: p[2] } : { id, name: id, books: [] };
+}
+const voParts = cfg => (cfg.parts || []).map(id => voPart(id, cfg.own || []));
+const voCount = books => books.reduce((t, b) => t + (VO_LEN[b] || 0), 0);
+const voRead = (got, books) => books.reduce((t, b) => t + Math.min(VO_LEN[b] || 0, (got && got[b]) || 0), 0);
+const voNum = (v, d = 1) => { const n = Math.floor(Number(v)); return n >= 1 ? n : d; };
+
+function voDefaultCfg() {
+  return { parts: [], own: [], order: 'side', pace: 'chapters', rate: {}, n: { days: 90, months: 3 }, share: 'together', ratio: {}, always: [], days: [0, 1, 2, 3, 4, 5, 6] };
+}
+// a tapped section joins the plan; anything it overlaps gives way, so no chapter is ever in two parts
+function voTogglePart(cfg, id) {
+  const rank = x => { const i = VO_PARTS.findIndex(p => p[0] === x); return i < 0 ? 99 : i; };
+  if (cfg.parts.includes(id)) return { ...cfg, parts: cfg.parts.filter(x => x !== id), own: id === 'own' ? [] : cfg.own };
+  const mine = voPart(id).books, own = cfg.own.filter(b => !mine.includes(b));
+  const keep = cfg.parts.filter(x => x !== 'own' && !voPart(x).books.some(b => mine.includes(b)));
+  return { ...cfg, own, parts: [...keep, id, ...(own.length ? ['own'] : [])].sort((a, b) => rank(a) - rank(b)) };
+}
+function voToggleBook(cfg, name) {
+  const own = cfg.own.includes(name) ? cfg.own.filter(b => b !== name) : [...cfg.own, name];
+  return { ...cfg, own, parts: [...cfg.parts.filter(x => x !== 'own'), ...(own.length ? ['own'] : [])] };
+}
+const voHeldBySection = cfg => new Set(cfg.parts.filter(x => x !== 'own').flatMap(x => voPart(x).books));
+
+function voAutoName(cfg) {
+  const ids = cfg.parts, names = voParts(cfg).map(p => p.name), key = ids.join();
+  if (!ids.length) return '';
+  if (key === 'bible') return 'The Whole Bible';
+  if (key === 'ot' || key === 'law,history,wisdom,prophets') return 'The Old Testament';
+  if (key === 'nt' || key === 'gospels,paul,heb') return 'The New Testament';
+  if (key === 'psalms') return 'The Psalms';
+  if (key === 'ot,nt') return 'Old and New Together';
+  if (names.length === 1) return names[0];
+  return names.length <= 3 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : 'A Reading Plan';
+}
+
+// ---------- the schedule ----------
+const voDow = dk => { const [y, m, d] = dk.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay(); };
+const voMonth = dk => { const [y, m] = dk.split('-').map(Number); return y * 12 + m - 1; };
+const voReads = (cfg, dk) => !cfg.days || !cfg.days.length || cfg.days.includes(voDow(dk));
+// ⚑ BY MONTH, WITH SOME SECTIONS ALWAYS ON (29 Dec, his ask: "Law first month, history second, prophets
+// third, with wisdom always on"). `cfg.always` names the parts read every day; the rest take the months in turn.
+const voAlways = (cfg, i) => cfg.order === 'month' && (cfg.always || []).includes(cfg.parts[i]);
+const voRota = cfg => cfg.parts.map((_, i) => i).filter(i => !voAlways(cfg, i));
+const voTurn = (cfg, anchor, dk) => { const r = voRota(cfg), k = r.length; return k ? r[(((voMonth(dk) - anchor) % k) + k) % k] : -1; };
+function voSpanDays(cfg, from) {
+  if (cfg.pace !== 'months') return Math.min(3650, voNum(cfg.n && cfg.n.days, 90));
+  const [y, m, d] = from.split('-').map(Number), t = m - 1 + Math.min(120, voNum(cfg.n && cfg.n.months, 3));
+  const ey = y + Math.floor(t / 12), em = t % 12, last = new Date(Date.UTC(ey, em + 1, 0, 12)).getUTCDate();
+  return diffDaysKeys(from, ey + '-' + String(em + 1).padStart(2, '0') + '-' + String(Math.min(d, last)).padStart(2, '0'));
+}
+// q[i][d] = chapters of part i that should be read by the end of day d (q[i][0] = none yet).
+// ⚑ THE RATIO RULE: his numbers split each day; when a section runs out its share passes to the others,
+// so a plan with a deadline still ends on its last day.
+function voSchedule(cfg, left, from, anchor) {
+  const k = left.length, cum = left.map(() => 0), q = left.map(() => [0]), ids = cfg.parts;
+  const all = left.reduce((a, b) => a + b, 0), open = i => left[i] - cum[i] > 1e-9;
+  const push = () => cum.forEach((c, i) => q[i].push(Math.min(left[i], Math.ceil(c - 1e-6))));
+  if (!all) return { q, days: 0, slow: left.map(() => false) };
+  let dk = from;
+  if (cfg.pace === 'chapters') {
+    let d = 0;
+    for (; d < 9000 && left.some((_, i) => open(i)); d++) {
+      if (voReads(cfg, dk)) {
+        const first = left.findIndex((_, i) => open(i)), t = voTurn(cfg, anchor, dk);
+        left.forEach((_, i) => { if (open(i) && (cfg.order === 'month' ? i === t || voAlways(cfg, i) : cfg.order === 'side' || i === first)) cum[i] = Math.min(left[i], cum[i] + voNum(cfg.rate[ids[i]])); });
+      }
+      push();
+      dk = addDaysKey(dk, 1);
+    }
+    return { q, days: d, slow: left.map(() => false) };
+  }
+  const N = voSpanDays(cfg, from), mine = left.map(() => 0), keys = [];
+  let R = 0;
+  for (let d = 0; d < N; d++) { keys.push(dk); if (voReads(cfg, dk)) { R++; if (cfg.order === 'month') { const t = voTurn(cfg, anchor, dk); mine.forEach((_, i) => { if (i === t || voAlways(cfg, i)) mine[i]++; }); } } dk = addDaysKey(dk, 1); }
+  if (!R) return { q, days: 0, miss: -1, slow: left.map(() => false) };
+  if (cfg.order === 'month') {
+    const miss = mine.findIndex((x, i) => !x && left[i] > 0);
+    if (miss >= 0) return { q, days: 0, miss, slow: left.map(() => false) };
+  }
+  const weight = i => (cfg.share === 'ratio' ? voNum(cfg.ratio[ids[i]]) : left[i]);
+  keys.forEach(key => {
+    if (voReads(cfg, key)) {
+      if (cfg.order === 'month') { const t = voTurn(cfg, anchor, key); left.forEach((_, i) => { if ((i === t || voAlways(cfg, i)) && mine[i]) cum[i] = Math.min(left[i], cum[i] + left[i] / mine[i]); }); }
+      else {
+        let pot = all / R;
+        for (let g = 0; g <= k && pot > 1e-9; g++) {
+          const on = left.map((_, i) => i).filter(open);
+          if (!on.length) break;
+          const go = cfg.order === 'through' ? on.slice(0, 1) : on, sum = go.reduce((t, i) => t + weight(i), 0), was = pot;
+          go.forEach(i => { const x = Math.min(left[i] - cum[i], was * weight(i) / sum); cum[i] += x; pot -= x; });
+        }
+      }
+    }
+    push();
+  });
+  // under one chapter a reading day: such a section has days off, and they are part of the plan
+  const slow = left.map((n, i) => n > 0 && n / (cfg.order === 'month' ? mine[i] : R) < 1);
+  return { q, days: N, slow: cfg.order === 'through' ? left.map(() => false) : slow };
+}
+
+// ---------- a plan ----------
+const voIsPlan = p => !!p && p.kind === 'sections';
+function voNewPlan(cfg, name, dk) {
+  const p = { kind: 'sections', mode: 'sections', name: (name || '').trim() || voAutoName(cfg), got: {}, hist: {}, log: {}, doneOn: {}, position: 0, startDate: dk };
+  return voSetCfg(p, cfg, dk);
+}
+// new settings re-plan only what is left, from `dk` (tomorrow, if he has already read today)
+function voSetCfg(plan, cfg, dk) {
+  const parts = voParts(cfg), rota = c => voRota(c).map(i => c.parts[i]).join(), same = plan.cfg && plan.cfg.order === 'month' && cfg.order === 'month' && rota(plan.cfg) === rota(cfg);
+  const from = (plan.hist && plan.hist[dk] && plan.hist[dk].length) ? addDaysKey(dk, 1) : dk;
+  if (!same) plan.anchor = voMonth(from);
+  plan.cfg = JSON.parse(JSON.stringify(cfg));
+  plan.readingDays = plan.cfg.days.slice();
+  plan.books = parts.flatMap(p => p.books);
+  plan.from = from;
+  plan.base = {};
+  parts.forEach(p => { plan.base[p.id] = voRead(plan.got, p.books); });
+  plan.position = voRead(plan.got, plan.books);
+  return plan;
+}
+let voMemo = { key: '', val: null };
+function voCtx(plan) {
+  const cfg = plan.cfg, parts = voParts(cfg), base = parts.map(p => (plan.base && plan.base[p.id]) || 0);
+  const totals = parts.map(p => voCount(p.books)), pos = parts.map(p => voRead(plan.got, p.books));
+  const key = JSON.stringify([cfg, plan.from, base, plan.anchor]);
+  if (voMemo.key !== key) voMemo = { key, val: voSchedule(cfg, totals.map((t, i) => t - base[i]), plan.from, plan.anchor) };
+  return { plan, cfg, parts, base, totals, pos, sched: voMemo.val };
+}
+const voIsDay = (c, dk) => voReads(c.cfg, dk) && dk >= c.plan.from;
+function voActive(c, dk, pos, anyDay = false) {
+  if (!anyDay && !voIsDay(c, dk)) return [];
+  const open = c.parts.map((_, i) => i).filter(i => pos[i] < c.totals[i]);
+  if (c.cfg.order === 'month') { const t = voTurn(c.cfg, c.plan.anchor, dk); return open.filter(i => i === t || voAlways(c.cfg, i)); }
+  return c.cfg.order === 'through' ? open.slice(0, 1) : open;
+}
+// ⚑ MISSED DAYS NEVER STACK. Behind, he picks up the day he missed and the finish date moves; ahead, he
+// is still offered the next day's reading. Only where the plan itself rests — a section under a chapter a day — is nothing due.
+function voPortion(c, i, at, dk) {
+  const left = c.totals[i] - at;
+  if (left <= 0) return 0;
+  if (c.cfg.pace === 'chapters') return Math.min(left, voNum(c.cfg.rate[c.parts[i].id]));
+  const q = c.sched.q[i], last = q.length - 1, want = at - c.base[i];
+  let lo = 0, hi = last;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (q[m] <= want) lo = m; else hi = m - 1; }
+  const el = Math.max(0, Math.min(last, diffDaysKeys(c.plan.from, dk)));
+  const due = q[Math.min(last, Math.min(el, lo) + 1)] - want;
+  if (due > 0) return Math.min(left, due);
+  if (c.sched.slow[i] || want <= q[el]) return 0;   // on time, and the plan itself rests today
+  return Math.min(left, Math.max(1, (q[Math.min(last, lo + 1)] || 0) - want));
+}
+const voDayOf = (plan, dk, id) => ((plan.hist && plan.hist[dk]) || []).filter(e => id == null || e.p === id);
+const voDoneCount = (plan, dk, id) => voDayOf(plan, dk, id).reduce((t, e) => t + e.ch.reduce((u, x) => u + x[2], 0), 0);
+// today's list: every section due, and any he has already read from today
+function voToday(plan, dk = todayKey()) {
+  const c = voCtx(plan), act = voActive(c, dk, c.pos, true), day = voIsDay(c, dk);
+  return c.parts.map((part, i) => {
+    const done = voDoneCount(plan, dk, part.id), on = act.includes(i);
+    if (!on && !done) return null;
+    const n = on ? voPortion(c, i, c.pos[i], dk) : 0, left = c.totals[i] - c.pos[i];
+    // read on: after today's portion, or on a day off, the next reading is still offered — just not due
+    return { part, i, done, n: n || (on ? Math.min(left, 1) : 0), left, due: day && on && !done && n > 0 };
+  }).filter(x => x && (x.n || x.done));
+}
+// the next n chapters of a part, as [book, first chapter, how many]
+function voNext(plan, part, n) {
+  const out = [];
+  for (const b of part.books) {
+    if (n <= 0) break;
+    const at = Math.min(VO_LEN[b], (plan.got && plan.got[b]) || 0), take = Math.min(n, VO_LEN[b] - at);
+    if (take > 0) { out.push([b, at + 1, take]); n -= take; }
+  }
+  return out;
+}
+function voSay(chs) {
+  const nm = (b, a) => (VO_LEN[b] === 1 ? b : (b === 'Psalms' ? 'Psalm' : b) + ' ' + a);
+  return chs.map(([b, a, n]) => (n === 1 ? nm(b, a) : b + ' ' + a + '–' + (a + n - 1))).join(', ');
+}
+function voMark(plan, id, n, dk = todayKey()) {
+  const part = voParts(plan.cfg).find(p => p.id === id), ch = part ? voNext(plan, part, n) : [];
+  if (!ch.length) return 0;
+  if (!plan.got) plan.got = {};
+  ch.forEach(([b, a, k]) => { plan.got[b] = a + k - 1; });
+  if (!plan.hist) plan.hist = {};
+  (plan.hist[dk] = plan.hist[dk] || []).push({ p: id, ch });
+  voSettle(plan, dk);
+  return ch.reduce((t, x) => t + x[2], 0);
+}
+function voUnmark(plan, dk = todayKey(), id = null) {
+  const day = (plan.hist && plan.hist[dk]) || [];
+  let i = day.length - 1;
+  while (i >= 0 && id != null && day[i].p !== id) i--;
+  if (i < 0) return false;
+  day[i].ch.forEach(([b, , k]) => { plan.got[b] = Math.max(0, (plan.got[b] || 0) - k); if (!plan.got[b]) delete plan.got[b]; });
+  day.splice(i, 1);
+  if (!day.length) delete plan.hist[dk];
+  voSettle(plan, dk);
+  return true;
+}
+// the two fields every other reader of a plan uses (rates, targets, the calendar)
+function voSettle(plan, dk) {
+  const n = voDoneCount(plan, dk);
+  if (!plan.log) plan.log = {};
+  if (!plan.doneOn) plan.doneOn = {};
+  if (n) { plan.log[dk] = n; plan.doneOn[dk] = dk; } else { delete plan.log[dk]; delete plan.doneOn[dk]; }
+  plan.position = voRead(plan.got, plan.books || []);
+}
+function voDayDone(plan, dk = todayKey()) { return voDoneCount(plan, dk) > 0 && !voToday(plan, dk).some(x => x.due); }
+function voDayRef(plan, dk = todayKey()) {
+  if (dk !== todayKey() || voDayDone(plan, dk)) return voSay(voDayOf(plan, dk).flatMap(e => e.ch));
+  return voToday(plan, dk).filter(x => x.due).map(x => voSay(voNext(plan, x.part, x.n))).join(' · ');
+}
+// walk forward one reading at a time: `each(dk, i, from, n)`; stops when everything is read
+function voWalk(c, today, each, until = null) {
+  const pos = c.pos.slice();
+  let dk = today;
+  for (let g = 0; g < 9000 && pos.some((x, i) => x < c.totals[i]) && (!until || dk <= until); g++) {
+    voActive(c, dk, pos).forEach(i => {
+      if (dk === today && voDoneCount(c.plan, dk, c.parts[i].id)) return;
+      const n = voPortion(c, i, pos[i], dk);
+      if (n) { each(dk, i, pos[i], n); pos[i] += n; }
+    });
+    dk = addDaysKey(dk, 1);
+  }
+}
+function voFinish(plan, today = todayKey()) {
+  const c = voCtx(plan), end = c.parts.map(() => null);
+  voWalk(c, today, (dk, i, at, n) => { if (at + n >= c.totals[i]) end[i] = dk; });
+  const all = end.filter(Boolean).sort();
+  return { parts: end, all: all.length ? all[all.length - 1] : null };
+}
+function voProjected(plan, dk, today = todayKey()) {
+  const c = voCtx(plan), out = [];
+  voWalk(c, today, (d, i, at, n) => { if (d === dk) out.push([i, at, n]); }, dk);
+  return { n: out.reduce((t, x) => t + x[2], 0), ref: out.map(([i, at, n]) => {
+    const ch = []; let skip = at - c.pos[i], need = n;
+    for (const [b, a, k] of voNext(plan, c.parts[i], skip + n)) { const s = Math.min(skip, k); skip -= s; if (k - s > 0 && need > 0) { ch.push([b, a + s, k - s]); need -= k - s; } }
+    return voSay(ch);
+  }).join(' · ') };
+}
+function voStanding(plan, dk = todayKey()) {
+  const c = voCtx(plan), any = voDoneCount(plan, dk) > 0;
+  return c.parts.reduce((t, part, i) => {
+    if (c.cfg.order === 'month' && voTurn(c.cfg, plan.anchor, dk) !== i && !voAlways(c.cfg, i)) return t;
+    const q = c.sched.q[i], done = c.cfg.order === 'through' ? any : voDoneCount(plan, dk, part.id) > 0;
+    const el = Math.max(0, Math.min(q.length - 1, diffDaysKeys(plan.from, dk) + (done ? 1 : 0)));
+    return t + c.pos[i] - c.base[i] - q[el];
+  }, 0);
+}
+const voTurnPart = (plan, dk = todayKey()) => (plan.cfg.order === 'month' ? voTurn(plan.cfg, plan.anchor, dk) : -1);
+function voTurnMonths(plan, i) {
+  if (voAlways(plan.cfg, i)) return 'every day';
+  const rota = voRota(plan.cfg), k = rota.length, at = rota.indexOf(i), now = voMonth(todayKey()), out = [];
+  for (let m = now; m < now + 12 && out.length < 3; m++) if ((((m - plan.anchor) % k) + k) % k === at) out.push(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m % 12]);
+  return out.join(', ');
+}
+// what the settings page says beside each section: "2–3 a day", or "3–4 a day, then 6–7"
+function voHow(plan) {
+  const c = voCtx(plan), cfg = c.cfg, stop = c.sched.q.map((q, i) => q.findIndex(v => v >= c.totals[i] - c.base[i]));
+  const first = Math.min(...stop);
+  return c.parts.map((_, i) => {
+    const q = c.sched.q[i], left = c.totals[i] - c.base[i], last = stop[i];
+    if (cfg.pace === 'chapters' || c.sched.miss != null || left <= 0) return '';
+    if (c.sched.slow[i]) return left + (left === 1 ? ' chapter' : ' chapters') + ' over ' + last + ' days';
+    const pace = (a, z) => { const g = []; for (let j = a; j <= z; j++) if (q[j] > q[j - 1]) g.push(q[j] - q[j - 1]); if (!g.length) return ''; const lo = Math.min(...g), hi = Math.max(...g); return lo === hi ? '' + lo : lo + '–' + hi; };
+    const early = cfg.order === 'side' && cfg.share === 'ratio' && first < last - 2;
+    const one = pace(1, early ? first - 1 : last - 1) || '' + left, two = early ? pace(first + 1, last - 1) : '';
+    return one + ' a day' + (two && two !== one ? ', then ' + two : '');
+  });
+}
+
+// ---------- the volumes, as drawn ----------
+// {book: chapters read this week}: always the last ones of that book's count, since a book is read in order
+function voWeek(plan, from = weekStartKey()) {
+  const out = {};
+  Object.keys(plan.hist || {}).forEach(dk => { if (dk >= from) plan.hist[dk].forEach(e => e.ch.forEach(([b, , n]) => { out[b] = (out[b] || 0) + n; })); });
+  return out;
+}
+const voAbbr = { Leviticus: 'Lev', Deuteronomy: 'Deut', Joshua: 'Josh', Judges: 'Judg', '1 Samuel': '1 Sam', '2 Samuel': '2 Sam', '1 Kings': '1 Kgs', '2 Kings': '2 Kgs', '1 Chronicles': '1 Chr', '2 Chronicles': '2 Chr', Psalms: 'Pss', Proverbs: 'Prov', Jeremiah: 'Jer', Ezekiel: 'Ezek', Romans: 'Rom', '1 Corinthians': '1 Cor', '2 Corinthians': '2 Cor', Hebrews: 'Heb', Revelation: 'Rev' };
+function voVolumes(books, got = {}, week = {}) {
+  const segOf = (b, from = 1, n = VO_LEN[b], label = null) => {
+    const r = Math.max(0, Math.min(n, (got[b] || 0) - from + 1)), old = Math.max(0, Math.min(r, (got[b] || 0) - (week[b] || 0) - from + 1));
+    return { book: b, label: label || b, short: label ? '' : voAbbr[b] || '', from, n, read: r, old };
+  };
+  const vol = (name, segs) => ({ name, segs, n: segs.reduce((t, s) => t + s.n, 0), read: segs.reduce((t, s) => t + s.read, 0) });
+  if (books.length === 1 && books[0] === 'Psalms') return VO_PSALTER.map(([nm, a, z]) => vol(nm, [segOf('Psalms', a, z - a + 1, 'Psalms ' + a + '–' + z)]));
+  if (books.length === 1) return [vol(books[0], [segOf(books[0])])];
+  return VO_SECTIONS.map(([, name, all]) => vol(name, all.filter(b => books.includes(b)).map(b => segOf(b)))).filter(v => v.segs.length);
+}
+// the book in hand for the slider; the Psalms by their five books, so a line is wide enough to land on
+function voInHand(plan, part) {
+  const next = voNext(plan, part, 1)[0];
+  if (!next) return null;
+  const [b, ch] = next, wk = voWeek(plan)[b] || 0, got = plan.got[b] || 0;
+  const d = b === 'Psalms' ? VO_PSALTER.find(x => ch >= x[1] && ch <= x[2]) : null, from = d ? d[1] : 1, n = d ? d[2] - d[1] + 1 : VO_LEN[b];
+  return { book: b, label: d ? 'Psalms, ' + d[0] : b, from, n, read: got - from + 1, old: Math.max(0, got - wk - from + 1) };
+}
+const voPath = (a, z, n, w, y1, y2) => { let d = ''; for (let i = a; i < z; i++) d += 'M' + ((i + 0.5) * w / n).toFixed(2) + ' ' + y1 + 'V' + y2; return d; };
+// one strip of page edges. Unread = faint ink, read = gold, this week = brighter; a taller line opens each book
+function voStrip(segs, { h = 30, cuts = true, pick = 0 } = {}) {
+  const W = 346, n = segs.reduce((t, s) => t + s.n, 0), y1 = cuts ? 4 : 0, y2 = h - y1, u = W / n;
+  let at = 0, wash = '', leaf = '', old = '', wk = '', cut = '', box = '';
+  segs.forEach(s => {
+    const rect = (a, z, c) => (z > a ? `<rect class="${c}" x="${((at + a) * u).toFixed(2)}" y="${y1}" width="${((z - a) * u).toFixed(2)}" height="${y2 - y1}"/>` : '');
+    wash += rect(0, s.old, 'vo-w1') + rect(s.old, s.read, 'vo-w2');
+    old += voPath(at, at + s.old, n, W, y1, y2);
+    wk += voPath(at + s.old, at + s.read, n, W, y1, y2);
+    leaf += voPath(at + s.read, at + s.n, n, W, y1, y2);
+    if (cuts) cut += 'M' + Math.max(0.5, at * u).toFixed(1) + ' 0V' + h;
+    if (pick) box = `<rect class="vo-pick" x="${((at + s.read) * u + .6).toFixed(2)}" y=".6" width="${(Math.min(pick, s.n - s.read) * u - 1.2).toFixed(2)}" height="${h - 1.2}" rx="2"/>`;
+    at += s.n;
+  });
+  if (cuts) cut += 'M345.5 0V' + h;
+  const sw = Math.min(1.4, u * 0.6).toFixed(2);
+  return `<svg class="vo-strip" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">${wash}<path class="vo-leaf" d="${leaf}"/><path class="vo-old" style="stroke-width:${sw}" d="${old}"/><path class="vo-wk" style="stroke-width:${sw}" d="${wk}"/>${cuts ? `<path class="vo-cut" d="${cut}"/>` : ''}${box}</svg>`;
+}
+// book names under a strip, only where they fit
+function voLabels(v) {
+  let at = 0, edge = -1;
+  return v.segs.map(s => {
+    const x = at / v.n * 346, wide = s.n / v.n * 346, t = [s.label, s.short].find(q => q && q.length * 6.6 + 5 < wide);
+    at += s.n;
+    if (!t || x < edge) return null;
+    edge = x + t.length * 6;
+    return { t, x: x / 346 * 100, on: s.read > 0 };
+  }).filter(Boolean);
+}
+
+const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voNewPlan,voNext,voPart,voParts,voProjected,voSay,voSchedule,voSetCfg,voSpanDays,voStanding,voStrip,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
 // Strive — Bible reading plans: any scope, canonical order, pace by chapters/day
 // or target date. Missed days roll forward. Multiple plans can run at once.
+
 
 
 
@@ -9781,6 +10261,31 @@ function readingDaysBetween(plan, a, b) {
   let n = 0, dk = a, guard = 0;
   while (dk <= b && guard++ < 4000) { if (isReadingDay(plan, dk)) n++; dk = nextDk(dk); }
   return n;
+}
+// ---------- section plans (29 Dec 2026, js/volumes.js) ----------
+// They sit in the same list and answer the same questions (portion, done, finish), so the dashboard, the
+// calendar, the ＋ fan and the targets need not know which kind they hold.
+function createSections(cfg, name) {
+  const p = { id: uid(), created: Date.now(), ...VO.voNewPlan(cfg, name, todayKey()) };
+  RPs().push(p);
+  save();
+  return p;
+}
+function adjustSections(plan, cfg, name) {
+  VO.voSetCfg(plan, cfg, todayKey());
+  plan.name = (name || '').trim() || VO.voAutoName(cfg);
+  save();
+}
+function readSection(plan, partId, n) {
+  const k = VO.voMark(plan, partId, n, todayKey());
+  if (k) { recordStreakDay(); save(); }
+  return k;
+}
+function unreadSection(plan, partId, dk = todayKey()) { const did = VO.voUnmark(plan, dk, partId); if (did) save(); return did; }
+function readAgain(plan) {
+  plan.got = {}; plan.hist = {}; plan.times = (plan.times || 0) + 1;
+  VO.voSetCfg(plan, plan.cfg, todayKey());
+  save();
 }
 function removePlan(id) { state.scripture.readingPlans = RPs().filter(p => p.id !== id); save(); }
 
@@ -9885,9 +10390,13 @@ function planStats(plan) {
   return { done, total, pct: total ? Math.round(100 * done / total) : 0, complete: done >= total };
 }
 
-function isDoneToday(plan, dk = todayKey()) { return !!(plan.log && plan.log[dk]); }
+function isDoneToday(plan, dk = todayKey()) {
+  if (VO.voIsPlan(plan) && dk === todayKey()) return VO.voDayDone(plan, dk);
+  return !!(plan.log && plan.log[dk]);
+}
 
 function todaysPortion(plan, dk = todayKey()) {
+  if (VO.voIsPlan(plan)) return isDoneToday(plan, dk) ? plan.log[dk] : dk === todayKey() ? VO.voToday(plan, dk).filter(x => x.due).reduce((t, x) => t + x.n, 0) : 0;
   const total = planTotal(plan);
   if (isDoneToday(plan, dk)) return plan.log[dk];
   if (!isReadingDay(plan, dk)) return 0;
@@ -9939,6 +10448,9 @@ function planItemsForDate(dk) {
       const n = todaysPortion(p, dk);
       if (!n) return;
       out.push({ kind: 'rplan', id: p.id, label: portionRef(p, dk), domain: p.name, done, readonly: false });
+    } else if (VO.voIsPlan(p)) {
+      const pr = VO.voProjected(p, dk, today);
+      if (pr.n) out.push({ kind: 'rplan', id: p.id, label: pr.ref, domain: p.name + ' (projected)', done: false, readonly: true });
     } else {
       const pr = projectedPortion(p, dk);
       if (!pr.n) return;
@@ -9969,6 +10481,7 @@ function refFor(slice) {
 }
 
 function portionRef(plan, dk = todayKey()) {
+  if (VO.voIsPlan(plan)) return VO.voDayRef(plan, dk);
   const n = todaysPortion(plan, dk);
   if (!n) return '';
   const start = Math.max(0, isDoneToday(plan, dk) ? plan.position - n : plan.position);
@@ -9977,6 +10490,13 @@ function portionRef(plan, dk = todayKey()) {
 
 function completeToday(plan, dk = todayKey()) {
   if (isDoneToday(plan, dk)) return;
+  if (VO.voIsPlan(plan)) {
+    if (dk !== todayKey()) return;
+    const due = VO.voToday(plan, dk).filter(x => x.due);
+    due.forEach(x => VO.voMark(plan, x.part.id, x.n, dk));
+    if (due.length) { recordStreakDay(); save(); }
+    return;
+  }
   const n = todaysPortion(plan, dk);
   if (!n) return;
   plan.position = Math.min(planTotal(plan), plan.position + n);
@@ -9991,6 +10511,7 @@ function completeToday(plan, dk = todayKey()) {
   save();
 }
 function uncompleteToday(plan, dk = todayKey()) {
+  if (VO.voIsPlan(plan)) { let did = false; while (VO.voUnmark(plan, dk)) did = true; if (did) save(); return; }
   const n = plan.log && plan.log[dk];
   if (!n) return;
   plan.position = Math.max(0, plan.position - n);
@@ -10002,6 +10523,7 @@ function uncompleteToday(plan, dk = todayKey()) {
 function estFinish(plan) {
   const st = planStats(plan);
   if (st.complete) return null;
+  if (VO.voIsPlan(plan)) { const f = VO.voFinish(plan).all; return f ? new Date(f + 'T12:00:00') : null; }
   if (plan.mode === 'bydate') return new Date(plan.targetDate + 'T12:00:00');
   // walk forward over reading days only
   let remaining = st.total - st.done, dk = todayKey(), guard = 0;
@@ -10037,14 +10559,22 @@ function createPrefab(key, readingDays) {
   return createPlan({ name: f.name, books: f.books(), mode: f.mode, chaptersPerDay: f.kind === 'fixed' ? 1 : 3, targetDate: f.target ? f.target() : null, readingDays, kind: f.kind || null });
 }
 
+// for a plan made before section plans: its place, as chapters read per book, and this week's share of it
+function gotOf(plan, from) {
+  const got = {}, week = {}, pos = plan.position || 0, wk = Math.min(pos, chaptersReadIn(plan, from, todayKey()));
+  chaptersOf(plan).slice(0, pos).forEach((c, i) => { got[c.book] = c.ch; if (i >= pos - wk) week[c.book] = (week[c.book] || 0) + 1; });
+  return { got, week };
+}
+
 function upNext(plan) {
+  if (VO.voIsPlan(plan)) { const t = VO.voToday(plan); return t.length ? VO.voSay(VO.voNext(plan, t[0].part, 1)) || null : null; }
   if (plan.kind === 'fixed') { const row = MCHEYNE[plan.position]; return row ? 'Day ' + (plan.position + 1) + ': ' + mcheyneRef(row) : null; }
   const chapters = chaptersOf(plan);
   const c = chapters[plan.position];
   return c ? c.book + ' ' + c.ch : null;
 }
 
-const RP = {PLAN_PRESETS,PREFABS,actualDayOf,booksForPreset,chaptersOf,chaptersRead,chaptersReadForPlan,completeToday,createPlan,createPrefab,estFinish,getPlan,isDoneToday,isReadingDay,mcheyneRef,planItemsForDate,planStats,planTotal,plans,portionRef,projectedPortion,refFor,refForRange,removePlan,todaysPortion,togglePlanDay,uncompleteToday,upNext};
+const RP = {PLAN_PRESETS,PREFABS,actualDayOf,adjustSections,booksForPreset,chaptersOf,chaptersRead,chaptersReadForPlan,completeToday,createPlan,createPrefab,createSections,estFinish,getPlan,gotOf,isDoneToday,isReadingDay,mcheyneRef,planItemsForDate,planStats,planTotal,plans,portionRef,projectedPortion,readAgain,readSection,refFor,refForRange,removePlan,todaysPortion,togglePlanDay,uncompleteToday,unreadSection,upNext};
 // Strive — targets engine (Phase 9.4): due dates + self-adjusting daily pace.
 //
 // Locked rule D-F: needed/day = remaining ÷ days-remaining (today inclusive),
@@ -12863,6 +13393,7 @@ const VIS = {setVisionKey,visionKey,visionReady,visionScanToc};
 
 
 
+
 load();
 SC.ensureKeys();
 
@@ -12870,7 +13401,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261225-1845'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261225-1845';
+const BUILD_ID = '20261229-1015'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1015';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -13255,6 +13786,10 @@ function applyModeTitle() {
 }
 function flipMode() {
   const next = MODE_OF_TAB[activeTab] === 'fitness' ? 'study' : 'fitness';
+  // ⚑ 25 Dec — THE FLIP SETS THE MODE ITSELF. switchTab only sets it for a tab that belongs to one mode, and
+  // Plan belongs to both; since Study began opening on Plan (11 Dec), leaving Fitness kept Fitness's bar:
+  // "I went to Fitness, now can't get back to study and the others."
+  setAppMode(next);
   switchTab(MODE_FIRST_TAB[next]);
 }
 function switchTab(tab) {
@@ -13702,7 +14237,7 @@ function dashboard() {
         const rest = !pdone && !RP.isReadingDay(p);
         return `<div class="row" style="margin-bottom:6px">
           <div class="grow" style="font-size:var(--fs-body);font-weight:600">${esc(p.name)}
-            <span class="muted" style="font-weight:400">· ${pst.complete ? 'complete' : rest ? 'rest day' : esc(RP.portionRef(p)) + (pdone ? ' ✓' : '')}</span></div>
+            <span class="muted" style="font-weight:400">· ${pst.complete ? 'complete' : rest ? 'rest day' : esc(RP.portionRef(p) || 'nothing due') + (pdone ? ' ✓' : '')}</span></div>
           <div style="font-weight:700;color:var(--accent);font-size:var(--fs-body)">${pst.pct}%</div>
         </div>
         <div class="progressbar" style="margin-bottom:8px"><div style="width:${pst.pct}%"></div></div>`;
@@ -19395,231 +19930,243 @@ function researchScreen() {
   main().append(wrap);
 }
 
-// ---------- Bible reading plans ----------
+// ---------- Bible reading (29 Dec 2026: the volumes; design approved in his prototype) ----------
+// ⚑ One body, two doors: the Reading side of the Road tab, and this screen from the dashboard, Settings,
+// the calendar and the ＋ fan. The pictures and the arithmetic are js/volumes.js; plans live in RP.
+let voShown = null, voOpen = null;   // which plan is on screen, and which volume is unfolded
+const voDate = dk => { const [y, m, d] = dk.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(y === Number(todayKey().slice(0, 4)) ? {} : { year: 'numeric' }) }); };
+const VO_RULE = '<svg class="vo-rule" width="120" height="9" viewBox="0 0 120 9" aria-hidden="true"><path d="M0 4.5H52M68 4.5H120M60 .8L64 4.5L60 8.2L56 4.5Z"/></svg>';
 function plansScreen() {
-  setHeader('Reading Plans', { back: readingHome });
-  const wrap = document.createElement('div');
-  renderPlans(wrap);
-  main().append(wrap);
+  setHeader('Scripture Reading', { back: stack.length > 1 });
+  main().append(voBody());
 }
-
-function renderPlans(body) {
-  RP.plans().forEach(p => {
-    const st = RP.planStats(p);
-    const done = RP.isDoneToday(p);
-    const ref = RP.portionRef(p);
-    const fin = RP.estFinish(p);
-    const el = h(`
-      <div class="list-item">
-        <div class="grow">
-          <div class="title">${esc(p.name)}${st.complete ? ' <span class="muted" style="font-weight:400">· complete</span>' : ''}</div>
-          <div class="sub">${st.done}/${st.total} ${p.kind === 'fixed' ? 'days' : 'chapters'} · ${st.pct}%${st.complete ? '' : ref ? ' · today: ' + esc(ref) + (done ? ' ✓' : '') : ''}</div>
-          <div class="progressbar" style="margin-top:6px"><div style="width:${st.pct}%"></div></div>
-          ${fin && !st.complete ? `<div class="sub" style="margin-top:3px">${p.mode === 'bydate' ? 'target' : 'on pace to finish'} ${fin.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>` : ''}
-        </div>
-        <span class="chev">›</span>
-      </div>`);
-    el.querySelector('.list-item').onclick = () => render(() => planDetail(p));
-    body.append(el);
+function voBody() {
+  const plans = RP.plans(), wrap = document.createElement('div');
+  wrap.className = 'vo';
+  if (!plans.length) {
+    wrap.append(h(`<div class="vo-head"><h2 class="vo-title">Bible Reading</h2>${VO_RULE}<div class="vo-line">Choose what to read and how fast.</div></div>
+      <button class="vo-begin" data-a="new">New plan</button>`));
+    wrap.querySelector('[data-a=new]').onclick = () => render(() => voBuild(null));
+    return wrap;
+  }
+  const p = plans.find(x => x.id === voShown) || plans[plans.length - 1];
+  voShown = p.id;
+  if (plans.length > 1) {
+    const tabs = h(`<div class="vo-tabs" role="group" aria-label="Reading plans">${plans.map(x => `<button data-id="${esc(x.id)}" class="${x === p ? 'on' : ''}" aria-pressed="${x === p}">${esc(x.name)}</button>`).join('')}</div>`).firstElementChild;
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => { voShown = b.dataset.id; voOpen = null; rerender(); });
+    wrap.append(tabs);
+    setTimeout(() => { const on = tabs.querySelector('.on'); if (on && on.offsetLeft != null) tabs.scrollLeft = Math.max(0, on.offsetLeft - tabs.offsetLeft - 60); }, 0);
+  }
+  const mine = VO.voIsPlan(p), st = RP.planStats(p), fixed = p.kind === 'fixed';
+  const { got, week } = mine ? { got: p.got, week: VO.voWeek(p) } : fixed ? { got: {}, week: {} } : RP.gotOf(p, weekStartKey());
+  // the line under the title: when it ends, and where he stands
+  let line = 'Every chapter read', stand = 0;
+  if (!st.complete && mine) {
+    const f = VO.voFinish(p), t = VO.voTurnPart(p), parts = VO.voParts(p.cfg);
+    stand = VO.voStanding(p);
+    line = t >= 0 ? (f.parts[t] ? parts[t].name + ' finishes ' + voDate(f.parts[t]) : parts[t].name + ' is finished') : f.all ? 'Finishes ' + voDate(f.all) : '';
+  } else if (!st.complete) { const f = RP.estFinish(p); line = f ? 'Finishes ' + voDate(todayKey(f)) : ''; }
+  const psalter = !fixed && (p.books || []).join() === 'Psalms' ? VO.voVolumes(['Psalms'], got, week) : null;   // the Psalms alone count as their five books
+  const bk = [...new Set(p.books || [])], bkDone = psalter ? psalter.filter(v => v.read === v.n).length : bk.filter(b => { const x = SC.allBooks.find(y => y.name === b); return x && (got[b] || 0) >= x.verses.length; }).length;
+  const nums = [[RP.chaptersReadForPlan(p.id, weekStartKey(), todayKey()), 'this week'], [st.done, 'of ' + st.total.toLocaleString('en-US') + (fixed ? ' days' : ' chapters')]];
+  const bkAll = psalter ? psalter.length : bk.length;
+  if (bkAll) nums.push([bkDone, 'of ' + bkAll + (bkAll === 1 ? ' book' : ' books')]);
+  wrap.append(h(`<div class="vo-head"><h2 class="vo-title">${esc(p.name)}</h2>${VO_RULE}
+      <div class="vo-line">${esc(line)}${stand && !st.complete ? `<span class="${stand < 0 ? 'behind' : 'ahead'}">${line ? ', ' : ''}${Math.abs(stand)} ${stand < 0 ? 'behind' : 'ahead'}</span>` : ''}</div></div>
+    <div class="vo-nums">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>`));
+  wrap.append(mine ? voTodayEl(p, st) : voOldToday(p, st));
+  if (!fixed) wrap.append(voShelfEl(p, mine, got, week));
+  const foot = h(`<div class="vo-foot"><span class="vo-key"><i class="wk"></i>this week<i></i>before</span><span class="grow"></span>${mine ? '<button class="vo-link" data-a="adjust">Adjust</button>' : '<button class="vo-link" data-a="del">Delete</button>'}<button class="vo-link" data-a="new">New plan</button></div>`).firstElementChild;
+  if (fixed) foot.querySelector('.vo-key').remove();
+  foot.querySelector('[data-a=new]').onclick = () => render(() => voBuild(null));
+  if (mine) foot.querySelector('[data-a=adjust]').onclick = () => render(() => voBuild(p));
+  else foot.querySelector('[data-a=del]').onclick = () => voDelete(p, rerender);
+  wrap.append(foot);
+  return wrap;
+}
+function voDelete(p, after) {
+  confirmSheet('Delete “' + p.name + '”? Its reading history goes with it.', {}, () => { RP.removePlan(p.id); voShown = null; toast('Plan deleted'); after(); });
+}
+// today: a circle on the left marks the passage read; the page edges below slide to where he stopped
+function voTodayEl(p, st) {
+  const box = document.createElement('div');
+  box.className = 'vo-today';
+  if (st.complete) {
+    const b = h('<button class="vo-begin">Read it again</button>').firstElementChild;
+    b.onclick = () => confirmSheet('Start “' + p.name + '” again from the beginning?', { yes: 'Start again' }, () => { RP.readAgain(p); rerender(); });
+    box.append(b);
+    const last = VO.voParts(p.cfg).filter(x => VO.voDoneCount(p, todayKey(), x.id)).pop();
+    if (last) { const u = h('<button class="vo-link">Undo the last reading</button>').firstElementChild; u.onclick = () => { RP.unreadSection(p, last.id); rerender(); }; box.append(u); }
+    return box;
+  }
+  const rows = VO.voToday(p), many = VO.voParts(p.cfg).length > 1 && (p.cfg.order === 'side' || rows.length > 1);
+  if (!rows.length) {
+    const t = VO.voTurnPart(p);
+    box.append(h(`<div class="vo-rest">${t >= 0 ? esc(VO.voParts(p.cfg)[t].name) + ' is finished. The next section starts next month.' : 'Nothing to read today.'}</div>`));
+  }
+  rows.forEach(x => {
+    const hand = VO.voInHand(p, x.part), say = n => VO.voSay(VO.voNext(p, x.part, n));
+    const row = h(`<div class="vo-row">
+        <div class="vo-rowtop">${x.n ? '<button class="vo-circle"><span></span></button>' : ''}<div class="vo-pass"></div>
+          <span class="vo-note">${esc(x.done ? x.done + ' read today' : !x.due ? 'not due today' : many ? x.part.name : 'today')}</span>${x.done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
+        ${x.n && hand ? `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${hand.n}" step="1" aria-label="Where you stopped in ${esc(hand.label)}"></div>
+        <div class="vo-under"><span>${esc(hand.label)}, ${hand.n} ${hand.n === 1 ? 'chapter' : 'chapters'}</span><i>slide to where you stopped</i></div>` : ''}
+      </div>`).firstElementChild;
+    let n = x.n;
+    const draw = () => {
+      row.querySelector('.vo-pass').textContent = n ? say(n) : 'Finished';
+      if (!n) return;
+      row.querySelector('.vo-circle').setAttribute('aria-label', 'Mark ' + say(n) + ' read');
+      row.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { h: 34, cuts: false, pick: n });
+    };
+    draw();
+    const un = row.querySelector('[data-a=undo]');
+    if (un) un.onclick = () => { RP.unreadSection(p, x.part.id); rerender(); };
+    if (n) {
+      const slide = row.querySelector('input');
+      slide.value = String(Math.min(hand.n, hand.read + n));
+      slide.oninput = () => { n = Math.max(1, Number(slide.value) - hand.read); draw(); };
+      row.querySelector('.vo-circle').onclick = () => { RP.readSection(p, x.part.id, n); toast(VO.voDayDone(p) ? 'Today’s reading is done' : 'Read'); rerender(); };
+    }
+    box.append(row);
   });
-  if (!RP.plans().length) body.append(h(`<div class="empty">No reading plans yet.<br>Whole Bible, one testament, or any set of books — at your pace.</div>`));
-  const btn = h(`<button class="btn" style="margin-top:12px">＋ New reading plan</button>`);
-  btn.firstChild.onclick = () => render(planCreate);
-  body.append(btn);
+  return box;
 }
-
-function planCreate() {
-  setHeader('New reading plan', { step: true, back: plansScreen });
+// plans made before 29 Dec, M'Cheyne and the chronological order: the day's portion, all or nothing
+function voOldToday(p, st) {
+  const done = RP.isDoneToday(p), ref = RP.portionRef(p);
+  const box = h(`<div class="vo-today">${st.complete ? '<div class="vo-rest">Finished.</div>' : !ref ? '<div class="vo-rest">A day off for this plan.</div>' : `<div class="vo-row"><div class="vo-rowtop">${done ? '' : `<button class="vo-circle" aria-label="Mark ${esc(ref)} read"><span></span></button>`}<div class="vo-pass">${esc(ref)}</div><span class="vo-note">${done ? 'read today' : 'today'}</span>${done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div></div>`}</div>`).firstElementChild;
+  const c = box.querySelector('.vo-circle'), u = box.querySelector('[data-a=undo]');
+  if (c) c.onclick = () => { RP.completeToday(p); rerender(); };
+  if (u) u.onclick = () => { RP.uncompleteToday(p); rerender(); };
+  return box;
+}
+function voShelfEl(p, mine, got, week) {
+  const el = document.createElement('div'), parts = mine ? VO.voParts(p.cfg) : [{ id: 'all', name: '', books: p.books || [] }];
+  const turn = mine ? VO.voTurnPart(p) : -1, live = mine ? VO.voToday(p).map(x => (VO.voNext(p, x.part, 1)[0] || [])[0]) : [];
+  let html = '';
+  parts.forEach((part, i) => {
+    const vols = VO.voVolumes(part.books, got, week);
+    if (parts.length > 1 && vols.length > 1) html += `<h3 class="vo-label vo-group">${esc(part.name)}</h3>`;
+    vols.forEach((v, j) => {
+      const key = p.id + ':' + i + ':' + j, open = voOpen === key, psalter = v.segs[0].book === 'Psalms' && v.segs.length === 1;
+      const now = v.read < v.n && v.segs.some(s => live.includes(s.book) && (!psalter || ((got.Psalms || 0) >= s.from - 1 && (got.Psalms || 0) < s.from - 1 + s.n)));
+      const full = v.read > 0 || now, labels = full && !open ? VO.voLabels(v) : [];
+      html += `<div class="vo-vol"><button class="vo-volbtn" data-v="${esc(key)}" aria-expanded="${open}">
+          <span class="vo-volhead"><span class="vo-name">${esc(v.name)}</span>${turn >= 0 && parts.length > 1 && v.read < v.n ? `<i>${VO.voTurnMonths(p, i)}</i>` : ''}<span class="vo-dots"></span><span class="vo-count${v.read ? ' on' : ''}">${v.read === v.n ? 'read' : v.read + ' of ' + v.n}</span></span>
+          <span class="vo-band${full ? '' : ' slim'}">${VO.voStrip(v.segs, { h: 30 })}</span></button>
+        ${labels.length ? `<div class="vo-names">${labels.map(l => `<span style="left:${l.x.toFixed(2)}%" class="${l.on ? 'on' : ''}">${esc(l.t)}</span>`).join('')}</div>` : ''}
+        ${open ? `<div class="vo-books">${v.segs.map(s => `<div><span>${esc(s.label)}</span><span class="vo-mini">${VO.voStrip([s], { h: 13, cuts: false })}</span><span class="vo-count">${s.read === s.n ? 'read' : s.read + ' of ' + s.n}</span></div>`).join('')}</div>` : ''}</div>`;
+    });
+  });
+  el.className = 'vo-shelf';
+  el.innerHTML = html;
+  el.querySelectorAll('.vo-volbtn').forEach(b => b.onclick = () => {
+    voOpen = voOpen === b.dataset.v ? null : b.dataset.v;
+    el.replaceWith(voShelfEl(p, mine, got, week));
+  });
+  return el;
+}
+// making or adjusting a plan. Taps redraw the page; typing only refreshes the results, so a field keeps its focus
+function voBuild(p) {
+  setHeader(p ? 'Adjust plan' : 'New plan', { step: true, back: goBack });
   holdScreen();   // H6
   const wrap = document.createElement('div');
-  let preset = 'whole', mode = 'perday';
-  const picked = {};
-  const days = new Set([0, 1, 2, 3, 4, 5, 6]);
-
-  // prefabricated plans
-  const prefabCard = h(`
-    <div class="card"><h3>Start from a known plan</h3>
-      ${RP.PREFABS.map(f => `
-        <div class="list-item" data-pf="${f.key}" style="margin-bottom:6px">
-          <div class="grow"><div class="title" style="font-size:var(--fs-body)">${f.name}</div>
-          <div class="sub">${f.blurb}</div></div>
-          <span class="chev">›</span>
-        </div>`).join('')}
-      <div class="muted" style="font-size:var(--fs-meta)">Prefabs use your reading-day selection below. Or build your own underneath.</div>
-    </div>`).firstElementChild;
-  prefabCard.querySelectorAll('[data-pf]').forEach(el => el.onclick = () => {
-    const p = RP.createPrefab(el.dataset.pf, [...days].sort());
-    toast('Plan created — first portion: ' + (RP.portionRef(p) || 'starts on your next reading day'));
-    render(() => planDetail(p));
-  });
-  wrap.append(prefabCard);
-
-  const card = h(`
-    <div class="card">
-      <h3 style="margin-bottom:8px">Or build your own</h3>
-      <input data-a="name" placeholder="Plan name (e.g. NT in 90 days)" style="width:100%;${FIN};margin-bottom:10px">
-      <h3>Scope</h3>
-      <div class="pillrow" data-a="presets">${RP.PLAN_PRESETS.map(([v, l]) => `<button class="pill ${v === 'whole' ? 'on' : ''}" data-p="${v}">${l}</button>`).join('')}</div>
-      <div data-a="bookgrid"></div>
-      <h3 style="margin-top:10px">Reading days</h3>
-      <div class="pillrow" data-a="days">
-        ${PL.DOW.map((d, i) => `<button class="pill on" data-dow="${i}">${d}</button>`).join('')}
-      </div>
-      <h3 style="margin-top:4px">Pace</h3>
-      <div class="pillrow">
-        <button class="pill on" data-md="perday">Chapters per day</button>
-        <button class="pill" data-md="bydate">Finish by a date</button>
-      </div>
-      <div class="row" data-a="pace" style="margin-bottom:10px"></div>
-      <div class="muted" data-a="summary" style="font-size:var(--fs-meta);margin-bottom:10px"></div>
-      <button class="btn" data-a="create">Create plan</button>
-    </div>`).firstElementChild;
-
-  const grid = card.querySelector('[data-a=bookgrid]');
-  const paceBox = card.querySelector('[data-a=pace]');
-  const summary = card.querySelector('[data-a=summary]');
-
-  function currentBooks() {
-    if (preset !== 'custom') return RP.booksForPreset(preset);
-    return SC.allBooks.filter(b => picked[b.name]).map(b => b.name);
-  }
-  function chapterCount() {
-    return currentBooks().reduce((a, n) => a + (SC.allBooks.find(b => b.name === n) || { chapters: 0 }).chapters, 0);
-  }
-  function drawGrid() {
-    grid.innerHTML = '';
-    if (preset !== 'custom') return;
-    const g = document.createElement('div');
-    g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:8px';
-    SC.allBooks.forEach(b => {
-      const cell = document.createElement('div');
-      cell.className = 'cell' + (picked[b.name] ? ' done' : '');
-      cell.style.fontSize = '10px';
-      cell.textContent = SC.abbr(b.name);
-      cell.title = b.name;
-      cell.onclick = () => { picked[b.name] = !picked[b.name]; cell.classList.toggle('done'); drawSummary(); };
-      g.append(cell);
-    });
-    grid.append(g);
-  }
-  function drawPace() {
-    paceBox.innerHTML = '';
-    if (mode === 'perday') {
-      paceBox.append(h(`<input data-a="cpd" placeholder="Chapters/day" inputmode="numeric" value="3" style="width:140px;${FIN}">`).firstChild);
-    } else {
-      const def = new Date(Date.now() + 90 * 86400000);
-      const defStr = def.getFullYear() + '-' + String(def.getMonth() + 1).padStart(2, '0') + '-' + String(def.getDate()).padStart(2, '0');
-      paceBox.append(h(`<input data-a="target" type="date" value="${defStr}" style="${FIN}">`).firstChild);
-    }
-    const inp = paceBox.querySelector('input');
-    inp.oninput = drawSummary;
-  }
-  function drawSummary() {
-    const total = chapterCount();
-    if (!total) { summary.textContent = ''; return; }
-    const perWeek = days.size;
-    const dayNote = perWeek === 7 ? '' : ' (' + perWeek + ' reading day' + (perWeek === 1 ? '' : 's') + '/week)';
-    if (mode === 'perday') {
-      const cpd = Math.max(1, Number(card.querySelector('[data-a=cpd]')?.value) || 3);
-      const readDays = Math.ceil(total / cpd);
-      const calDays = Math.ceil(readDays * 7 / perWeek);
-      summary.textContent = total.toLocaleString() + ' chapters · ' + readDays + ' reading days ≈ ' + calDays + ' calendar days' + dayNote;
-    } else {
-      const t = card.querySelector('[data-a=target]')?.value;
-      if (t) {
-        const calDays = Math.max(1, Math.round((new Date(t + 'T12:00:00') - Date.now()) / 86400000) + 1);
-        const readDays = Math.max(1, Math.round(calDays * perWeek / 7));
-        summary.textContent = total.toLocaleString() + ' chapters · ~' + Math.ceil(total / readDays) + ' chapters per reading day' + dayNote;
-      }
-    }
-  }
-
-  card.querySelectorAll('[data-dow]').forEach(b => b.onclick = () => {
-    const i = Number(b.dataset.dow);
-    days.has(i) ? days.delete(i) : days.add(i);
-    if (!days.size) days.add(i);   // at least one reading day
-    card.querySelectorAll('[data-dow]').forEach(x => x.classList.toggle('on', days.has(Number(x.dataset.dow))));
-    drawSummary();
-  });
-  card.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
-    preset = b.dataset.p;
-    card.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x.dataset.p === preset));
-    drawGrid(); drawSummary();
-  });
-  card.querySelectorAll('[data-md]').forEach(b => b.onclick = () => {
-    mode = b.dataset.md;
-    card.querySelectorAll('[data-md]').forEach(x => x.classList.toggle('on', x.dataset.md === mode));
-    drawPace(); drawSummary();
-  });
-  card.querySelector('[data-a=create]').onclick = () => {
-    const books = currentBooks();
-    if (!books.length) { toast('Pick at least one book'); return; }
-    const name = card.querySelector('[data-a=name]').value.trim() ||
-      (RP.PLAN_PRESETS.find(x => x[0] === preset) || ['', 'Reading plan'])[1];
-    const cpd = Number(card.querySelector('[data-a=cpd]')?.value) || 3;
-    const target = card.querySelector('[data-a=target]')?.value || null;
-    if (mode === 'bydate' && !target) { toast('Pick a target date'); return; }
-    const p = RP.createPlan({ name, books, mode, chaptersPerDay: cpd, targetDate: target, readingDays: [...days].sort() });
-    toast('Plan created — first portion: ' + (RP.portionRef(p) || 'starts on your next reading day'));
-    render(() => planDetail(p));
+  wrap.className = 'vo vo-build';
+  main().append(wrap);
+  let cfg = p ? { ...VO.voDefaultCfg(), ...JSON.parse(JSON.stringify(p.cfg)) } : VO.voDefaultCfg(), name = p && p.name !== VO.voAutoName(p.cfg) ? p.name : '', books = cfg.own.length > 0;
+  const pill = (on, attr, label, cls = '') => `<button class="pill ${cls} ${on ? 'on' : ''}" aria-pressed="${!!on}" ${attr}>${label}</button>`;
+  const trial = () => {
+    if (!p) return VO.voNewPlan(cfg, name, todayKey());
+    return VO.voSetCfg(JSON.parse(JSON.stringify(p)), cfg, todayKey());
   };
-
-  drawPace(); drawSummary();
-  wrap.append(card);
-  main().append(wrap);
-}
-
-function planDetail(p) {
-  setHeader(p.name, { back: plansScreen });
-  const wrap = document.createElement('div');
-  const st = RP.planStats(p);
-  const fin = RP.estFinish(p);
-  wrap.append(h(`
-    <div class="card">
-      <div class="row"><div class="grow"><div class="big">${st.pct}%</div>
-      <div class="muted">${st.done}/${st.total} ${p.kind === 'fixed' ? 'days' : 'chapters'}${RP.upNext(p) ? ' · up next: ' + esc(RP.upNext(p)) : ''}</div></div></div>
-      <div class="progressbar" style="margin-top:8px;height:7px"><div style="width:${st.pct}%"></div></div>
-      <div class="muted" style="font-size:var(--fs-meta);margin-top:8px">${p.kind === 'fixed' ? "M'Cheyne fixed calendar · 4 readings per reading day" : p.mode === 'perday' ? p.chaptersPerDay + ' chapters/day' : 'finish by ' + new Date(p.targetDate + 'T12:00:00').toLocaleDateString()}${fin && !st.complete ? ' · projected ' + fin.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''} · started ${new Date(p.created).toLocaleDateString()}</div>
-    </div>`));
-
-  if (!st.complete) {
-    const done = RP.isDoneToday(p);
-    const ref = RP.portionRef(p);
-    const restDay = !done && !RP.isReadingDay(p);
-    const dayNames = (p.readingDays || []).length === 7 ? 'every day' : (p.readingDays || []).map(d => PL.DOW[d]).join(' · ');
-    const today = h(`
-      <div class="card" style="${done || restDay ? '' : 'border-color:var(--accent)'}">
-        <h3>Today's portion</h3>
-        ${restDay
-          ? `<div class="muted" style="font-size:var(--fs-body)">Rest day — this plan reads ${esc(dayNames)}.</div>`
-          : `${p.kind === 'fixed' ? ref.split(' · ').map(r => '<div style="font-size:var(--fs-body);font-weight:700;">' + esc(r) + '</div>').join('') : '<div style="font-size:var(--fs-title);font-weight:700;">' + esc(ref) + '</div>'}
-             <button class="btn ${done ? 'secondary' : ''}" style="margin-top:12px">${done ? '✓ Done today — tap to undo' : 'Mark read'}</button>`}
-      </div>`).firstElementChild;
-    const btn = today.querySelector('button');
-    if (btn) btn.onclick = () => {
-      if (done) RP.uncompleteToday(p);
-      else { RP.completeToday(p); celebrate('Portion read ✓'); }
-      rerender();
+  function results() {
+    const t = trial(), c = VO.voCtx(t), miss = c.sched.miss, left = c.totals.reduce((a, n, i) => a + n - c.pos[i], 0), good = left > 0 && miss == null;
+    const f = good ? VO.voFinish(t) : null, how = good ? VO.voHow(t) : [];
+    c.parts.forEach((part, i) => {
+      const row = wrap.querySelector(`.vo-part[data-id="${part.id}"]`);
+      if (!row) return;
+      row.querySelector('.vo-by').textContent = c.pos[i] >= c.totals[i] ? 'read' : f && f.parts[i] ? 'by ' + voDate(f.parts[i]) : '';
+      const hw = row.querySelector('.vo-how');
+      hw.textContent = how[i] || ''; hw.style.display = how[i] ? '' : 'none';
+    });
+    const rate = cfg.pace === 'chapters' ? (cfg.order === 'side' && c.parts.length > 1 ? ', ' + c.parts.reduce((a, x, i) => a + (c.pos[i] < c.totals[i] ? Math.max(1, Math.floor(Number(cfg.rate[x.id])) || 1) : 0), 0) + ' a day in all' : '')
+      : good ? ', about ' + (() => { const x = left / c.sched.days; return x < 10 ? String(Math.round(x * 10) / 10) : Math.round(x); })() + ' a day in all' : '';
+    wrap.querySelector('.vo-fin').textContent = !c.parts.length ? 'Choose something to read' : !left ? 'All read' : miss != null ? 'That is too short' : 'Finishes ' + voDate(f.all);
+    wrap.querySelector('.vo-finsub').textContent = !c.parts.length ? 'Tap any section above' : !left ? '' : miss != null ? (miss < 0 ? 'None of your reading days fall in that time' : c.parts[miss].name + ' gets no month in that time') : left.toLocaleString('en-US') + (left === 1 ? ' chapter' : ' chapters') + (p ? ' left' : '') + rate;
+    const go = wrap.querySelector('[data-a=save]');
+    go.disabled = !good; go.style.display = good ? '' : 'none';
+    wrap.querySelector('[data-a=name]').placeholder = VO.voAutoName(cfg) || 'Name';
+  }
+  function draw() {
+    const span = cfg.pace !== 'chapters', parts = VO.voParts(cfg), held = VO.voHeldBySection(cfg), ratio = span && cfg.order === 'side' && parts.length > 1;
+    const field = cfg.pace === 'chapters' ? 'rate' : 'ratio', ask = !span || (ratio && cfg.share === 'ratio'), quick = cfg.pace === 'months' ? [1, 2, 3, 6, 12] : [30, 60, 90, 180, 365];
+    wrap.innerHTML = `
+      <h3 class="vo-label">What to read</h3>
+      <div class="vo-pills">${VO.VO_PARTS.map(x => pill(cfg.parts.includes(x[0]), `data-part="${x[0]}"`, x[0] === 'heb' ? 'Hebrews to Rev' : esc(x[1]))).join('')}</div>
+      <button class="vo-link" data-a="books" aria-expanded="${books}">${books ? 'Hide single books' : 'Choose single books'}</button>
+      ${books ? `<div class="vo-bookgrid">${SC.allBooks.map(b => `<button class="pill ${held.has(b.name) || cfg.own.includes(b.name) ? 'on' : ''}" ${held.has(b.name) ? 'disabled' : ''} aria-label="${esc(b.name)}" aria-pressed="${cfg.own.includes(b.name)}" data-book="${esc(b.name)}">${esc(SC.abbr(b.name))}</button>`).join('')}</div>` : ''}
+      <h3 class="vo-label">In what order</h3>
+      <div class="vo-line3">${[['side', 'Side by side'], ['through', 'One by one'], ['month', 'By month']].map(([k, l]) => pill(cfg.order === k, `data-order="${k}"`, l)).join('')}</div>
+      <h3 class="vo-label">At what pace</h3>
+      <div class="vo-line3">${[['chapters', 'Chapters a day'], ['days', 'In days'], ['months', 'In months']].map(([k, l]) => pill(cfg.pace === k, `data-pace="${k}"`, l)).join('')}</div>
+      ${span ? `<label class="vo-span">Finish in <input type="number" inputmode="numeric" min="1" data-a="span" value="${esc(String(cfg.n[cfg.pace] ?? ''))}"> ${cfg.pace}</label>
+        <div class="vo-line3 vo-quick">${quick.map(v => pill(Number(cfg.n[cfg.pace]) === v, `data-n="${v}"`, v)).join('')}</div>` : ''}
+      ${ratio ? `<div class="vo-line3">${[['together', 'Finish together'], ['ratio', 'Set a ratio']].map(([k, l]) => pill(cfg.share === k, `data-share="${k}"`, l)).join('')}</div>` : ''}
+      <div class="vo-parts">${parts.map(x => { const v = cfg[field][x.id] ?? 1; return `<div class="vo-part" data-id="${x.id}">
+          <div class="vo-volhead"><span class="vo-name">${esc(x.name)}</span><span class="vo-dots"></span><span class="vo-by"></span></div><div class="vo-how"></div>
+          ${cfg.order === 'month' && parts.length > 1 ? `<div class="vo-line3 vo-when">${[[0, 'In its month'], [1, 'Every day']].map(([k, l]) => pill(cfg.always.includes(x.id) === !!k, `data-when="${k}" aria-label="${esc(x.name)}: ${l.toLowerCase()}"`, l)).join('')}</div>` : ''}
+          ${ask ? `<div class="vo-picks">${[1, 2, 3, 4, 5].map(k => pill(Number(v) === k, `data-v="${k}" aria-label="${field === 'rate' ? k + ' a day from ' : 'A share of ' + k + ' for '}${esc(x.name)}"`, k, 'vo-num')).join('')}<label>or <input type="number" inputmode="numeric" min="1" aria-label="${field === 'rate' ? 'Chapters a day from ' : 'Share for '}${esc(x.name)}" value="${esc(String(v))}"></label></div>` : ''}</div>`; }).join('')}</div>
+      <h3 class="vo-label">Reading days</h3>
+      <div class="vo-line3 vo-dow">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => pill(cfg.days.includes(i), `data-dow="${i}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]}"`, l, 'vo-num')).join('')}</div>
+      <h3 class="vo-label">Name</h3>
+      <input class="vo-nameinput" data-a="name" value="${esc(name)}" maxlength="40" aria-label="Plan name">
+      <div class="vo-end"><div class="vo-fin"></div><div class="vo-finsub"></div></div>
+      <button class="vo-begin" data-a="save">${p ? 'Save changes' : 'Begin'}</button>
+      <div class="vo-foot">${p ? '<button class="vo-link vo-del" data-a="del">Delete this plan</button>' : '<button class="vo-link" data-a="known">M’Cheyne or chronological</button>'}</div>`;
+    const on = (sel, fn) => wrap.querySelectorAll(sel).forEach(b => b.onclick = () => { fn(b); draw(); });
+    on('[data-part]', b => { cfg = VO.voTogglePart(cfg, b.dataset.part); });
+    on('[data-book]', b => { cfg = VO.voToggleBook(cfg, b.dataset.book); });
+    on('[data-a=books]', () => { books = !books; });
+    on('[data-order]', b => { cfg.order = b.dataset.order; });
+    on('[data-pace]', b => { cfg.pace = b.dataset.pace; });
+    on('[data-n]', b => { cfg.n[cfg.pace] = Number(b.dataset.n); });
+    on('[data-share]', b => { cfg.share = b.dataset.share; });
+    on('[data-dow]', b => { const i = Number(b.dataset.dow), d = cfg.days.includes(i) ? cfg.days.filter(x => x !== i) : [...cfg.days, i].sort(); if (d.length) cfg.days = d; else toast('Keep at least one day'); });
+    const lit = (box, v) => box.querySelectorAll('[data-v], [data-n]').forEach(b => { const y = Number(b.dataset.v || b.dataset.n) === Number(v); b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
+    wrap.querySelectorAll('.vo-part').forEach(row => {
+      const id = row.dataset.id, inp = row.querySelector('input');
+      row.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { cfg.always = cfg.always.filter(x => x !== id); if (b.dataset.when === '1') cfg.always.push(id); draw(); });
+      if (!inp) return;
+      row.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cfg[field][id] = Number(b.dataset.v); draw(); });
+      inp.onfocus = () => inp.select && inp.select();
+      inp.oninput = () => { cfg[field][id] = Math.max(1, Math.min(150, Math.floor(Number(inp.value)) || 1)); lit(row, inp.value); results(); };
+      inp.onblur = () => { inp.value = String(cfg[field][id] ?? 1); lit(row, inp.value); };
+    });
+    const sp = wrap.querySelector('[data-a=span]');
+    if (sp) {
+      sp.onfocus = () => sp.select && sp.select();
+      sp.oninput = () => { cfg.n[cfg.pace] = Math.max(1, Math.min(cfg.pace === 'months' ? 120 : 3650, Math.floor(Number(sp.value)) || 1)); lit(wrap.querySelector('.vo-quick'), sp.value); results(); };
+      sp.onblur = () => { sp.value = String(cfg.n[cfg.pace]); lit(wrap.querySelector('.vo-quick'), sp.value); };
+    }
+    wrap.querySelector('[data-a=name]').oninput = e => { name = e.target.value; };
+    wrap.querySelector('[data-a=save]').onclick = () => {
+      if (p) { if (JSON.stringify(cfg) !== JSON.stringify(p.cfg)) RP.adjustSections(p, cfg, name); else { p.name = name.trim() || VO.voAutoName(cfg); save(); } toast('Plan updated'); }
+      else { voShown = RP.createSections(cfg, name).id; voOpen = null; toast('Plan started'); }
+      goBack();
     };
-    wrap.append(today);
-  } else {
-    wrap.append(h(`<div class="card" style="text-align:center;padding:22px"><div style="font-weight:700">Plan complete</div></div>`));
+    const del = wrap.querySelector('[data-a=del]'), known = wrap.querySelector('[data-a=known]');
+    if (del) del.onclick = () => voDelete(p, goBack);
+    if (known) known.onclick = () => openSheet('Known plans', (body, close) => {
+      RP.PREFABS.filter(f => f.key === 'mcheyne' || f.key === 'chrono').forEach(f => {
+        const el = h(`<div class="list-item"><div class="grow"><div class="title">${esc(f.name)}</div><div class="sub">${esc(f.blurb)}</div></div><span class="chev">›</span></div>`).firstElementChild;
+        el.onclick = () => { voShown = RP.createPrefab(f.key, cfg.days.slice()).id; voOpen = null; close(); toast('Plan started'); goBack(); };
+        body.append(el);
+      });
+    });
+    results();
   }
-
-  const recent = Object.entries(p.log || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
-  if (recent.length) {
-    wrap.append(sectionTitle('Recent days'));
-    recent.forEach(([dk, n]) => wrap.append(h(`
-      <div class="list-item" style="cursor:default"><div class="grow">
-        <span style="font-weight:700">${p.kind === 'fixed' ? 'Daily readings ✓' : n + ' chapter' + (n === 1 ? '' : 's')}</span>
-        <span class="muted" style="margin-left:8px">${PL.fmtDate(dk)}</span>
-      </div></div>`)));
-  }
-
-  const del = h(`<button class="btn danger" style="margin-top:16px">Delete this plan</button>`);
-  del.firstChild.onclick = () => { RP.removePlan(p.id); toast('Plan deleted'); goBack(); };
-  wrap.append(del);
-  main().append(wrap);
+  draw();
 }
 
 // ---------- Creeds, Catechisms & Confessions ----------
@@ -27705,14 +28252,15 @@ function plusBible(fan) {
   plusChoose(fan, 'Bible reading', plans.map(p => ({ label: p.name, on: () => plusBiblePlan(fan, p) })));
 }
 function plusBiblePlan(fan, plan, dk = todayKey()) {
+  const vol = VO.voIsPlan(plan);   // a section plan is marked on the day he reads, so there is no other day to step to
   const done = RP.isDoneToday(plan, dk);
-  const ref = RP.portionRef(plan, dk) || 'Portion';
+  const ref = RP.portionRef(plan, dk) || (vol ? 'Nothing due today' : 'Portion');
   const dateLbl = (dk === todayKey() ? 'Today · ' : '') + PL.fmtDate(dk);
   const p = plusEntryShell(fan, plan.name,
     `<div class="row" style="margin-bottom:8px">
-       <button class="plus-linkback" data-prev style="font-size:var(--fs-body)">‹</button>
+       <button class="plus-linkback" data-prev style="font-size:var(--fs-body)${vol ? ';visibility:hidden' : ''}">‹</button>
        <div class="grow" style="text-align:center;font-weight:700;font-size:var(--fs-body)">${esc(dateLbl)}</div>
-       <button class="plus-linkback" data-next style="font-size:var(--fs-body)">›</button>
+       <button class="plus-linkback" data-next style="font-size:var(--fs-body)${vol ? ';visibility:hidden' : ''}">›</button>
      </div>
      <div class="muted" style="font-size:var(--fs-body);margin-bottom:12px;text-align:center">${esc(ref)}</div>
      <button class="pill ${done ? '' : 'on'}" data-a="mark" style="padding:12px;width:100%">${done ? '✓ Read — tap to undo' : 'Mark read'}</button>
@@ -27723,7 +28271,8 @@ function plusBiblePlan(fan, plan, dk = todayKey()) {
   p.querySelector('[data-a=mark]').onclick = () => {
     if (done) { RP.uncompleteToday(plan, dk); toast('Marked not read'); plusBiblePlan(fan, plan, dk); }
     // logging a day advances to the next so you can quickly read ahead
-    else { RP.completeToday(plan, dk); toast('Read ✓ ' + PL.fmtDate(dk)); plusBiblePlan(fan, plan, addDaysKey(dk, 1)); }
+    else if (vol && !RP.portionRef(plan, dk)) toast('Nothing due today');
+    else { RP.completeToday(plan, dk); toast('Read ✓ ' + PL.fmtDate(dk)); plusBiblePlan(fan, plan, vol ? dk : addDaysKey(dk, 1)); }
   };
 }
 
@@ -28870,12 +29419,13 @@ function roadPlanSheet() {
 // ---------- the Road ----------
 let roadView = 'map';   // ⚑ the switch at the top of the Road tab (4 Nov): the map or the circuit
 function roadSwitch() {
-  const row = h(`<div class="pillrow road-switch"><button class="pill ${roadView === 'map' ? 'on' : ''}" data-v="map">Library</button><button class="pill ${roadView === 'circuit' ? 'on' : ''}" data-v="circuit">Circuit</button></div>`).firstElementChild;
+  const row = h(`<div class="pillrow road-switch"><button class="pill ${roadView === 'map' ? 'on' : ''}" data-v="map">Library</button><button class="pill ${roadView === 'circuit' ? 'on' : ''}" data-v="circuit">Circuit</button><button class="pill ${roadView === 'reading' ? 'on' : ''}" data-v="reading">Reading</button></div>`).firstElementChild;
   row.querySelectorAll('.pill').forEach(b => b.onclick = () => { if (roadView !== b.dataset.v) { roadView = b.dataset.v; rerender(); } });
   return row;
 }
 function roadScreen() {
-  setHeader(roadView === 'circuit' ? 'The Circuit' : 'Library', { back: stack.length > 1 });
+  setHeader(roadView === 'circuit' ? 'The Circuit' : roadView === 'reading' ? 'Scripture Reading' : 'Library', { back: stack.length > 1 });
+  if (roadView === 'reading') { main().append(roadSwitch()); main().append(voBody()); return; }
   if (roadView === 'circuit') { main().append(roadSwitch()); circuitBody(); return; }
   main().append(roadSwitch());
   const wrap = document.createElement('div');
