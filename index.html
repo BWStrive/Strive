@@ -1058,13 +1058,12 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-line { font-style: italic; font-size: var(--fs-body); color: var(--text-2); }
 .vo-line .ahead { color: var(--gold); }
 .vo-line .behind { color: var(--danger); }
-.vo-nums { display: flex; margin-top: 16px; }
+.vo-nums { display: flex; margin: 18px 0 22px; }
 .vo-nums > div { flex: 1 1 0; min-width: 0; text-align: center; }
-.vo-nums > div + div { border-left: 1px solid var(--line); }
 .vo-nums b { display: block; font-weight: 500; font-size: 30px; line-height: 1; }
 .vo-nums span { font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
-.vo-today { margin-top: 18px; border-top: 1px solid var(--line); text-align: center; }
-.vo-row { padding: 11px 0 9px; border-bottom: 1px solid var(--line); text-align: left; }
+.vo-today { padding: 8px 0 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+.vo-row { padding: 6px 0 4px; text-align: left; }
 .vo-rowtop { display: flex; align-items: center; gap: 2px; min-height: 44px; }
 .vo-circle { flex: none; width: 44px; height: 44px; margin-left: -9px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .vo-circle span { width: 25px; height: 25px; border-radius: 50%; border: 1.3px solid var(--gold); }
@@ -1082,51 +1081,44 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo-text sup { font-size: 13px; font-weight: 600; line-height: 0; color: var(--gold); margin-right: 3px; }
 .vo-poem { margin: 0 0 .7em; }
 .vo-poem > div { text-indent: -1.1em; }
-.vo-text .vo-rest { border: 0; text-align: center; font-size: var(--fs-body); }
+.vo-text .vo-rest { text-align: center; font-size: var(--fs-body); }
 .vo-esv { text-align: center; font-size: var(--fs-meta); color: var(--text-3); }
 .vo-note { flex: none; max-width: 42%; text-align: right; font-size: var(--fs-meta); color: var(--text-2); }
 .vo-link { min-height: 44px; padding: 0 0 0 16px; border: 0; background: none; font-style: italic !important; color: var(--gold); cursor: pointer; }
 .vo-build > .vo-link { padding-left: 0; }
-.vo-rest { padding: 16px 0; font-style: italic; color: var(--text-2); border-bottom: 1px solid var(--line); }
-.vo-slide { position: relative; height: 34px; margin-top: 3px; }
-.vo-edges { height: 100%; }
-.vo-slide input { position: absolute; left: 0; top: -5px; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: pointer; }
+.vo-rest { padding: 12px 0; font-style: italic; color: var(--text-2); }
+.vo-slide { position: relative; height: 30px; }
+.vo-edges { position: absolute; left: 0; right: 0; top: 12px; height: 6px; }
+.vo-knob { position: absolute; top: 6px; width: 18px; height: 18px; margin-left: -9px; border: 1.3px solid var(--gold); border-radius: 50%; background: var(--card); pointer-events: none; }
+.vo-slide input { position: absolute; left: -16px; top: -7px; width: calc(100% + 32px); height: 44px; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.vo-slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 44px; }   /* as wide as the overhang, so the finger and the knob agree */
+.vo-slide input::-moz-range-thumb { width: 32px; height: 44px; border: 0; }
 .vo-slide:focus-within { outline: 1.5px solid var(--gold); outline-offset: 4px; }
-.vo-under { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
-.vo-strip { display: block; width: 100%; height: 100%; }
-.vo-strip path { fill: none; }
-.vo-leaf { stroke: var(--text-2); stroke-width: .7; opacity: .5; }
-.vo-old { stroke: var(--read); }
-.vo-wk { stroke: var(--read-new); }
-.vo-cut { stroke: var(--text); stroke-width: .9; }
-.vo-w1 { fill: var(--read); opacity: .42; }
-.vo-w2 { fill: var(--read-new); opacity: .5; }
-.vo-pick { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.vo-strip { display: block; width: 100%; height: 100%; border-radius: 3px; background: var(--track); }
+.vo-old { fill: var(--read); }
+.vo-wk { fill: var(--read-new); }
+.vo-pick { fill: var(--gold); opacity: .32; }
 .vo-label { margin: 22px 0 8px; font-family: var(--serif-display); font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--gold); }
 .vo-build > .vo-label:first-child { margin-top: 6px; }
 .vo-group { text-align: center; margin: 24px 0 2px; }
-.vo-vol { margin-top: 15px; }
-.vo-volbtn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-.vo-volhead { display: flex; align-items: baseline; gap: 7px; margin-bottom: 4px; white-space: nowrap; }
+.vo-vol { margin-top: 6px; }
+.vo-volbtn { display: block; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.vo-volhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; white-space: nowrap; }
 .vo-name { font-size: var(--fs-title); font-weight: 600; line-height: 1.15; }
 .vo-volhead i { font-size: var(--fs-meta); color: var(--text-2); }
-.vo-dots { flex: 1; min-width: 12px; height: 4px; background: radial-gradient(circle, var(--text-3) .6px, transparent .9px) 0 0 / 6px 4px; opacity: .7; }
+.vo-dots { flex: 1; min-width: 8px; }
 .vo-count { font-size: var(--fs-meta); color: var(--text-2); }
 .vo-count.on { color: var(--text); }
-.vo-band { display: block; height: 32px; }
-.vo-band.slim { height: 17px; }
-.vo-names { position: relative; height: 18px; margin-top: 1px; }
-.vo-names span { position: absolute; font-size: var(--fs-meta); line-height: 18px; font-style: italic; white-space: nowrap; color: var(--text-2); }
-.vo-names .on { color: var(--text); }
+.vo-band { display: block; height: 5px; }
 .vo-books { padding: 4px 0 0 12px; display: flex; flex-direction: column; gap: 0; font-size: var(--fs-body); }
 .vo-books > button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .vo-books > button > span:first-child { flex: none; width: 122px; }
-.vo-mini { flex: 1; height: 13px; }
+.vo-mini { flex: 1; height: 4px; }
 .vo-books .vo-count { flex: none; width: 60px; text-align: right; }
-.vo-foot { display: flex; align-items: center; justify-content: center; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+.vo-foot { display: flex; align-items: center; justify-content: center; margin-top: 22px; }
 .vo-foot .grow { flex: 1; }
 .vo-key { display: flex; align-items: center; font-size: var(--fs-meta); color: var(--text-2); white-space: nowrap; }
-.vo-key i { width: 11px; height: 11px; margin: 0 6px 0 12px; background: var(--read); }
+.vo-key i { width: 8px; height: 8px; margin: 0 6px 0 12px; border-radius: 50%; background: var(--read); }
 .vo-key i.wk { margin-left: 0; background: var(--read-new); }
 .vo-begin { display: block; min-height: 46px; margin: 20px auto 8px; padding: 0 34px; border: 1px solid var(--gold); border-radius: 23px; outline: 1px solid var(--gold); outline-offset: 2px; background: none; color: var(--text); font-size: 18px !important; cursor: pointer; }
 .vo-begin:active { background: color-mix(in srgb, var(--gold) 16%, transparent); }
@@ -1179,7 +1171,7 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .bk-tnote { text-align: center; font-size: var(--fs-meta); font-style: italic; color: var(--text-2); }
 .vo .bk-add { display: block; padding-left: 0; margin-top: 6px; }
 .vo-group + .bk-tnote + .bk-add { margin: 0 auto; }
-.bk-goals { margin-top: 20px; }
+.bk-goals { margin-top: 12px; }
 .bk-ghead { display: flex; align-items: center; justify-content: space-between; }
 .bk-ghead .vo-label { margin: 0; }
 .bk-ghead b { font-weight: 600; }
@@ -1187,11 +1179,12 @@ input, select, textarea, button { font-family: inherit; }   /* Phase 3: form con
 .vo .bk-left { padding-left: 0; }
 .bk-goals .vo-count .ahead, .bk-gfoot .ahead { color: var(--gold); }
 .bk-goals .vo-count .behind, .bk-gfoot .behind { color: var(--danger); }
-.bk-bar { position: relative; height: 2px; background: var(--line); }
-.bk-bar div { height: 2px; background: var(--read-new); }
-.bk-bar i { position: absolute; top: -4px; width: 1px; height: 10px; background: var(--text); }
+.bk-bar { position: relative; height: 5px; border-radius: 3px; background: var(--track); }
+.bk-bar div { height: 5px; border-radius: 3px; background: var(--read-new); }
+.bk-bar i { position: absolute; top: -3px; width: 1px; height: 11px; background: var(--text-2); }
 .bk-goal { padding: 14px 0 2px; border-bottom: 1px solid var(--line); text-align: left; }
 .bk-gfoot { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-meta); color: var(--text-2); }
+.vo-today.bk-glist { margin-top: 18px; padding: 0; border-bottom: 0; }
 .vo-today.bk-glist:empty { border-top: 0; }
 .bk-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
 .bk-scroll::-webkit-scrollbar { display: none; }
@@ -10344,11 +10337,10 @@ function voWeek(plan, from = weekStartKey()) {
   Object.keys(plan.hist || {}).forEach(dk => { if (dk >= from) plan.hist[dk].forEach(e => e.ch.forEach(([b, , n]) => { out[b] = (out[b] || 0) + n; })); });
   return out;
 }
-const voAbbr = { Leviticus: 'Lev', Deuteronomy: 'Deut', Joshua: 'Josh', Judges: 'Judg', '1 Samuel': '1 Sam', '2 Samuel': '2 Sam', '1 Kings': '1 Kgs', '2 Kings': '2 Kgs', '1 Chronicles': '1 Chr', '2 Chronicles': '2 Chr', Psalms: 'Pss', Proverbs: 'Prov', Jeremiah: 'Jer', Ezekiel: 'Ezek', Romans: 'Rom', '1 Corinthians': '1 Cor', '2 Corinthians': '2 Cor', Hebrews: 'Heb', Revelation: 'Rev' };
 function voVolumes(books, got = {}, week = {}) {
   const segOf = (b, from = 1, n = VO_LEN[b], label = null) => {
     const r = Math.max(0, Math.min(n, (got[b] || 0) - from + 1)), old = Math.max(0, Math.min(r, (got[b] || 0) - (week[b] || 0) - from + 1));
-    return { book: b, label: label || b, short: label ? '' : voAbbr[b] || '', from, n, read: r, old };
+    return { book: b, label: label || b, from, n, read: r, old };
   };
   const vol = (name, segs) => ({ name, segs, n: segs.reduce((t, s) => t + s.n, 0), read: segs.reduce((t, s) => t + s.read, 0) });
   if (books.length === 1 && books[0] === 'Psalms') return VO_PSALTER.map(([nm, a, z]) => vol(nm, [segOf('Psalms', a, z - a + 1, 'Psalms ' + a + '–' + z)]));
@@ -10363,38 +10355,21 @@ function voInHand(plan, part) {
   const d = b === 'Psalms' ? VO_PSALTER.find(x => ch >= x[1] && ch <= x[2]) : null, from = d ? d[1] : 1, n = d ? d[2] - d[1] + 1 : VO_LEN[b];
   return { book: b, label: d ? 'Psalms, ' + d[0] : b, from, n, read: got - from + 1, old: Math.max(0, got - wk - from + 1) };
 }
-const voPath = (a, z, n, w, y1, y2) => { let d = ''; for (let i = a; i < z; i++) d += 'M' + ((i + 0.5) * w / n).toFixed(2) + ' ' + y1 + 'V' + y2; return d; };
-// one strip of page edges. Unread = faint ink, read = gold, this week = brighter; a taller line opens each book
-function voStrip(segs, { h = 30, cuts = true, pick = 0 } = {}) {
-  const W = 346, n = segs.reduce((t, s) => t + s.n, 0), y1 = cuts ? 4 : 0, y2 = h - y1, u = W / n;
-  let at = 0, wash = '', leaf = '', old = '', wk = '', cut = '', box = '';
+// one plain bar: read = gold, this week = brighter, `pick` = what he is about to log. ⚑ No line per chapter or page
+// (29 Dec: "there are a lot of lines in each status bar"); the bar's track and round ends are CSS
+function voStrip(segs, { pick = 0 } = {}) {
+  const n = segs.reduce((t, s) => t + s.n, 0) || 1, runs = [];
+  let at = 0;
+  const add = (a, z, c) => { const p = runs[runs.length - 1]; if (z <= a) return; if (p && p.c === c && p.z === a) p.z = z; else runs.push({ a, z, c }); };
   segs.forEach(s => {
-    const rect = (a, z, c) => (z > a ? `<rect class="${c}" x="${((at + a) * u).toFixed(2)}" y="${y1}" width="${((z - a) * u).toFixed(2)}" height="${y2 - y1}"/>` : '');
-    wash += rect(0, s.old, 'vo-w1') + rect(s.old, s.read, 'vo-w2');
-    old += voPath(at, at + s.old, n, W, y1, y2);
-    wk += voPath(at + s.old, at + s.read, n, W, y1, y2);
-    leaf += voPath(at + s.read, at + s.n, n, W, y1, y2);
-    if (cuts) cut += 'M' + Math.max(0.5, at * u).toFixed(1) + ' 0V' + h;
-    if (pick) box = `<rect class="vo-pick" x="${((at + s.read) * u + .6).toFixed(2)}" y=".6" width="${(Math.min(pick, s.n - s.read) * u - 1.2).toFixed(2)}" height="${h - 1.2}" rx="2"/>`;
+    add(at, at + s.old, 'vo-old'); add(at + s.old, at + s.read, 'vo-wk');
+    if (pick) add(at + s.read, at + Math.min(s.n, s.read + pick), 'vo-pick');
     at += s.n;
   });
-  if (cuts) cut += 'M345.5 0V' + h;
-  const sw = Math.min(1.4, u * 0.6).toFixed(2);
-  return `<svg class="vo-strip" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">${wash}<path class="vo-leaf" d="${leaf}"/><path class="vo-old" style="stroke-width:${sw}" d="${old}"/><path class="vo-wk" style="stroke-width:${sw}" d="${wk}"/>${cuts ? `<path class="vo-cut" d="${cut}"/>` : ''}${box}</svg>`;
-}
-// book names under a strip, only where they fit
-function voLabels(v) {
-  let at = 0, edge = -1;
-  return v.segs.map(s => {
-    const x = at / v.n * 346, wide = s.n / v.n * 346, t = [s.label, s.short].find(q => q && q.length * 6.6 + 5 < wide);
-    at += s.n;
-    if (!t || x < edge) return null;
-    edge = x + t.length * 6;
-    return { t, x: x / 346 * 100, on: s.read > 0 };
-  }).filter(Boolean);
+  return `<svg class="vo-strip" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${runs.map(r => `<rect class="${r.c}" x="${(r.a / n * 100).toFixed(2)}" width="${((r.z - r.a) / n * 100).toFixed(2)}" height="1"/>`).join('')}</svg>`;
 }
 
-const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voChapters,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voFirstMonth,voHeldBySection,voHow,voInHand,voIsPlan,voLabels,voMark,voMonth,voMonthName,voNewPlan,voNext,voOpenCfg,voPart,voParts,voProjected,voRota,voSay,voSchedule,voSetCfg,voSetTurn,voSpanDays,voStanding,voStep,voStrip,voThrough,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
+const VO = {VO_PARTS,VO_SECTIONS,voAlways,voAutoName,voChapters,voCtx,voDayDone,voDayRef,voDefaultCfg,voDoneCount,voFinish,voFirstMonth,voHeldBySection,voHow,voInHand,voIsPlan,voMark,voMonth,voMonthName,voNewPlan,voNext,voOpenCfg,voPart,voParts,voProjected,voRota,voSay,voSchedule,voSetCfg,voSetTurn,voSpanDays,voStanding,voStep,voStrip,voThrough,voToday,voToggleBook,voTogglePart,voTurnMonths,voTurnPart,voUnmark,voVolumes,voWeek};
 // Strive — Bible reading plans: any scope, canonical order, pace by chapters/day
 // or target date. Missed days roll forward. Multiple plans can run at once.
 
@@ -10999,7 +10974,7 @@ function bpGoalName(g) {
 }
 
 // ---------- the drawing ----------
-// a book as segments for voStrip: one engraved line is one leaf (two pages), a taller line opens each chapter
+// a book as segments for voStrip: counted in leaves (two pages), split at the chapters
 function bpSegs(b, today = todayKey()) {
   const n = Math.max(1, Math.ceil(b.pages / 2)), leaf = pg => Math.min(n, Math.round(pg / 2)), read = leaf(bpNow(b)), old = Math.min(read, leaf(bpPageAt(b, weekStartKey(today))));
   const cuts = [...new Set((b.chapterList || []).map(c => leaf(Math.max(0, (Number(c.page) || 0) - 1))).filter(x => x > 0 && x < n))].sort((x, y) => x - y);
@@ -13845,7 +13820,7 @@ SC.ensureKeys();
 // source keeps the placeholder and correctly reports itself as 'dev'. Shown in You/Profile
 // so "is my phone actually on the build I just uploaded?" is answerable in one glance —
 // a build ran a day stale on device once (Aug 3 2026) and cost the better part of a session.
-const BUILD_ID = '20261229-1144'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1144';
+const BUILD_ID = '20261229-1931'.indexOf('__') === 0 ? 'dev (unbuilt source)' : '20261229-1931';
 
 // ---------- tiny view framework ----------
 const main = () => document.getElementById('main');
@@ -20446,7 +20421,8 @@ function voBody() {
 function voDelete(p, after) {
   confirmSheet('Delete “' + p.name + '”? Its reading history goes with it.', {}, () => { RP.removePlan(p.id); voShown = null; toast('Plan deleted'); after(); });
 }
-// today: a circle on the left marks the passage read; the page edges below slide to where he stopped
+const voKnobAt = (at, n) => 'clamp(9px, ' + (at / n * 100).toFixed(2) + '%, calc(100% - 9px))';
+// today: a circle on the left marks the passage read; the knob on the bar below slides to where he stopped
 function voTodayEl(p, st) {
   const box = document.createElement('div');
   box.className = 'vo-today';
@@ -20468,8 +20444,7 @@ function voTodayEl(p, st) {
     const row = h(`<div class="vo-row">
         <div class="vo-rowtop">${x.n ? '<button class="vo-circle"><span></span></button>' : ''}<button class="vo-pass" aria-label="Open the passage"></button>
           <span class="vo-note">${esc(x.done ? x.done + ' read today' : p.from > todayKey() && !st.done ? 'starts ' + voDate(p.from) : !x.due ? 'not due today' : many ? x.part.name : 'today')}</span>${x.done ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
-        ${x.n && hand ? `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${hand.n}" step="1" aria-label="Where you stopped in ${esc(hand.label)}"></div>
-        <div class="vo-under"><span>${esc(hand.label)}, ${hand.n} ${hand.n === 1 ? 'chapter' : 'chapters'}</span><i>slide to where you stopped</i></div>` : ''}
+        ${x.n && hand ? `<div class="vo-slide"><div class="vo-edges"></div><span class="vo-knob"></span><input type="range" min="0" max="${hand.n}" step="1" aria-label="Slide to where you stopped in ${esc(hand.label)}"></div>` : ''}
       </div>`).firstElementChild;
     let n = x.n;
     const draw = () => {
@@ -20480,7 +20455,8 @@ function voTodayEl(p, st) {
       pass.setAttribute('aria-label', 'Read ' + say(n));
       pass.onclick = () => { const chs = VO.voNext(p, x.part, n); render(voReader({ p, at: [chs[0][0], chs[0][1]], chs })); };
       row.querySelector('.vo-circle').setAttribute('aria-label', 'Mark ' + say(n) + ' read');
-      row.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { h: 34, cuts: false, pick: n });
+      row.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { pick: n });
+      row.querySelector('.vo-knob').style.left = voKnobAt(hand.read + n, hand.n);
     };
     draw();
     const un = row.querySelector('[data-a=undo]');
@@ -20489,6 +20465,7 @@ function voTodayEl(p, st) {
       const slide = row.querySelector('input');
       slide.value = String(Math.min(hand.n, hand.read + n));
       slide.oninput = () => { n = Math.max(1, Number(slide.value) - hand.read); draw(); };
+      slide.onchange = () => { slide.value = String(hand.read + n); };
       row.querySelector('.vo-circle').onclick = () => { RP.readSection(p, x.part.id, n); toast(VO.voDayDone(p) ? 'Today’s reading is done' : 'Read'); rerender(); };
     }
     box.append(row);
@@ -20510,20 +20487,17 @@ function voOldToday(p, st) {
 }
 function voShelfEl(p, mine, got, week) {
   const el = document.createElement('div'), parts = mine ? VO.voParts(p.cfg) : [{ id: 'all', name: '', books: p.books || [] }];
-  const turn = mine ? VO.voTurnPart(p) : -1, live = mine ? VO.voToday(p).map(x => (VO.voNext(p, x.part, 1)[0] || [])[0]) : [];
+  const turn = mine ? VO.voTurnPart(p) : -1;
   let html = '';
   parts.forEach((part, i) => {
     const vols = VO.voVolumes(part.books, got, week);
     if (parts.length > 1 && vols.length > 1) html += `<h3 class="vo-label vo-group">${esc(part.name)}</h3>`;
     vols.forEach((v, j) => {
-      const key = p.id + ':' + i + ':' + j, open = voOpen === key, psalter = v.segs[0].book === 'Psalms' && v.segs.length === 1;
-      const now = v.read < v.n && v.segs.some(s => live.includes(s.book) && (!psalter || ((got.Psalms || 0) >= s.from - 1 && (got.Psalms || 0) < s.from - 1 + s.n)));
-      const full = v.read > 0 || now, labels = full && !open ? VO.voLabels(v) : [];
+      const key = p.id + ':' + i + ':' + j, open = voOpen === key;
       html += `<div class="vo-vol"><button class="vo-volbtn" data-v="${esc(key)}" aria-expanded="${open}">
           <span class="vo-volhead"><span class="vo-name">${esc(v.name)}</span>${turn >= 0 && parts.length > 1 && v.read < v.n ? `<i>${VO.voTurnMonths(p, i)}</i>` : ''}<span class="vo-dots"></span><span class="vo-count${v.read ? ' on' : ''}">${v.read === v.n ? 'read' : v.read + ' of ' + v.n}</span></span>
-          <span class="vo-band${full ? '' : ' slim'}">${VO.voStrip(v.segs, { h: 30 })}</span></button>
-        ${labels.length ? `<div class="vo-names">${labels.map(l => `<span style="left:${l.x.toFixed(2)}%" class="${l.on ? 'on' : ''}">${esc(l.t)}</span>`).join('')}</div>` : ''}
-        ${open ? `<div class="vo-books">${v.segs.map(s => `<button data-open="${esc(s.book)}" data-ch="${s.from + (s.read < s.n ? s.read : 0)}" aria-label="Read ${esc(s.label)}"><span>${esc(s.label)}</span><span class="vo-mini">${VO.voStrip([s], { h: 13, cuts: false })}</span><span class="vo-count">${s.read === s.n ? 'read' : s.read + ' of ' + s.n}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}</div>`;
+          <span class="vo-band">${VO.voStrip(v.segs)}</span></button>
+        ${open ? `<div class="vo-books">${v.segs.map(s => `<button data-open="${esc(s.book)}" data-ch="${s.from + (s.read < s.n ? s.read : 0)}" aria-label="Read ${esc(s.label)}"><span>${esc(s.label)}</span><span class="vo-mini">${VO.voStrip([s])}</span><span class="vo-count">${s.read === s.n ? 'read' : s.read + ' of ' + s.n}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}</div>`;
     });
   });
   el.className = 'vo-shelf';
@@ -20786,8 +20760,7 @@ function bkTodayEl(p, pr, today) {
     const b = r.b, el = h(`<div class="vo-row">
         <div class="vo-rowtop">${r.done ? '<span class="vo-circle bk-done"><span></span></span>' : '<button class="vo-circle"><span></span></button>'}<button class="vo-pass bk-pass"><span class="bk-title"></span><span class="bk-sub"></span></button>
           ${many ? `<span class="vo-note bk-note">${esc(BP.bpTrackName(r.t))}</span>` : ''}${r.read ? '<button class="vo-link" data-a="undo">undo</button>' : ''}</div>
-        ${r.done ? '' : `<div class="vo-slide"><div class="vo-edges"></div><input type="range" min="1" max="${b.pages}" step="1" aria-label="The page you reached in ${esc(b.title)}"></div>
-        <div class="vo-under"><span>${r.now} of ${b.pages} read</span><i>slide to where you stopped</i></div>`}
+        ${r.done ? '' : `<div class="vo-slide"><div class="vo-edges"></div><span class="vo-knob"></span><input type="range" min="0" max="${b.pages}" step="1" aria-label="Slide to the page you reached in ${esc(b.title)}"></div>`}
       </div>`).firstElementChild;
     let to = r.to;
     const segs = BP.bpSegs(b, today), hand = { n: segs.reduce((a, s) => a + s.n, 0), read: segs.reduce((a, s) => a + s.read, 0), old: segs.reduce((a, s) => a + s.old, 0) };
@@ -20797,7 +20770,8 @@ function bkTodayEl(p, pr, today) {
       el.querySelector('.bk-sub').innerHTML = `<b>${r.done ? 'read ' + (r.now > r.at ? bkPages(r.at + 1, r.now).replace(/^pages? /, '') : '') : bkPages(r.now + 1, to)}</b>${!r.done && today < p.from ? ', starts ' + esc(voDate(p.from)) : ''}${ch ? ', ' + esc(ch) : ''}`;
       if (r.done) return;
       el.querySelector('.vo-circle').setAttribute('aria-label', 'Mark ' + b.title + ', ' + bkPages(r.now + 1, to) + ', read');
-      el.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { h: 34, cuts: false, pick: Math.max(1, Math.round(to / 2) - hand.read) });
+      el.querySelector('.vo-edges').innerHTML = VO.voStrip([hand], { pick: Math.max(1, Math.round(to / 2) - hand.read) });
+      el.querySelector('.vo-knob').style.left = voKnobAt(to, b.pages);
     };
     draw();
     el.querySelector('.bk-pass').onclick = () => render(() => bookDetail(b));
@@ -20816,7 +20790,7 @@ function bkTodayEl(p, pr, today) {
 }
 const bkMonths = t => (t.when && t.when.length && t.when.length < 12 ? t.when.map(m => BP.bpMonthName(m).slice(0, 3)).join(', ') : '');
 function bkShelfEl(p, pr, today) {
-  const el = document.createElement('div'), many = p.tracks.length > 1, live = new Set(BP.bpToday(p, today).map(r => r.b.id));
+  const el = document.createElement('div'), many = p.tracks.length > 1;
   el.className = 'vo-shelf';
   if (!many) el.append(h('<h3 class="vo-label">The books</h3>'));
   let hid = 0;
@@ -20827,9 +20801,9 @@ function bkShelfEl(p, pr, today) {
     bs.forEach(b => {
       const over = BP.bpLeft(b) === 0;
       if (over && !bkAll) { hid++; return; }
-      const now = b.currentPage || 0, full = live.has(b.id) || over, end = pr.ends[b.id], lateBy = b.due && !over && (end > b.due || b.due < today);
+      const now = b.currentPage || 0, end = pr.ends[b.id], lateBy = b.due && !over && (end > b.due || b.due < today);
       const row = h(`<div class="vo-vol"><button class="vo-volbtn"><span class="vo-volhead"><span class="vo-name bk-one">${esc(b.title)}</span>${b.due && !over ? `<i class="${lateBy ? 'bk-late' : ''}">due ${esc(shortDate(b.due))}</i>` : ''}<span class="vo-dots"></span><span class="vo-count${now ? ' on' : ''}">${over ? 'read' : now ? now + ' of ' + b.pages : b.pages + ' pages'}</span></span>
-        <span class="vo-band${full ? '' : ' slim'}">${VO.voStrip(BP.bpSegs(b, today), { h: 30 })}</span></button></div>`).firstElementChild;
+        <span class="vo-band">${VO.voStrip(BP.bpSegs(b, today))}</span></button></div>`).firstElementChild;
       row.querySelector('button').onclick = () => render(() => bookDetail(b));
       el.append(row);
     });
